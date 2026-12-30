@@ -47,12 +47,12 @@ impl Workspace {
         let (title, done) = match entries.as_slice() {
             [] => return,
             [one] => (
-                format!("Discard the changes to {}?", one.path),
-                format!("Discarded {}", one.path),
+                format!("丢弃对 {} 的更改？", one.path),
+                format!("已丢弃 {}", one.path),
             ),
             many => (
-                format!("Discard {} files?", thousands(many.len())),
-                format!("Discarded {} files", thousands(many.len())),
+                format!("丢弃 {} 个文件？", thousands(many.len())),
+                format!("已丢弃 {} 个文件", thousands(many.len())),
             ),
         };
         let paths = entries.iter().map(|e| e.path.clone()).collect();
@@ -70,8 +70,8 @@ impl Workspace {
         if let Some(why) = self.why_not(Deed::Git("discard_hunk")) {
             return self.warn(why, window, cx);
         }
-        let title = format!("Discard this change to {path}?");
-        let done = format!("Discarded a change to {path}");
+        let title = format!("丢弃对 {path} 的此项更改？");
+        let done = format!("已丢弃对 {path} 的一项更改");
         self.ask_discard(vec![path], title, done, Discarding::Hunk(patch), window, cx);
     }
 
@@ -117,23 +117,22 @@ impl Workspace {
                 // Home keeps a trash of its own (minors.md: `measure` doesn't say).
                 let has_trash = ws.trash.is_some() || at.home.is_some();
                 let why = if keep {
-                    let them = if paths.len() == 1 { "it" } else { "them" };
-                    format!("You can restore {them} from Recently discarded.")
+                    "你可以从“最近丢弃”中恢复。".to_string()
                 } else if has_trash {
                     let size = if files > trash::MAX_FILES {
-                        format!("{} files", thousands(files))
+                        format!("{} 个文件", thousands(files))
                     } else {
                         human(bytes)
                     };
-                    format!("Too much to keep a copy: {size}. This can't be undone.")
+                    format!("内容过多，无法保留副本：{size}。此操作无法撤销。")
                 } else {
-                    "This can't be undone.".to_string()
+                    "此操作无法撤销。".to_string()
                 };
                 let entity = cx.entity();
                 prompt::confirm(
                     title,
                     why,
-                    "Discard",
+                    "丢弃",
                     move |window, cx| {
                         let (paths, done, what, at) =
                             (paths.clone(), done.clone(), what.clone(), at.clone());
@@ -189,7 +188,7 @@ impl Workspace {
                         let (entry, undo_at) = (kept.id, at.clone());
                         let undo: Extra = (
                             "git-undo",
-                            "Undo".into(),
+                            "撤销".into(),
                             Rc::new(
                                 move |ws: &mut Workspace,
                                       window: &mut Window,
@@ -215,8 +214,7 @@ impl Workspace {
                     }
                     Ok(None) => show_notification(window, cx, Notification::success(done)),
                     Err(Failure::Keep(e)) => {
-                        let message =
-                            format!("Couldn't keep a copy, so nothing was discarded: {e}");
+                        let message = format!("无法保留副本，因此未丢弃任何内容：{e}");
                         eprintln!("templum: {message}");
                         show_notification(window, cx, Notification::error(message));
                     }
@@ -269,16 +267,16 @@ impl Workspace {
                 Ok(Restored::Done) => {}
                 Ok(Restored::Changed(paths)) => {
                     let title = match paths.as_slice() {
-                        [one] => format!("{one} changed since it was discarded"),
+                        [one] => format!("{one} 自丢弃以来已被修改"),
                         many => {
-                            format!("{} files changed since they were discarded", many.len())
+                            format!("{} 个文件自丢弃以来已被修改", many.len())
                         }
                     };
                     let (entity, asked_at) = (cx.entity(), at.clone());
                     prompt::confirm(
                         title,
-                        "Restoring puts the discarded version back over the changes.",
-                        "Restore",
+                        "恢复将使用已丢弃的版本覆盖当前更改。",
+                        "恢复",
                         move |window, cx| {
                             let (at, entry) = (asked_at.clone(), entry.clone());
                             entity.update(cx, |ws, cx| {
@@ -290,7 +288,7 @@ impl Workspace {
                     );
                 }
                 Err(e) => {
-                    let message = format!("Couldn't restore: {e}");
+                    let message = format!("无法恢复：{e}");
                     eprintln!("templum: {message}");
                     show_notification(window, cx, Notification::error(message));
                 }

@@ -393,7 +393,7 @@ impl Workspace {
             show_notification(
                 window,
                 cx,
-                Notification::info("No terminal is waiting for you".to_string()),
+                Notification::info("当前没有等待你处理的终端".to_string()),
             );
             return;
         };
@@ -560,7 +560,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<BlockId> {
         if !folder.is_dir() {
-            let message = format!("{} isn't a folder", folder.display());
+            let message = format!("{} 不是文件夹", folder.display());
             eprintln!("templum: {message}");
             show_notification(window, cx, Notification::warning(message));
             return None;
@@ -749,7 +749,7 @@ impl Workspace {
             show_notification(
                 window,
                 cx,
-                Notification::info(format!("Type {hint} in {agent} to log in.")),
+                Notification::info(format!("在 {agent} 中输入 {hint} 以登录。")),
             );
         }
         window.focus(&self.focus_handle, cx);
@@ -796,13 +796,13 @@ impl Workspace {
                 .filter_map(|(_, aside)| {
                     let name = aside.file_name()?.to_string_lossy().into_owned();
                     let shared = name.rsplit_once(".own").map(|(item, _)| item.to_string())?;
-                    Some(format!("{shared} as {name}"))
+                    Some(format!("{shared}（已另存为 {name}）"))
                 })
                 .collect();
             let message = format!(
-                "{} kept its own aside to share them: {} (in {}).",
+                "{} 已将其原有文件移至一旁以进行共享：{}（位于 {}）。",
                 entry.title,
-                kept.join(", "),
+                kept.join("、"),
                 crate::agents::tilde(&account.folder)
             );
             show_notification(window, cx, Notification::info(message));
@@ -816,9 +816,9 @@ impl Workspace {
         if !report.left.is_empty() {
             let left: Vec<&str> = report.left.iter().filter_map(|k| path(k)).collect();
             let message = format!(
-                "{} keeps its own {}: Templum never moves files in a folder you chose ({}).",
+                "{} 保留了自身的 {}：Templum 不会移动你所选文件夹（{}）中的文件。",
                 entry.title,
-                left.join(", "),
+                left.join("、"),
                 crate::agents::tilde(&account.folder)
             );
             show_notification(window, cx, Notification::info(message));
@@ -829,8 +829,7 @@ impl Workspace {
                 continue;
             };
             let message = format!(
-                "{}'s {path} isn't shared any more: {agent} wrote its own. Edit the account to \
-                 share it again.",
+                "{} 的 {path} 不再处于共享状态：{agent} 写入了自己的文件。请编辑该账号以重新共享。",
                 entry.title
             );
             show_notification(window, cx, Notification::warning(message));
@@ -946,7 +945,7 @@ impl Workspace {
             Ok(term) => Some(self.add_pane(rect, term, start, shell)),
             Err(err) => {
                 eprintln!("templum: couldn't start a shell: {err}");
-                let message = format!("Couldn't start a shell: {err}");
+                let message = format!("无法启动 Shell：{err}");
                 show_notification(window, cx, Notification::error(message));
                 None
             }
@@ -1031,20 +1030,20 @@ impl Workspace {
         let busy = busy.join(" ");
         if unsaved.is_empty() {
             let title = if one {
-                "Close the terminal?".to_string()
+                "关闭终端？".to_string()
             } else {
-                format!("Close {} blocks?", ids.len())
+                format!("关闭 {} 个区块？", ids.len())
             };
-            prompt::confirm(title, busy, "Close", close, window, cx);
+            prompt::confirm(title, busy, "关闭", close, window, cx);
             return;
         }
-        let mut why = format!("Unsaved: {}", unsaved.join(", "));
+        let mut why = format!("未保存：{}", unsaved.join(", "));
         if !busy.is_empty() {
-            why = format!("{why}. {busy}");
+            why = format!("{why}。{busy}");
         }
         let save = close.clone();
         prompt::save_or_discard(
-            "Save changes?",
+            "保存更改？",
             why,
             move |window, cx| {
                 // Every one is tried, even after a failure.
@@ -1277,10 +1276,7 @@ impl Workspace {
             WorkingDirectory::Inherit | WorkingDirectory::Home => None,
             WorkingDirectory::Path(path) if path.is_dir() => Some(path.clone()),
             WorkingDirectory::Path(path) => {
-                let message = format!(
-                    "{} isn't a folder; starting in the home folder",
-                    path.display()
-                );
+                let message = format!("{} 不是文件夹，将在主文件夹中启动", path.display());
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::warning(message));
                 None

@@ -54,7 +54,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-select",
             IconName::MousePointer2,
-            "Select · Esc",
+            "选择 · Esc",
             tool == Tool::Select,
             ui,
         )
@@ -68,9 +68,9 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
             IconName::Hand,
             // Held, Alt is the hand while it lasts (Option on macOS).
             if cfg!(target_os = "macos") {
-                "Hand: move the canvas over blocks · Option"
+                "抓手：拖动画布（越过区块） · Option"
             } else {
-                "Hand: move the canvas over blocks · Alt"
+                "抓手：拖动画布（越过区块） · Alt"
             },
             tool == Tool::Hand,
             ui,
@@ -81,7 +81,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-wire",
             IconName::Cable,
-            gated(ws, Deed::Wire, "Wire: connect two blocks"),
+            gated(ws, Deed::Wire, "连线：连接两个区块"),
             tool == Tool::Wire,
             ui,
         )
@@ -93,7 +93,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-terminal",
             IconName::SquareTerminal,
-            gated(ws, Deed::AddTerminal, tip("Terminal", Command::NewTerminal)),
+            gated(ws, Deed::AddTerminal, tip("终端", Command::NewTerminal)),
             false,
             ui,
         )
@@ -107,7 +107,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-note",
             IconName::StickyNote,
-            gated(ws, Deed::AddNote, tip("Note", Command::NewNote)),
+            gated(ws, Deed::AddNote, tip("笔记", Command::NewNote)),
             false,
             ui,
         )
@@ -117,7 +117,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-checklist",
             IconName::ListChecks,
-            gated(ws, Deed::AddChecklist, "Checklist"),
+            gated(ws, Deed::AddChecklist, "清单"),
             false,
             ui,
         )
@@ -127,7 +127,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-kanban",
             IconName::LayoutDashboard,
-            gated(ws, Deed::AddKanban, tip("Kanban board", Command::NewKanban)),
+            gated(ws, Deed::AddKanban, tip("看板", Command::NewKanban)),
             false,
             ui,
         )
@@ -137,7 +137,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-editor",
             IconName::FileCode,
-            gated(ws, Deed::AddEditor, tip("Editor", Command::NewEditor)),
+            gated(ws, Deed::AddEditor, tip("编辑器", Command::NewEditor)),
             false,
             ui,
         )
@@ -147,7 +147,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-agent",
             IconName::Bot,
-            gated(ws, Deed::OpenAgent, "AI agent"),
+            gated(ws, Deed::OpenAgent, "AI 智能体"),
             false,
             ui,
         )
@@ -163,7 +163,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-pen",
             IconName::Pencil,
-            gated(ws, Deed::Draw, "Pen"),
+            gated(ws, Deed::Draw, "画笔"),
             tool == Tool::Pen,
             ui,
         )
@@ -173,7 +173,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-highlighter",
             IconName::Highlighter,
-            gated(ws, Deed::Draw, "Highlighter"),
+            gated(ws, Deed::Draw, "荧光笔"),
             tool == Tool::Highlighter,
             ui,
         )
@@ -187,7 +187,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-shapes",
             ws.last_shape.map_or(IconName::Shapes, shape_icon),
-            gated(ws, Deed::Draw, "Shapes"),
+            gated(ws, Deed::Draw, "形状"),
             matches!(tool, Tool::Shape(_)),
             ui,
         )
@@ -197,7 +197,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
         button(
             "tool-eraser",
             IconName::Eraser,
-            gated(ws, Deed::Draw, "Eraser"),
+            gated(ws, Deed::Draw, "橡皮擦"),
             tool == Tool::Eraser,
             ui,
         )
@@ -382,10 +382,10 @@ fn shape_id(kind: ShapeKind) -> &'static str {
 
 fn shape_name(kind: ShapeKind) -> &'static str {
     match kind {
-        ShapeKind::Line => "Line",
-        ShapeKind::Arrow => "Arrow",
-        ShapeKind::Rect => "Rectangle",
-        ShapeKind::Ellipse => "Ellipse",
+        ShapeKind::Line => "直线",
+        ShapeKind::Arrow => "箭头",
+        ShapeKind::Rect => "矩形",
+        ShapeKind::Ellipse => "椭圆",
     }
 }
 

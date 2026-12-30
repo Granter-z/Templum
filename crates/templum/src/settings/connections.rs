@@ -20,16 +20,15 @@ use crate::workspace::{TryIt, Workspace, templum_in};
 
 /// The questions Install and Remove ask: title, text, button.
 pub(crate) const INSTALL: (&str, &str, &str) = (
-    "Install Templum in Gemini CLI?",
-    "Templum runs gemini extensions link with its extension. Every Gemini CLI you open then starts \
-     Templum's server and hooks; outside Templum the server shows as disconnected. Remove takes it \
-     back.",
-    "Install",
+    "在 Gemini CLI 中安装 Templum？",
+    "Templum 将运行 gemini extensions link 链接其扩展。此后你打开的每个 Gemini CLI 都会启用 \
+     Templum 的服务器和钩子；在 Templum 之外运行时服务器会显示为未连接。可随时通过「移除」撤销。",
+    "安装",
 );
 const REMOVE: (&str, &str, &str) = (
-    "Remove Templum from Gemini CLI?",
-    "Templum runs gemini extensions uninstall templum.",
-    "Remove",
+    "从 Gemini CLI 中移除 Templum？",
+    "Templum 将运行 gemini extensions uninstall templum。",
+    "移除",
 );
 
 pub(super) fn rows(
@@ -43,10 +42,9 @@ pub(super) fn rows(
     let e = entity.clone();
     let s = entity.clone();
     let mut rows = vec![
-        Row::new("connections.enabled", "Agents in Templum")
+        Row::new("connections.enabled", "Templum 中的智能体")
             .description(
-                "Agents opened from the canvas or typed in a terminal get Templum's server and \
-                 hooks: they read and type into the blocks wired to them",
+                "从画布启动或在终端中运行的智能体将获得 Templum 的服务器和钩子，可读写与其连线的区块",
             )
             .control(Switch::new("connections-switch").checked(on).on_click(
                 move |on: &bool, _, cx| {
@@ -66,12 +64,11 @@ pub(super) fn rows(
                     c.connections.enabled = true
                 }),
             ),
-        number_row(ws, entity, &QUESTION_TIMEOUT, "Questions wait", window, cx).description(
-            "How long an agent's question waits for your answer, in minutes. 0 waits until you \
-             answer",
+        number_row(ws, entity, &QUESTION_TIMEOUT, "提问等待时间", window, cx).description(
+            "智能体提问等待你回复的超时时间（分钟）。设为 0 表示一直等待",
         ),
-        Row::new("connections.sound", "Sound")
-            .description("A short sound when an agent asks you something")
+        Row::new("connections.sound", "提示音")
+            .description("当智能体向你提问时播放简短提示音")
             .control(Switch::new("connections-sound").checked(sound).on_click(
                 move |on: &bool, _, cx| {
                     let on = *on;
@@ -92,19 +89,18 @@ pub(super) fn rows(
             ),
     ];
     let Some(data) = ws.data_dir.as_deref().filter(|_| ws.bus.is_some()) else {
-        rows.push(Row::new("connections.none", "No server").description(
-            "This Templum runs without its data folder: no agent gets its server, and its \
-             terminals have no templum command",
+        rows.push(Row::new("connections.none", "无服务器").description(
+            "当前 Templum 未启用数据文件夹：智能体无法连接其服务器，终端中也没有 templum 命令",
         ));
         return rows;
     };
     let command = format!("{} mcp", templum_in(data).display());
     rows.push(
-        Row::new("connections.command", "Other agents")
+        Row::new("connections.command", "其他智能体")
             .description(
-                "Grok Build, Cursor CLI, Kimi Code or your own: add this command to their MCP \
-                 servers. It finds its block from the terminal it runs in; an agent that hands a \
-                 server only the variables it names needs TEMPLUM_BUS and TEMPLUM_TERMINAL",
+                "Grok Build、Cursor CLI、Kimi Code 或自定义智能体：将此命令添加到它们的 MCP \
+                 服务器配置中。它会自动识别所在终端对应的区块；若智能体只传递显式指定的环境变量，\
+                 请同时传入 TEMPLUM_BUS 和 TEMPLUM_TERMINAL",
             )
             .control(Clipboard::new("connections-copy").value(command.clone()))
             .below(
@@ -160,14 +156,13 @@ fn gemini_row(ws: &Workspace, entity: &Entity<Workspace>, data: &Path) -> Row {
                     );
                 })
         })
-        .child(if installed { "Remove" } else { "Install" })
+        .child(if installed { "移除" } else { "安装" })
         .test_support();
     let row = Row::new("connections.gemini", "Gemini CLI")
         .description(if installed {
-            "Templum's extension is installed: every Gemini CLI you open gets its server and hooks"
+            "已安装 Templum 扩展：此后打开的每个 Gemini CLI 都会自动连接其服务器和钩子"
         } else {
-            "It takes Templum's server and hooks as an extension, installed once for every Gemini \
-             CLI you open"
+            "以扩展形式提供 Templum 的服务器和钩子，安装一次即可在所有 Gemini CLI 会话中生效"
         })
         .control(button);
     match &ws.gemini_job {

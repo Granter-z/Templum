@@ -793,11 +793,7 @@ impl Workspace {
             return false;
         };
         if text.len() > templum_mcp::tools::MAX_TEXT {
-            self.warn(
-                "Send at most 256 KiB into a mirrored terminal.".into(),
-                window,
-                cx,
-            );
+            self.warn("向镜像终端发送的内容最多 256 KiB。".into(), window, cx);
             return false;
         }
         if let Some(pane) = self.space.terminal(to)

@@ -236,7 +236,7 @@ pub(crate) fn glow(at: Instant, now: Instant) -> Option<f32> {
 }
 
 /// The placeholder of the pill's field.
-const PLACEHOLDER: &str = "Ask Templum to build, run or tidy your canvas…";
+const PLACEHOLDER: &str = "让 Templum 构建、运行或整理你的画布…";
 
 impl Workspace {
     /// The `agent` shortcut: the pill takes the keyboard (the chat opens when the conversation
@@ -350,7 +350,7 @@ impl Workspace {
         }
         let focus = cx.focus_handle();
         let words =
-            cx.new(|cx| InputState::new(window, cx).placeholder("Or tell it what to do instead"));
+            cx.new(|cx| InputState::new(window, cx).placeholder("或告诉它改为执行什么操作"));
         let enter = cx.subscribe_in(
             &words,
             window,

@@ -42,7 +42,7 @@ pub(crate) fn computer_of(remote: &RemoteSpace) -> String {
 /// The slow round trip's tooltip: "Each key waits about 300 ms for winx-desktop's answer."
 pub(crate) fn slow_tip(latency: Duration, computer: &str) -> String {
     format!(
-        "Each key waits about {} ms for {computer}'s answer.",
+        "每次按键需等待 {computer} 响应约 {} ms。",
         latency.as_millis()
     )
 }
@@ -50,20 +50,20 @@ pub(crate) fn slow_tip(latency: Duration, computer: &str) -> String {
 /// What the banner's ⓘ lists: what a mirror doesn't show or do yet, and how many blocks it takes
 /// at most.
 pub(crate) fn not_mirrored_tip() -> String {
-    format!("{NOT_MIRRORED} Only the front {MOST_BLOCKS} blocks and {MOST_WIRES} wires are shown.")
+    format!("{NOT_MIRRORED} 仅显示最前面的 {MOST_BLOCKS} 个区块和 {MOST_WIRES} 条连线。")
 }
 
 /// What Start it does: "Starts API on winx-desktop and shows it on its screen."
 fn start_tip(name: &str, remote: &RemoteSpace) -> String {
     format!(
-        "Starts {name} on {} and shows it on its screen.",
+        "在 {} 上启动 {name} 并显示在其屏幕上。",
         computer_of(remote)
     )
 }
 
 /// The tile's tooltip: "API, on winx-desktop · 84 ms".
 pub(crate) fn tile_tip(name: &str, remote: &RemoteSpace) -> String {
-    let mut tip = format!("{name}, on {}", computer_of(remote));
+    let mut tip = format!("{name}（位于 {}）", computer_of(remote));
     if let Some(latency) = remote.latency.filter(|_| remote.status == Status::Live) {
         tip += &format!(" · {} ms", latency.as_millis());
     }
@@ -151,9 +151,7 @@ pub(crate) fn banner(ws: &Workspace, cx: &mut Context<Workspace>) -> Option<AnyE
         .truncate()
         .child(line)
         .when(chain_tip, |el| {
-            el.tooltip(|window, cx| {
-                Tooltip::new("or the server doesn't send its whole chain").build(window, cx)
-            })
+            el.tooltip(|window, cx| Tooltip::new("或服务器未发送完整的证书链").build(window, cx))
         })
         .test_support();
     let mut row = div()
@@ -192,7 +190,7 @@ pub(crate) fn banner(ws: &Workspace, cx: &mut Context<Workspace>) -> Option<AnyE
     if live || trying {
         row = row.child(button(
             "remote-disconnect".into(),
-            "Disconnect",
+            "断开连接",
             Act::DontConnect,
         ));
     }
@@ -266,7 +264,7 @@ pub(crate) fn stopped_card(ws: &Workspace, cx: &mut Context<Workspace>) -> Optio
                     )
                     .child(
                         crate::title_bar::button("remote-start", ui)
-                            .child("Start it")
+                            .child("启动")
                             .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
                             .on_click(move |_, window, cx| {
                                 entity.update(cx, |ws, cx| {
@@ -298,8 +296,8 @@ pub(crate) fn forget_dialog(
     };
     let (workspace, id) = (cx.entity(), id.to_string());
     let revoke = Rc::new(Cell::new(live));
-    let title = format!("Forget {name} on {computer}?");
-    let words = format!("Also revoke the share on {computer}");
+    let title = format!("移除 {computer} 上的 {name}？");
+    let words = format!("同时撤销 {computer} 上的共享");
     window.open_alert_dialog(cx, move |alert, _, _| {
         let (workspace, id, revoke, state) = (
             workspace.clone(),
@@ -311,7 +309,7 @@ pub(crate) fn forget_dialog(
         alert
             .confirm()
             .title(title.clone())
-            .button_props(DialogButtonProps::default().ok_text("Forget"))
+            .button_props(DialogButtonProps::default().ok_text("移除"))
             .child(
                 div()
                     .flex()

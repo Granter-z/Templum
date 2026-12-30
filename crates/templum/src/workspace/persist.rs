@@ -125,7 +125,7 @@ impl Workspace {
         }
         if !gone.is_empty() {
             let message = format!(
-                "Gone, so their terminals start in the home folder: {}",
+                "以下文件夹已不存在，对应终端将在主文件夹中启动：{}",
                 gone.join(", ")
             );
             eprintln!("templum: {message}");
@@ -591,15 +591,11 @@ impl Workspace {
         if let Some(err) = failed {
             eprintln!("templum: couldn't save the canvas: {err}");
             if !std::mem::replace(&mut self.canvas_save_failed, true) {
-                let message = format!("Couldn't save the canvas: {err}");
+                let message = format!("无法保存画布：{err}");
                 show_notification(window, cx, Notification::error(message));
             }
         } else if wrote && std::mem::take(&mut self.canvas_save_failed) {
-            show_notification(
-                window,
-                cx,
-                Notification::info("The canvas is saved again".to_string()),
-            );
+            show_notification(window, cx, Notification::info("画布已恢复保存".to_string()));
         }
         self.read_usage(window, cx);
         cx.notify();
@@ -728,9 +724,8 @@ fn ended_starting(lived: Duration, status: &templum_terminal::Status) -> bool {
 
 /// Terminals of a saved canvas couldn't start: their workspace's file is kept (`frozen`).
 pub(super) fn say_unstarted(window: &mut Window, cx: &mut App) {
-    let message = "Some terminals couldn't start, so this session won't save their canvas: \
-                   the saved one stays for the next start"
-        .to_string();
+    let message =
+        "部分终端无法启动，本次会话不会保存其画布，已保存的画布将保留至下次启动".to_string();
     eprintln!("templum: {message}");
     show_notification(window, cx, Notification::warning(message));
 }

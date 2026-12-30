@@ -31,23 +31,22 @@ const SIDE: f32 = 16.0;
 /// Where the key goes when a keyring takes it, each platform with its own name for it.
 fn keyring_words() -> &'static str {
     if cfg!(target_os = "macos") {
-        "Kept in this computer's keyring (the Keychain)."
+        "保存在此电脑的密钥环（钥匙串）中。"
     } else if cfg!(windows) {
-        "Kept in this computer's keyring (the Credential Manager)."
+        "保存在此电脑的密钥环（凭据管理器）中。"
     } else {
-        "Kept in this computer's keyring (the Secret Service)."
+        "保存在此电脑的密钥环（Secret Service）中。"
     }
 }
 
 /// What Templum to Templum is, under the title.
-const WHAT: &str = "Work in a workspace of another computer as if it were here";
-const CODE_HELP: &str = "Make one on the other computer: a workspace's Edit… ▸ Share…";
-const NO_KEYRING: &str =
-    "This computer has no keyring Templum can use: the connection lasts until Templum quits.";
-const FILE_SWITCH: &str = "Keep the key in a file only you can read";
-const FILE_WARNING: &str = "A copy of the data folder would carry it.";
-const ACCESS_HELP: &str = "A Cloudflare Access service token, for a tunnel with Access in front.";
-const PROXY_HELP: &str = "For a network that reaches out only through a proxy.";
+const WHAT: &str = "像在本地一样使用另一台电脑上的工作区";
+const CODE_HELP: &str = "在另一台电脑上生成：工作区的「编辑…」▸「共享…」";
+const NO_KEYRING: &str = "此电脑没有可供 Templum 使用的密钥环：此连接仅在 Templum 退出前有效。";
+const FILE_SWITCH: &str = "将密钥保存在仅你可读的文件中";
+const FILE_WARNING: &str = "复制数据文件夹时会一并携带此密钥。";
+const ACCESS_HELP: &str = "Cloudflare Access 服务令牌，用于前方启用了 Access 的隧道。";
+const PROXY_HELP: &str = "适用于仅能通过代理访问外部的网络环境。";
 
 /// The code's host without its port, for the environment's proxy and `NO_PROXY`.
 fn bare_host(code: &Code) -> String {
@@ -65,17 +64,17 @@ fn bare_host(code: &Code) -> String {
 fn network_words(client_id: &str, proxy: &str) -> String {
     let mut held = Vec::new();
     if !client_id.trim().is_empty() {
-        held.push("Access token".to_string());
+        held.push("Access 令牌".to_string());
     }
     let proxy = proxy.trim();
     if !proxy.is_empty() {
         held.push(match proxy_of(proxy) {
-            Ok((address, _)) => format!("proxy {}", address.trim_start_matches("http://")),
-            Err(_) => "proxy".to_string(),
+            Ok((address, _)) => format!("代理 {}", address.trim_start_matches("http://")),
+            Err(_) => "代理".to_string(),
         });
     }
     if held.is_empty() {
-        "Cloudflare Access, proxy".to_string()
+        "Cloudflare Access、代理".to_string()
     } else {
         held.join(" · ")
     }
@@ -300,7 +299,7 @@ impl ConnectFlow {
                 .size(px(12.0))
                 .text_color(ui.title_dim),
             )
-            .child(crate::inbox::section(ws, "Network"))
+            .child(crate::inbox::section(ws, "网络"))
             .when(!more, |el| {
                 el.child(
                     div()
@@ -348,7 +347,7 @@ impl ConnectFlow {
                     ))
                     .child(popup::row(
                         ws,
-                        "Proxy",
+                        "代理",
                         with_help(field(&self.proxy), "connect-proxy-help", PROXY_HELP),
                     ))
             })
@@ -387,18 +386,18 @@ impl ConnectFlow {
                     .into_any_element()
             };
             vec![
-                choose("connect-dont", "Don't connect", Act::DontConnect),
-                choose("connect-anyway", "Connect anyway", Act::ConnectAnyway),
+                choose("connect-dont", "不连接", Act::DontConnect),
+                choose("connect-anyway", "仍要连接", Act::ConnectAnyway),
             ]
         } else {
             let go = ready && self.connecting.is_none();
             let (cancel, connect) = (this.clone(), this);
             vec![
-                balloon::ghost("connect-cancel", "Cancel", ui, 1.0)
+                balloon::ghost("connect-cancel", "取消", ui, 1.0)
                     .on_click(move |_, window, cx| dismiss(&cancel, window, cx))
                     .test_support()
                     .into_any_element(),
-                balloon::solid("connect-go", "Connect", None, ui, 1.0)
+                balloon::solid("connect-go", "连接", None, ui, 1.0)
                     .when(!go, |el| el.opacity(0.4).cursor_default())
                     .on_click(move |_, window, cx| {
                         connect.update(cx, |flow, cx| flow.connect(window, cx))
@@ -425,7 +424,7 @@ impl ConnectFlow {
                         div()
                             .min_w(px(0.0))
                             .truncate()
-                            .child(format!("Connecting to {host}…")),
+                            .child(format!("正在连接到 {host}…")),
                     )
                     .test_support()
             });
@@ -459,7 +458,7 @@ impl Render for ConnectFlow {
         let decoded = self.decoded(cx);
         let code_row = popup::row(
             ws,
-            "Code",
+            "连接码",
             div()
                 .flex()
                 .flex_col()
@@ -471,7 +470,7 @@ impl Render for ConnectFlow {
                 )
                 .child(self.code_says(cx)),
         );
-        let key_row = popup::row(ws, "Key", self.key_field(ws.keyring, cx));
+        let key_row = popup::row(ws, "密钥", self.key_field(ws.keyring, cx));
         let body = popup::content()
             .px(px(SIDE))
             .py(px(16.0))
@@ -536,13 +535,17 @@ fn open_as(
         .and_then(|id| ws.spaces().find(|s| s.id == id))
     {
         Some(space) => (
-            "Paste a new code".to_string(),
+            "粘贴新连接码".to_string(),
             match space.remote.as_deref() {
-                Some(r) => format!("For {} on {}", space.name, crate::mirror::computer_of(r)),
-                None => format!("For {}", space.name),
+                Some(r) => format!(
+                    "用于 {} 上的「{}」",
+                    crate::mirror::computer_of(r),
+                    space.name
+                ),
+                None => format!("用于「{}」", space.name),
             },
         ),
-        None => ("Connect to a Templum".to_string(), WHAT.to_string()),
+        None => ("连接到 Templum".to_string(), WHAT.to_string()),
     };
     let workspace = cx.entity();
     let code = cx.new(|cx| InputState::new(window, cx).placeholder("tplc1_…"));
@@ -550,7 +553,7 @@ fn open_as(
     let client_secret = cx.new(|cx| {
         let state = InputState::new(window, cx).masked(true);
         match replace {
-            Some(_) => state.placeholder("Empty keeps it"),
+            Some(_) => state.placeholder("留空则保持不变"),
             None => state,
         }
     });
@@ -664,12 +667,12 @@ mod tests {
 
     #[test]
     fn the_folded_network_says_what_it_holds_without_a_proxy_s_login() {
-        assert_eq!(network_words("", " "), "Cloudflare Access, proxy");
+        assert_eq!(network_words("", " "), "Cloudflare Access、代理");
         assert_eq!(
             network_words("a1.access", "http://user:hunter2@proxy.corp:8080"),
-            "Access token · proxy proxy.corp:8080"
+            "Access 令牌 · 代理 proxy.corp:8080"
         );
         // What doesn't read as a proxy may still hold a login: it isn't repeated.
-        assert_eq!(network_words("", "user:hunter2@proxy.corp"), "proxy");
+        assert_eq!(network_words("", "user:hunter2@proxy.corp"), "代理");
     }
 }

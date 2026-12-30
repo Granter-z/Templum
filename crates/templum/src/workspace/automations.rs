@@ -190,7 +190,7 @@ impl Workspace {
     /// At start: a time that passed while Templum was closed is Missed, not run; the next time of
     /// each rule that is on is the first after `now`.
     pub(super) fn start_automations(&mut self, now: SystemTime, cx: &mut Context<Self>) {
-        let missed_text = "Templum was closed.";
+        let missed_text = "Templum 当时已关闭。";
         for a in &mut self.automations.automations {
             if !a.on {
                 continue;
@@ -355,7 +355,7 @@ impl Workspace {
                     let counts = held.counts;
                     let target = for_firer(a, by);
                     let uid = typed_into(&target).unwrap_or_default();
-                    let why = format!("{uid} stayed busy for an hour.");
+                    let why = format!("{uid} 已持续忙碌 1 小时。");
                     self.run_ended(id, Went::Skipped, why, counts, by, cx);
                     return;
                 }
@@ -625,7 +625,7 @@ impl Workspace {
                             .ok();
                     });
                 show_notification(window, cx, notification);
-                Tried::Went(Went::Ran, "Notified.".into())
+                Tried::Went(Went::Ran, "已发送通知。".into())
             }
             Do::Prompt { block, text } => self.try_prompt(a, block, text, cx),
             Do::Command {
@@ -634,10 +634,10 @@ impl Workspace {
                 ..
             } => match self.find_block(uid) {
                 Some(at) => match self.command_busy_at(&at) {
-                    Some(why) => Tried::Hold(format!("Waiting for {uid}: {why}")),
+                    Some(why) => Tried::Hold(format!("正在等待 {uid}：{why}")),
                     None => self.type_command(a, at, uid, text, cx),
                 },
-                None => Tried::Went(Went::Skipped, format!("Target missing: {uid} isn't open")),
+                None => Tried::Went(Went::Skipped, format!("缺少目标：{uid} 未打开")),
             },
             Do::Command { folder, text, .. } => {
                 let place = self.place_beside(a, by);
@@ -695,11 +695,11 @@ impl Workspace {
             .is_some_and(|front| Some(front) != processes.shell);
         let recent = |at: Option<Instant>, within| at.is_some_and(|at| at.elapsed() < within);
         if pane.seen.agent.is_some() && !pane.shell_in_front() {
-            Some("an agent runs in it")
+            Some("有智能体正在其中运行")
         } else if pane.term.status().running.is_some() || in_front {
-            Some("a command runs in it")
+            Some("有命令正在其中运行")
         } else if recent(pane.keyed.get(), TYPING) || pane.has_draft() {
-            Some("you are typing in it")
+            Some("你正在其中输入")
         } else {
             None
         }
@@ -728,13 +728,13 @@ impl Workspace {
                     let reply = answer.await;
                     match reply.is_error {
                         true => Err(reply.text),
-                        false => Ok(format!("Typed into {uid}.")),
+                        false => Ok(format!("已输入至 {uid}。")),
                     }
                 }))
             }
             Outcome::Now(reply) if reply.is_error => Tried::Went(Went::Failed, reply.text),
             Outcome::Now(reply) => Tried::Went(Went::Ran, reply.text),
-            Outcome::Wait(..) => Tried::Went(Went::Failed, "It waited for an answer.".into()),
+            Outcome::Wait(..) => Tried::Went(Went::Failed, "它正在等待回复。".into()),
         }
     }
 
@@ -771,12 +771,12 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Tried {
         let Some(space) = a.workspace.clone() else {
-            return Tried::Went(Went::Failed, "Choose the workspace it opens in.".into());
+            return Tried::Went(Went::Failed, "请选择要打开它的工作区。".into());
         };
         let path = self.automation_folder(a, folder);
         let shown = shown_folder(folder, &path);
         if !path.is_dir() {
-            return Tried::Went(Went::Failed, format!("No folder {shown}."));
+            return Tried::Went(Went::Failed, format!("文件夹 {shown} 不存在。"));
         }
         // The terminal it kept, while it is open there and free.
         let kept = a.opened.as_deref().and_then(|uid| {
@@ -803,7 +803,7 @@ impl Workspace {
                 if let Some(a) = self.automations.get_mut(a.id) {
                     a.opened = Some(uid.clone());
                 }
-                Tried::Went(Went::Ran, format!("Opened {uid} in {shown}."))
+                Tried::Went(Went::Ran, format!("已在 {shown} 中打开 {uid}。"))
             }
             Err(why) => Tried::Went(Went::Failed, why),
         }
@@ -821,11 +821,11 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Tried {
         let Some(entry) = self.agents.iter().find(|e| e.id == agent).cloned() else {
-            let why = format!("Target missing: {agent} isn't in Settings ▸ Agents");
+            let why = format!("缺少目标：{agent} 不在设置 ▸ 智能体中");
             return Tried::Went(Went::Skipped, why);
         };
         let Some(space) = a.workspace.clone() else {
-            return Tried::Went(Went::Failed, "Choose the workspace it opens in.".into());
+            return Tried::Went(Went::Failed, "请选择要打开它的工作区。".into());
         };
         let (model, effort) = (model.as_deref(), effort.as_deref());
         if let Err(why) = entry.launch_args_with(model, effort, None) {
@@ -837,7 +837,7 @@ impl Workspace {
         let path = self.automation_folder(a, folder);
         if !path.is_dir() {
             let shown = shown_folder(folder, &path);
-            return Tried::Went(Went::Failed, format!("No folder {shown}."));
+            return Tried::Went(Went::Failed, format!("文件夹 {shown} 不存在。"));
         }
         let spawn = tools::Spawn {
             agent: Some(agent.to_string()),
@@ -886,17 +886,17 @@ impl Workspace {
         let doing = self.doing(pane);
         let recent = |at: Option<Instant>, within| at.is_some_and(|at| at.elapsed() < within);
         if pane.agent_starting() || pane.prompt.is_some() || doing == Doing::Starting {
-            Some("it is starting")
+            Some("正在启动")
         } else if matches!(doing, Doing::NeedsYou(_)) {
-            Some("it needs you")
+            Some("需要你处理")
         } else if doing.works() {
-            Some("it is working")
+            Some("正在工作")
         } else if pane.task(Instant::now()).is_some() {
-            Some("it is on a task")
+            Some("正在执行任务")
         } else if pane.has_draft() || recent(pane.keyed.get(), TYPING) {
-            Some("you are typing in it")
+            Some("你正在其中输入")
         } else if recent(pane.sent, NOTICE_GAP) {
-            Some("Templum is typing into it")
+            Some("Templum 正在向其中输入")
         } else {
             None
         }
@@ -912,17 +912,17 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Tried {
         let Some((space_id, id)) = self.find_block(block) else {
-            return Tried::Went(Went::Skipped, format!("Target missing: {block} isn't open"));
+            return Tried::Went(Went::Skipped, format!("缺少目标：{block} 未打开"));
         };
         let Some(pane) = self.space_named(&space_id).and_then(|s| s.terminal(id)) else {
-            return Tried::Went(Went::Failed, format!("{block} isn't a terminal."));
+            return Tried::Went(Went::Failed, format!("{block} 不是终端。"));
         };
         if pane.seen.agent.is_none() || pane.shell_in_front() {
-            let why = format!("{block} runs no agent now: a prompt is never typed into a shell.");
+            let why = format!("{block} 当前没有运行智能体：提示词不会输入到 Shell 中。");
             return Tried::Went(Went::Failed, why);
         }
         if let Some(why) = self.prompt_busy(pane) {
-            return Tried::Hold(format!("Waiting for {block}: {why}"));
+            return Tried::Hold(format!("正在等待 {block}：{why}"));
         }
         let called = match a.name.as_str() {
             "" => self.when_said(a, cx),
@@ -952,13 +952,13 @@ impl Workspace {
                     let reply = answer.await;
                     match reply.is_error {
                         true => Err(reply.text),
-                        false => Ok(format!("Typed into {block} as task t{task}.")),
+                        false => Ok(format!("已作为任务 t{task} 输入至 {block}。")),
                     }
                 }))
             }
             Outcome::Now(reply) if reply.is_error => Tried::Went(Went::Failed, reply.text),
             Outcome::Now(reply) => Tried::Went(Went::Ran, reply.text),
-            Outcome::Wait(..) => Tried::Went(Went::Failed, "It waited for an answer.".into()),
+            Outcome::Wait(..) => Tried::Went(Went::Failed, "它正在等待回复。".into()),
         }
     }
 
@@ -991,7 +991,7 @@ impl Workspace {
                 a.runs += 1;
                 if let Some(most) = a.max_runs.filter(|most| a.runs >= *most) {
                     a.on = false;
-                    about.push_str(&format!(" Ran {most} of {most} times, now off."));
+                    about.push_str(&format!(" 已运行 {most}/{most} 次，现已关闭。"));
                 }
             }
             if matches!(a.when, When::Once { .. }) {
@@ -1066,24 +1066,24 @@ impl Workspace {
     /// Why the Do of `a` can't act: its workspace or its target is gone or stopped. Err: "Target
     /// missing: abc12 isn't open".
     pub(crate) fn automation_target(&self, a: &Automation) -> Result<(), String> {
-        let missing = |why: String| Err(format!("Target missing: {why}"));
+        let missing = |why: String| Err(format!("缺少目标：{why}"));
         // A home rule is home's to run: its target is checked there.
         if key_home(a.id).is_some() {
             return Ok(());
         }
         // The sweep that turns off a revoked token's rules runs every few seconds: until then.
         if self.api_token_is_gone(a) {
-            return missing("its token was revoked".into());
+            return missing("其令牌已被吊销".into());
         }
         if let Some(id) = &a.workspace {
             match self.spaces().find(|s| s.id == *id) {
-                None => return missing("a deleted workspace".into()),
+                None => return missing("工作区已被删除".into()),
                 // Home's automations run at home: a stale rule for a mirror never acts here.
                 Some(space) if space.is_remote() => {
                     return missing(space.automations_there().unwrap_or_default());
                 }
                 Some(space) if space.stopped => {
-                    return missing(format!("{} is stopped", space.name));
+                    return missing(format!("{} 已停止", space.name));
                 }
                 Some(_) => {}
             }
@@ -1102,7 +1102,7 @@ impl Workspace {
                 who: Who::Kind { kind },
                 ..
             } if !self.agents.iter().any(|e| e.id == *kind) => {
-                return missing(format!("{kind} isn't in Settings ▸ Agents"));
+                return missing(format!("{kind} 不在设置 ▸ 智能体中"));
             }
             When::Command { terminal, .. } => self.event_block(a, terminal)?,
             _ => {}
@@ -1110,17 +1110,17 @@ impl Workspace {
         match &a.act {
             Do::Prompt { block, .. } if block == FIRED => match a.when {
                 When::Agent { .. } => Ok(()),
-                _ => missing("only an agent event has an agent that fired it".into()),
+                _ => missing("仅智能体事件有触发它的智能体".into()),
             },
             Do::Prompt { block, .. } if self.find_block(block).is_none() => {
-                missing(format!("{block} isn't open"))
+                missing(format!("{block} 未打开"))
             }
             Do::Command {
                 terminal: Some(block),
                 ..
-            } if self.find_block(block).is_none() => missing(format!("{block} isn't open")),
+            } if self.find_block(block).is_none() => missing(format!("{block} 未打开")),
             Do::Agent { agent, .. } if !self.agents.iter().any(|e| e.id == *agent) => {
-                missing(format!("{agent} isn't in Settings ▸ Agents"))
+                missing(format!("{agent} 不在设置 ▸ 智能体中"))
             }
             // What a token limited to some workspaces saved opens only inside their folders.
             Do::Agent { folder, .. }
@@ -1140,11 +1140,11 @@ impl Workspace {
     /// missing: abc12 isn't open", "…: abc12 is in api".
     fn event_block(&self, a: &Automation, uid: &str) -> Result<(), String> {
         let Some((space, _)) = self.find_block(uid) else {
-            return Err(format!("Target missing: {uid} isn't open"));
+            return Err(format!("缺少目标：{uid} 未打开"));
         };
         match (&a.workspace, self.space_named(&space)) {
             (Some(home), Some(found)) if *home != space => {
-                Err(format!("Target missing: {uid} is in {}", found.name))
+                Err(format!("缺少目标：{uid} 位于 {} 中", found.name))
             }
             _ => Ok(()),
         }
@@ -1196,18 +1196,18 @@ impl Workspace {
         };
         let does = match &a.act {
             Do::Prompt { block: uid, text } if uid == FIRED => {
-                format!("type {} into the agent that fired it", quote(text))
+                format!("向触发它的智能体输入 {}", quote(text))
             }
-            Do::Prompt { block: uid, text } => format!("type {} into {}", quote(text), block(uid)),
+            Do::Prompt { block: uid, text } => format!("向 {} 输入 {}", block(uid), quote(text)),
             Do::Command {
                 terminal: Some(uid),
                 text,
                 ..
-            } => format!("run {} in {}", quote(text), block(uid)),
+            } => format!("在 {} 中运行 {}", block(uid), quote(text)),
             Do::Command { folder, text, .. } => {
                 let folder = folder.as_deref().filter(|f| !f.is_empty());
-                let folder = folder.map_or(String::new(), |f| format!(" in {f}"));
-                format!("run {} in a new terminal{folder}", quote(text))
+                let folder = folder.map_or(String::new(), |f| format!("（位于 {f}）"));
+                format!("在新终端{folder}中运行 {}", quote(text))
             }
             Do::Agent {
                 agent,
@@ -1216,14 +1216,14 @@ impl Workspace {
                 ..
             } => {
                 let folder = folder.as_deref().filter(|f| !f.is_empty());
-                let folder = folder.map_or(String::new(), |f| format!(" in {f}"));
+                let folder = folder.map_or(String::new(), |f| format!("（位于 {f}）"));
                 let prompt = prompt.as_deref().filter(|p| !p.trim().is_empty());
-                let prompt = prompt.map_or(String::new(), |p| format!(" with {}", quote(p)));
-                format!("start {}{folder}{prompt}", agent_title(agent))
+                let prompt = prompt.map_or(String::new(), |p| format!("，提示词为 {}", quote(p)));
+                format!("启动 {}{folder}{prompt}", agent_title(agent))
             }
-            Do::Notify { text } => format!("notify you: {}", quote(text)),
+            Do::Notify { text } => format!("向你发送通知：{}", quote(text)),
         };
-        format!("{}, {does}.", self.when_said(a, cx))
+        format!("{}，{does}。", self.when_said(a, cx))
     }
 
     /// What could make the rule `a` run again and again, in the editor's words; None: nothing
@@ -1232,7 +1232,7 @@ impl Workspace {
     pub(crate) fn automation_loop(&self, a: &Automation) -> Option<String> {
         // A home rule's kinds and agents are home's: only what its words alone say.
         let home = key_home(a.id).is_some();
-        let cooldown = "The cooldown spaces the runs out.";
+        let cooldown = "冷却时间会拉大每次运行的间隔。";
         match (&a.when, &a.act) {
             (
                 When::Command { terminal, .. },
@@ -1241,7 +1241,7 @@ impl Workspace {
                     ..
                 },
             ) if terminal == runs_in => Some(format!(
-                "This can loop: its command ends in {terminal}, which fires it again."
+                "这可能会形成循环：其命令在 {terminal} 中结束，从而再次触发该自动化。"
             )),
             (
                 When::Agent {
@@ -1249,7 +1249,7 @@ impl Workspace {
                 },
                 Do::Prompt { block, .. },
             ) if block == FIRED => Some(format!(
-                "This can loop: its prompt ends a turn of the agent that fired it, which fires it again. {cooldown}"
+                "这可能会形成循环：其提示词会结束触发它的智能体的回合，从而再次触发该自动化。{cooldown}"
             )),
             (
                 When::Agent {
@@ -1267,7 +1267,7 @@ impl Workspace {
                 };
                 hears.then(|| {
                     format!(
-                        "This can loop: its prompt ends a turn of {block}, which fires it again. {cooldown}"
+                        "这可能会形成循环：其提示词会结束 {block} 的回合，从而再次触发该自动化。{cooldown}"
                     )
                 })
             }
@@ -1278,7 +1278,7 @@ impl Workspace {
                 },
                 Do::Agent { agent, .. },
             ) if !home && self.runs(Some(agent), kind) => Some(
-                "This can loop: the agent it starts can fire it again, and each new agent has its own cooldown. Stop after bounds it."
+                "这可能会形成循环：它启动的智能体可能会再次触发它，且每个新智能体都有各自的冷却时间。可设置“运行指定次数后停止”来加以限制。"
                     .into(),
             ),
             _ => None,
@@ -1300,7 +1300,7 @@ impl Workspace {
             return self.home_next_words(id, now);
         }
         let Some(a) = self.automations.get(id).filter(|a| a.on) else {
-            return "Off".into();
+            return "已关闭".into();
         };
         if let Some(event) = event_short(&a.when, &|kind| self.agent_title(kind)) {
             return event;
@@ -1310,7 +1310,7 @@ impl Workspace {
                 let (next, now) = (DateTime::<Local>::from(next), DateTime::<Local>::from(now));
                 time_words(next.naive_local(), now.naive_local())
             }
-            None => "Never".into(),
+            None => "从不".into(),
         }
     }
 }
@@ -1491,7 +1491,7 @@ impl Workspace {
         let about = self.rule(id)?.last.as_ref()?.about.clone();
         Some(match about.is_empty() {
             true => words,
-            false => format!("{words}: {about}"),
+            false => format!("{words}：{about}"),
         })
     }
 
@@ -1502,16 +1502,16 @@ impl Workspace {
         if let Some((by, _)) = self.automation_runs.get(&id).and_then(|run| run.held()) {
             let target = for_firer(a, by);
             return Some(match typed_into(&target) {
-                Some(uid) => format!("Waiting for {uid}"),
-                None => "Waiting".into(),
+                Some(uid) => format!("等待 {uid}"),
+                None => "等待中".into(),
             });
         }
         let last = a.last.as_ref()?;
         let went = match last.went {
-            Went::Ran => "Ran",
-            Went::Skipped => "Skipped",
-            Went::Failed => "Failed",
-            Went::Missed => "Missed",
+            Went::Ran => "已运行",
+            Went::Skipped => "已跳过",
+            Went::Failed => "失败",
+            Went::Missed => "已错过",
         };
         let (at, now) = (
             local(last.at).naive_local(),
@@ -1539,23 +1539,21 @@ impl Workspace {
                             None => title,
                         };
                         let uid = uid.unwrap_or_default();
-                        let to = if uid == s.to { "itself" } else { s.to.as_str() };
-                        format!("{name} ({uid}) to {to}")
+                        let to = if uid == s.to { "自身" } else { s.to.as_str() };
+                        format!("{name} ({uid}) → {to}")
                     }
-                    None => format!("Templum Agent to {}", s.to),
+                    None => format!("Templum 智能体 → {}", s.to),
                 };
                 let line = s.text.lines().next().unwrap_or_default();
                 let when = match s.every {
-                    Some(every) => format!(
-                        "every {} min · next {}",
-                        every.as_secs() / 60,
-                        clock(s.next)
-                    ),
-                    None => format!("once · {}", clock(s.next)),
+                    Some(every) => {
+                        format!("每 {} 分钟 · 下次 {}", every.as_secs() / 60, clock(s.next))
+                    }
+                    None => format!("单次 · {}", clock(s.next)),
                 };
                 (
                     s.id,
-                    format!("s{} from {from}", s.id),
+                    format!("s{} 来自 {from}", s.id),
                     format!("{when} · {line}"),
                 )
             })
@@ -1597,9 +1595,9 @@ impl Workspace {
         };
         let entity = cx.entity();
         crate::prompt::confirm(
-            format!("Delete \"{name}\"?"),
-            "It won't run again. This can't be undone.",
-            "Delete",
+            format!("删除“{name}”？"),
+            "它将不会再运行。此操作无法撤销。",
+            "删除",
             move |_, cx| {
                 entity.update(cx, |ws, cx| ws.delete_automation(id, cx));
             },
@@ -1695,7 +1693,7 @@ impl Workspace {
     /// What stops `a` from being saved, in the spec's words; None: nothing.
     pub(crate) fn automation_problem(&self, a: &Automation, now: NaiveDateTime) -> Option<String> {
         if a.name.chars().count() > NAME_MAX {
-            return Some(format!("A name is at most {NAME_MAX} characters."));
+            return Some(format!("名称最多 {NAME_MAX} 个字符。"));
         }
         if let Some(there) = a
             .workspace
@@ -1726,7 +1724,7 @@ impl Workspace {
     /// fields, the cooldown, a workspace for what opens something), whatever computer it is for.
     pub(crate) fn form_problem(&self, a: &Automation, now: NaiveDateTime) -> Option<String> {
         if a.name.chars().count() > NAME_MAX {
-            return Some(format!("A name is at most {NAME_MAX} characters."));
+            return Some(format!("名称最多 {NAME_MAX} 个字符。"));
         }
         if let Some(problem) = when_problem(&a.when, now) {
             return Some(problem);
@@ -1736,14 +1734,14 @@ impl Workspace {
             When::Agent {
                 who: Who::Blocks { blocks, .. },
                 ..
-            } if blocks.is_empty() => Some("Choose at least one agent."),
+            } if blocks.is_empty() => Some("请至少选择一个智能体。"),
             When::Agent {
                 who: Who::Kind { kind },
                 ..
-            } if blank(kind) => Some("Choose a kind of agent."),
-            When::Command { terminal, .. } if blank(terminal) => Some("Choose a terminal."),
+            } if blank(kind) => Some("请选择一种智能体类型。"),
+            When::Command { terminal, .. } if blank(terminal) => Some("请选择一个终端。"),
             _ if a.when.is_event() && a.cooldown > COOLDOWN_MOST => {
-                Some("The cooldown runs from 0 to 1440 minutes.")
+                Some("冷却时间范围为 0 到 1440 分钟。")
             }
             _ => None,
         };
@@ -1753,22 +1751,22 @@ impl Workspace {
         let agent_event = matches!(a.when, When::Agent { .. });
         let own = match &a.act {
             Do::Prompt { block, .. } if blank(block) || (block == FIRED && !agent_event) => {
-                Some("Choose an agent.")
+                Some("请选择一个智能体。")
             }
-            Do::Prompt { text, .. } if blank(text) => Some("Write the prompt."),
+            Do::Prompt { text, .. } if blank(text) => Some("请填写提示词。"),
             Do::Command {
                 terminal: Some(t), ..
-            } if blank(t) => Some("Choose a terminal."),
-            Do::Command { text, .. } if blank(text) => Some("Write the command."),
-            Do::Agent { agent, .. } if blank(agent) => Some("Choose an agent."),
-            Do::Notify { text } if blank(text) => Some("Write the text."),
+            } if blank(t) => Some("请选择一个终端。"),
+            Do::Command { text, .. } if blank(text) => Some("请填写命令。"),
+            Do::Agent { agent, .. } if blank(agent) => Some("请选择一个智能体。"),
+            Do::Notify { text } if blank(text) => Some("请填写通知内容。"),
             _ => None,
         };
         if let Some(problem) = own {
             return Some(problem.into());
         }
         let opens = matches!(a.act, Do::Command { terminal: None, .. } | Do::Agent { .. });
-        (opens && a.workspace.is_none()).then(|| "Choose the workspace it opens in.".into())
+        (opens && a.workspace.is_none()).then(|| "请选择要打开它的工作区。".into())
     }
 
     /// Saves the draft of `id`: a new one is added on; any is counted from now (`since`, no runs,
@@ -1782,7 +1780,7 @@ impl Workspace {
         if key_home(id).is_some() {
             return self.save_home_rule(id, cx);
         }
-        let draft = self.automation_draft(id).cloned().ok_or("It is gone.")?;
+        let draft = self.automation_draft(id).cloned().ok_or("该项已不存在。")?;
         let saved = self.save_rule(id, draft, cx)?;
         self.automation_drafts.remove(&id);
         // The person's own save: no longer a limited token's rule.
@@ -1812,7 +1810,7 @@ impl Workspace {
             };
             self.automations.add(new)
         } else {
-            let live = self.automations.get_mut(id).ok_or("It is gone.")?;
+            let live = self.automations.get_mut(id).ok_or("该项已不存在。")?;
             // Another kind, terminal or folder is not the terminal the old one kept; another
             // command in it is.
             if !keeps_terminal(&live.act, &draft.act) {
@@ -1824,7 +1822,11 @@ impl Workspace {
             live.cooldown = draft.cooldown;
             id
         };
-        let a = self.automations.get(saved).cloned().ok_or("It is gone.")?;
+        let a = self
+            .automations
+            .get(saved)
+            .cloned()
+            .ok_or("该项已不存在。")?;
         let run = self.automation_runs.entry(saved).or_default();
         run.reset();
         run.next = a.on.then(|| next_for(&a, now)).flatten();

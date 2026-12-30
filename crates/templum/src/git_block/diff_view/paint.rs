@@ -116,7 +116,7 @@ fn region_row(
     if !busy {
         let (both, shown) = (path.clone(), sides(s, region));
         buttons.push(
-            small(ids("both"), "Use both", ui, z)
+            small(ids("both"), "保留双方", ui, z)
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.resolve_region(both.clone(), region, Take::Both, shown.clone(), window, cx)
                 }))
@@ -124,7 +124,7 @@ fn region_row(
                 .into_any_element(),
         );
         buttons.push(
-            small(ids("edit"), "Edit in editor", ui, z)
+            small(ids("edit"), "在编辑器中编辑", ui, z)
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.open_from_git_at(&path, Some(marker), window, cx)
                 }))
@@ -145,7 +145,7 @@ fn region_row(
         .text_size(px(FONT * z))
         .text_color(ui.title)
         .child(div().flex_1().min_w(px(0.0)).truncate().child(format!(
-            "Conflict {} of {}",
+            "冲突 {} / {}",
             region + 1,
             s.diff.hunks.len() / 2
         )))
@@ -180,7 +180,7 @@ fn section(staged: bool, n: usize, ui: Ui, row_h: f32, z: f32) -> AnyElement {
         .text_color(ui.title_dim)
         .child(format!(
             "{} · {}",
-            if staged { "Staged" } else { "Changes" },
+            if staged { "已暂存" } else { "更改" },
             files_word(n)
         ))
         .into_any_element()
@@ -261,7 +261,7 @@ fn file_row(
     if !busy && working && !ws.on_remote() {
         let p = path.clone();
         buttons.push(
-            hover_button("open", IconName::FileCode, "Open in editor".into())
+            hover_button("open", IconName::FileCode, "在编辑器中打开".into())
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.open_from_git(&p, window, cx)
                 }))
@@ -370,7 +370,7 @@ fn hunk_row(
             Take::Second
         };
         buttons.push(
-            small(ids("use"), "Use this", ui, z)
+            small(ids("use"), "采用此版本", ui, z)
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.resolve_region(path.clone(), hunk / 2, take, shown.clone(), window, cx)
                 }))
@@ -382,7 +382,7 @@ fn hunk_row(
         if s.staged {
             let patch = patch.clone();
             buttons.push(
-                small(ids("unstage"), "Unstage", ui, z)
+                small(ids("unstage"), "取消暂存", ui, z)
                     .tooltip(|window, cx| Tooltip::new(words::tip("Unstage")).build(window, cx))
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         if let Some(p) = patch() {
@@ -395,7 +395,7 @@ fn hunk_row(
         } else {
             let stage = patch.clone();
             buttons.push(
-                small(ids("stage"), "Stage", ui, z)
+                small(ids("stage"), "暂存", ui, z)
                     .tooltip(|window, cx| Tooltip::new(words::tip("Stage")).build(window, cx))
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         if let Some(p) = stage() {
@@ -407,12 +407,12 @@ fn hunk_row(
             );
             let (discard, path) = (patch.clone(), path.clone());
             buttons.push(match ws.why_not(Deed::Git("discard_hunk")) {
-                Some(why) => small(ids("discard"), "Discard", ui, z)
+                Some(why) => small(ids("discard"), "丢弃", ui, z)
                     .opacity(0.5)
                     .tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
                     .test_support()
                     .into_any_element(),
-                None => small(ids("discard"), "Discard", ui, z)
+                None => small(ids("discard"), "丢弃", ui, z)
                     .tooltip(|window, cx| Tooltip::new(words::tip("Discard")).build(window, cx))
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         if let Some(p) = discard() {
@@ -427,7 +427,7 @@ fn hunk_row(
     if !busy && working && !part && !ws.on_remote() {
         let line = h.new_start.max(1);
         buttons.push(
-            small(ids("open"), "Open", ui, z)
+            small(ids("open"), "打开", ui, z)
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.open_from_git_at(&path, Some(line), window, cx)
                 }))
@@ -503,10 +503,7 @@ fn fold_row(
         .justify_center()
         .text_size(px(11.0 * z))
         .text_color(ui.title_dim)
-        .child(format!(
-            "⋯ {lines} unchanged line{}",
-            if lines == 1 { "" } else { "s" }
-        ))
+        .child(format!("⋯ {lines} 行未更改"))
         .when(working, |el| {
             el.cursor_pointer()
                 .hover(move |st| st.bg(ui.hover))
@@ -533,25 +530,25 @@ fn note_row(
     let (key, path) = (s.key(), d.path().to_string());
     let working = ws.space.git().is_some_and(|g| g.diff().working());
     let text = match note {
-        Note::Binary => format!("Binary file · {}", human(d.bytes.unwrap_or(0))),
-        Note::TooLarge => "Too large to show".to_string(),
+        Note::Binary => format!("二进制文件 · {}", human(d.bytes.unwrap_or(0))),
+        Note::TooLarge => "文件过大，无法显示".to_string(),
         Note::Cut => format!(
-            "Too large to show from {}.",
+            "文件过大，无法从 {} 显示。",
             ws.space
                 .remote
                 .as_deref()
                 .map(crate::mirror::computer_of)
                 .unwrap_or_default()
         ),
-        Note::Large if d.generated() => "Generated file".to_string(),
-        Note::Large => format!("{} changed lines", d.changed()),
+        Note::Large if d.generated() => "自动生成的文件".to_string(),
+        Note::Large => format!("{} 行已更改", d.changed()),
         Note::Mode => {
             let (old, new) = d.mode.clone().unwrap_or_default();
-            format!("Mode {old} → {new}")
+            format!("权限模式 {old} → {new}")
         }
-        Note::NoNewline => "No newline at end of file".to_string(),
-        Note::Unread => format!("New file · {} · not read yet", human(d.bytes.unwrap_or(0))),
-        Note::Resolved => "No conflict markers left".to_string(),
+        Note::NoNewline => "文件末尾无换行符".to_string(),
+        Note::Unread => format!("新文件 · {} · 尚未读取", human(d.bytes.unwrap_or(0))),
+        Note::Resolved => "已无冲突标记".to_string(),
     };
     let row = div()
         .id(("git-note", ix))
@@ -566,28 +563,28 @@ fn note_row(
         .child(text);
     let row = match note {
         Note::Large => row.child(
-            small(("git-show-diff", ix), "Show diff", ui, z)
+            small(("git-show-diff", ix), "显示差异", ui, z)
                 .on_click(
                     cx.listener(move |ws, _: &ClickEvent, _, cx| ws.show_large(key.clone(), cx)),
                 )
                 .test_support(),
         ),
         Note::TooLarge if working && !ws.on_remote() => row.child(
-            small(("git-open-large", ix), "Open in editor", ui, z)
+            small(("git-open-large", ix), "在编辑器中打开", ui, z)
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.open_from_git(&path, window, cx)
                 }))
                 .test_support(),
         ),
         Note::Unread if working => row.child(
-            small(("git-show-diff", ix), "Show diff", ui, z)
+            small(("git-show-diff", ix), "显示差异", ui, z)
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.show_whole(key.clone(), window, cx)
                 }))
                 .test_support(),
         ),
         Note::Resolved if working => row.child(
-            small(("git-mark-resolved", ix), "Mark resolved", ui, z)
+            small(("git-mark-resolved", ix), "标记为已解决", ui, z)
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.stage(vec![path.clone()], window, cx)
                 }))

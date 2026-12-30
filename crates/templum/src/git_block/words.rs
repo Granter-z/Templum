@@ -6,59 +6,60 @@ use templum_git::{Operation, Status};
 /// The tooltip of a Git word, as the spec's Words table gives it ("" for a word it hasn't).
 pub(crate) fn tip(word: &str) -> &'static str {
     match word {
-        "Stage" => "Choose this change to go into the next commit.",
-        "Unstage" => "Take this change out of the next commit; the file keeps it.",
-        "Discard" => {
-            "Throw this change away and go back to the last commit's version. You can restore it from Recently discarded."
-        }
-        "Commit" => {
-            "Save a version of the project with the staged changes, and a message saying what they do."
-        }
-        "Amend" => {
-            "Replace the last commit with this one (its changes and message), instead of adding a new one."
-        }
-        "Push" => "Send your commits to the server (the remote), so others can get them.",
-        "Pull" => "Get the server's new commits into this branch.",
-        "Fetch" => "Look at what changed on the server, without changing your files.",
-        "Sync" => "Pull, then push: your branch and the server's end up the same.",
-        "Stash" => "Put your uncommitted changes aside, to bring them back later.",
-        "Rebase" => "Put your commits on top of the others', as if you had started after them.",
-        "Merge" => "Join another branch's commits into this one.",
+        "Stage" => "选择此更改以纳入下次提交。",
+        "Unstage" => "将此更改移出下次提交；文件中的修改会保留。",
+        "Discard" => "放弃此更改并恢复到上次提交的版本。你可以从“最近已丢弃”中恢复它。",
+        "Commit" => "将已暂存的更改保存为项目的一个版本，并附上说明这些更改作用的提交信息。",
+        "Amend" => "用当前更改和信息替换上一次提交，而不是创建新的提交。",
+        "Push" => "将你的提交发送到远程服务器，以便他人获取。",
+        "Pull" => "将远程服务器上的新提交拉取到当前分支。",
+        "Fetch" => "查看远程服务器上的最新变化，但不修改本地文件。",
+        "Sync" => "先拉取再推送，使本地分支与远程服务器保持一致。",
+        "Stash" => "将未提交的更改暂时收起，以便日后恢复。",
+        "Rebase" => "将你的提交重新应用到其他提交之上，如同基于它们之后开始开发。",
+        "Merge" => "将另一个分支的提交合并到当前分支。",
         _ => "",
     }
 }
 
 /// An icon button's tooltip: the word, then its sentence ("Stage: Choose this change…").
 pub(crate) fn named(word: &str) -> String {
-    format!("{word}: {}", tip(word))
+    let label = match word {
+        "Stage" => "暂存",
+        "Unstage" => "取消暂存",
+        "Discard" => "丢弃",
+        "Commit" => "提交",
+        "Amend" => "修补提交",
+        "Push" => "推送",
+        "Pull" => "拉取",
+        "Fetch" => "获取",
+        "Sync" => "同步",
+        "Stash" => "贮藏",
+        "Rebase" => "变基",
+        "Merge" => "合并",
+        other => other,
+    };
+    format!("{label}：{}", tip(word))
 }
 
 /// "1 commit", "3 commits".
 pub(crate) fn commits(n: u32) -> String {
-    if n == 1 {
-        "1 commit".to_string()
-    } else {
-        format!("{n} commits")
-    }
+    format!("{n} 个提交")
 }
 
 /// What deleting a branch git calls not merged loses: its commits on no other branch (None:
 /// the count couldn't be read).
 pub(crate) fn unmerged(count: Option<u32>) -> String {
     match count {
-        Some(0) => "Its commits are on other branches too: they stay in the history.".to_string(),
-        Some(n) => format!("Its {} not merged anywhere will be lost.", commits(n)),
-        None => "Git says it isn't merged: its commits may be lost.".to_string(),
+        Some(0) => "其提交也存在于其他分支中，将保留在历史记录里。".to_string(),
+        Some(n) => format!("其中有 {} 尚未合并到任何分支，删除后将会丢失。", commits(n)),
+        None => "Git 提示此分支尚未合并，其提交可能会丢失。".to_string(),
     }
 }
 
 /// "1 changed file", "3 changed files".
 pub(crate) fn changed_files(n: usize) -> String {
-    if n == 1 {
-        "1 changed file".to_string()
-    } else {
-        format!("{n} changed files")
-    }
+    format!("{n} 个已更改的文件")
 }
 
 /// Where the branch stands with the server, and the tooltip saying it in words. Empty on a
@@ -69,30 +70,29 @@ pub(crate) fn server_state(s: &Status) -> (String, String) {
     }
     if s.upstream.is_none() || s.gone {
         let tip = if s.gone {
-            "Its branch on the server was deleted. Publish branch sends it again."
+            "远程服务器上的对应分支已被删除。点击“发布分支”可重新发送。"
         } else {
-            "This branch isn't on the server yet. Publish branch sends it."
+            "此分支尚未推送到远程服务器。点击“发布分支”可将其发送。"
         };
-        return ("not published".to_string(), tip.to_string());
+        return ("未发布".to_string(), tip.to_string());
     }
     if s.ahead == 0 && s.behind == 0 {
         return (
-            "up to date".to_string(),
-            "Your branch and the server's had the same commits at the last fetch.".to_string(),
+            "已是最新".to_string(),
+            "在上次获取时，你的分支与远程服务器的提交一致。".to_string(),
         );
     }
     let mine = match s.ahead {
-        0 => "none of yours to push".to_string(),
-        1 => "1 commit of yours not pushed yet".to_string(),
-        n => format!("{n} commits of yours not pushed yet"),
+        0 => "没有待推送的本地提交".to_string(),
+        n => format!("有 {n} 个本地提交尚未推送"),
     };
     let theirs = match s.behind {
-        0 => "nothing new on the server".to_string(),
-        n => format!("{n} on the server you don't have"),
+        0 => "远程服务器没有新提交".to_string(),
+        n => format!("远程服务器有 {n} 个你尚未获取的提交"),
     };
     (
         format!("↑{} ↓{}", s.ahead, s.behind),
-        format!("{mine}, {theirs}"),
+        format!("{mine}，{theirs}"),
     )
 }
 
@@ -105,31 +105,26 @@ pub(crate) fn local_name(branch: &str) -> &str {
 /// The banner's sentence while a merge, rebase, cherry-pick or revert is under way.
 pub(crate) fn operation_sentence(op: Operation, conflicts: usize) -> String {
     if conflicts > 0 {
-        let files = if conflicts == 1 {
-            "1 file".to_string()
-        } else {
-            format!("{conflicts} files")
-        };
         return format!(
-            "Git couldn't join the changes in {files} by itself. Choose which version stays in each part."
+            "Git 无法自动合并这 {conflicts} 个文件中的更改。请在每处冲突中选择要保留的版本。"
         );
     }
     let what = match op {
-        Operation::Merge => "Merging another branch into this one.",
-        Operation::Rebase => "Rebasing: your commits are being put on top of another branch.",
-        Operation::CherryPick => "Copying a commit onto this branch (cherry-pick).",
-        Operation::Revert => "Adding a commit that undoes another (revert).",
+        Operation::Merge => "正在将另一个分支合并到当前分支。",
+        Operation::Rebase => "正在变基：正在将你的提交应用到另一个分支之上。",
+        Operation::CherryPick => "正在将某个提交复制到当前分支（cherry-pick）。",
+        Operation::Revert => "正在添加撤销另一提交的提交（revert）。",
     };
-    format!("{what} Continue to finish it, or Abort to go back.")
+    format!("{what}点击“继续”以完成，或点击“中止”以取消并返回。")
 }
 
 /// What a Sync did: "Up to date", "Got 3 commits", "Sent 2 commits", "Got 3 commits, sent 2".
 pub(crate) fn synced(got: u32, sent: u32) -> String {
     match (got, sent) {
-        (0, 0) => "Up to date".to_string(),
-        (g, 0) => format!("Got {}", commits(g)),
-        (0, s) => format!("Sent {}", commits(s)),
-        (g, s) => format!("Got {}, sent {s}", commits(g)),
+        (0, 0) => "已是最新".to_string(),
+        (g, 0) => format!("已拉取 {}", commits(g)),
+        (0, s) => format!("已推送 {}", commits(s)),
+        (g, s) => format!("已拉取 {}，已推送 {}", commits(g), commits(s)),
     }
 }
 
@@ -158,11 +153,11 @@ mod tests {
             "Stage", "Unstage", "Discard", "Commit", "Amend", "Push", "Pull", "Fetch", "Sync",
             "Stash", "Rebase", "Merge",
         ] {
-            assert!(tip(word).ends_with('.'), "{word}");
+            assert!(tip(word).ends_with('。'), "{word}");
         }
         assert_eq!(
             tip("Sync"),
-            "Pull, then push: your branch and the server's end up the same."
+            "先拉取再推送，使本地分支与远程服务器保持一致。"
         );
         assert_eq!(tip("Nope"), "");
     }
@@ -173,17 +168,17 @@ mod tests {
             server_state(&status(Some("origin/main"), 2, 1, false)),
             (
                 "↑2 ↓1".to_string(),
-                "2 commits of yours not pushed yet, 1 on the server you don't have".to_string()
+                "有 2 个本地提交尚未推送，远程服务器有 1 个你尚未获取的提交".to_string()
             )
         );
         assert_eq!(
             server_state(&status(Some("origin/main"), 0, 0, false)).0,
-            "up to date"
+            "已是最新"
         );
-        assert_eq!(server_state(&status(None, 0, 0, false)).0, "not published");
+        assert_eq!(server_state(&status(None, 0, 0, false)).0, "未发布");
         assert_eq!(
             server_state(&status(Some("origin/main"), 0, 0, true)).0,
-            "not published",
+            "未发布",
             "gone: never up to date"
         );
         let mut detached = status(None, 0, 0, false);
@@ -196,16 +191,16 @@ mod tests {
         use templum_git::Operation;
         assert_eq!(
             operation_sentence(Operation::Merge, 2),
-            "Git couldn't join the changes in 2 files by itself. Choose which version stays in each part."
+            "Git 无法自动合并这 2 个文件中的更改。请在每处冲突中选择要保留的版本。"
         );
         assert_eq!(
             operation_sentence(Operation::Rebase, 1),
-            "Git couldn't join the changes in 1 file by itself. Choose which version stays in each part."
+            "Git 无法自动合并这 1 个文件中的更改。请在每处冲突中选择要保留的版本。"
         );
-        assert!(operation_sentence(Operation::Rebase, 0).starts_with("Rebasing"));
+        assert!(operation_sentence(Operation::Rebase, 0).starts_with("正在变基"));
         assert!(
             operation_sentence(Operation::Merge, 0)
-                .ends_with("Continue to finish it, or Abort to go back.")
+                .ends_with("点击“继续”以完成，或点击“中止”以取消并返回。")
         );
         assert_eq!(local_name("origin/main"), "main");
         assert_eq!(local_name("main"), "main");
@@ -215,11 +210,11 @@ mod tests {
     fn what_deleting_an_unmerged_branch_loses() {
         assert_eq!(
             unmerged(Some(3)),
-            "Its 3 commits not merged anywhere will be lost."
+            "其中有 3 个提交尚未合并到任何分支，删除后将会丢失。"
         );
         assert_eq!(
             unmerged(Some(1)),
-            "Its 1 commit not merged anywhere will be lost."
+            "其中有 1 个提交尚未合并到任何分支，删除后将会丢失。"
         );
         assert!(!unmerged(Some(0)).contains('0'), "{}", unmerged(Some(0)));
         assert!(
@@ -231,11 +226,11 @@ mod tests {
 
     #[test]
     fn what_sync_did() {
-        assert_eq!(synced(0, 0), "Up to date");
-        assert_eq!(synced(3, 2), "Got 3 commits, sent 2");
-        assert_eq!(synced(1, 0), "Got 1 commit");
-        assert_eq!(synced(0, 2), "Sent 2 commits");
-        assert_eq!(changed_files(3), "3 changed files");
+        assert_eq!(synced(0, 0), "已是最新");
+        assert_eq!(synced(3, 2), "已拉取 3 个提交，已推送 2 个提交");
+        assert_eq!(synced(1, 0), "已拉取 1 个提交");
+        assert_eq!(synced(0, 2), "已推送 2 个提交");
+        assert_eq!(changed_files(3), "3 个已更改的文件");
     }
 
     fn entry(path: &str, staged: Option<Change>, unstaged: Option<Change>) -> Entry {

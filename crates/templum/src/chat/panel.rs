@@ -45,23 +45,23 @@ pub(crate) fn approval_width(canvas_w: f32, full: bool) -> f32 {
     super::look::column(width(canvas_w, full))
 }
 
-const GREETING: &str = "It builds and runs your canvas: workspaces, agents, boards and notes. \
-Anything it can't take back waits for your click.";
+const GREETING: &str =
+    "它可以构建并管理你的画布：工作区、智能体、看板和笔记。任何无法撤回的操作都会等待你点击确认。";
 /// A suggestion chip is as wide as the column, up to this.
 const CHIP_MAX: f32 = 520.0;
 
 /// The person's message Catch me up sends.
-pub(crate) const CATCH_UP: &str = "Catch me up: what's going on?";
+pub(crate) const CATCH_UP: &str = "帮我同步一下：目前进展如何？";
 
 /// What an empty conversation offers; a click puts its text in the field (Catch me up sends).
 pub(crate) const SUGGESTIONS: [(IconName, &str); 4] = [
     (
         IconName::LayoutGrid,
-        "Set up a workspace for a project, with a kanban and an agent per card",
+        "为项目创建一个工作区，配好看板并为每张卡片打开一个智能体",
     ),
     (IconName::Eye, CATCH_UP),
-    (IconName::Grid2x2, "Tidy this workspace into a grid"),
-    (IconName::Bot, "Open an agent for each card on my board"),
+    (IconName::Grid2x2, "将当前工作区整理为网格布局"),
+    (IconName::Bot, "为我看板上的每张卡片打开一个智能体"),
 ];
 
 /// The chat greets: it has no rows, or only notes (a new chat leaves one).
@@ -83,7 +83,7 @@ pub(crate) fn scrolled_up(list: &gpui_kit::ListState) -> bool {
 pub(crate) fn meter(ws: &Workspace) -> Option<String> {
     let tasks = ws.agent_tasks();
     let cost = ws.templum_agent.conversation.cost();
-    (tasks > 0 || cost > 0.0).then(|| format!("{tasks} working · ${cost:.2}"))
+    (tasks > 0 || cost > 0.0).then(|| format!("{tasks} 个进行中 · ${cost:.2}"))
 }
 
 /// The chat, `canvas` the canvas's width and height, `footer` the pill; None while it is closed.
@@ -150,7 +150,7 @@ pub(crate) fn render(
                 .text_size(px(13.0))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(fg)
-                .child("Templum Agent"),
+                .child("Templum 智能体"),
         )
         .child(div().flex_1())
         .when_some(meter(ws), |el, meter| {
@@ -173,7 +173,7 @@ pub(crate) fn render(
                     .when(tasks_under_way, |el| {
                         el.cursor_pointer()
                             .hover(move |s| s.bg(ui.hover))
-                            .tooltip(|window, cx| Tooltip::new("Tasks under way").build(window, cx))
+                            .tooltip(|window, cx| Tooltip::new("进行中的任务").build(window, cx))
                     })
                     .on_click(cx.listener(|ws, _: &ClickEvent, _, cx| {
                         if ws.agent_tasks() > 0 {
@@ -193,15 +193,15 @@ pub(crate) fn render(
             )
         })
         .child(
-            button("agent-new", IconName::MessageSquarePlus, "New chat")
+            button("agent-new", IconName::MessageSquarePlus, "新建对话")
                 .on_click(cx.listener(|ws, _: &ClickEvent, _, cx| ws.new_chat(cx)))
                 .test_support(),
         )
         .child(
             if full {
-                button("agent-full", IconName::Minimize2, "Exit full screen")
+                button("agent-full", IconName::Minimize2, "退出全屏")
             } else {
-                button("agent-full", IconName::Maximize2, "Full screen")
+                button("agent-full", IconName::Maximize2, "全屏")
             }
             .on_click(cx.listener(|ws, _: &ClickEvent, _, cx| {
                 ws.templum_agent.full = !ws.templum_agent.full;
@@ -210,7 +210,7 @@ pub(crate) fn render(
             .test_support(),
         )
         .child(
-            button("agent-close", IconName::ChevronDown, "Close (Esc)")
+            button("agent-close", IconName::ChevronDown, "关闭 (Esc)")
                 .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| ws.leave_agent(window, cx)))
                 .test_support(),
         );
@@ -277,7 +277,7 @@ pub(crate) fn render(
                             .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                                 ws.send_to_agent(CATCH_UP.to_string(), window, cx)
                             }))
-                            .child("Catch me up")
+                            .child("同步进展")
                             .test_support(),
                     ),
             )
@@ -371,7 +371,7 @@ pub(crate) fn render(
                             .text_size(px(16.0))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(fg)
-                            .child("What should Templum do?"),
+                            .child("需要 Templum 做什么？"),
                     )
                     .child(
                         div()
@@ -498,7 +498,7 @@ pub(crate) fn render(
                                 .test_support(),
                         )
                     })
-                    .tooltip(|window, cx| Tooltip::new("Scroll to the end").build(window, cx))
+                    .tooltip(|window, cx| Tooltip::new("滚动到底部").build(window, cx))
                     .test_support(),
             )
             .with_animation(

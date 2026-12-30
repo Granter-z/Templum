@@ -567,7 +567,7 @@ impl Workspace {
             return crate::alert::busy(&pane.term.status(), self.agent_name(pane));
         }
         let unsaved = space.unsaved(Some(id));
-        (!unsaved.is_empty()).then(|| format!("Unsaved edits: {}.", unsaved.join(", ")))
+        (!unsaved.is_empty()).then(|| format!("未保存的编辑：{}。", unsaved.join(", ")))
     }
 
     /// The editor of the note a note block shows.

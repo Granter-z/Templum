@@ -65,7 +65,7 @@ impl Workspace {
                 if let Err((err, really)) = done {
                     eprintln!("templum: couldn't change starting at login: {err}");
                     ws.autostart.status = really;
-                    let message = format!("Couldn't turn starting at login {}: {err}", state(on));
+                    let message = format!("无法{}登录时启动：{err}", state(on));
                     show_notification(window, cx, Notification::warning(message.clone()));
                     ws.autostart.error = Some(message);
                 }
@@ -100,5 +100,5 @@ impl Workspace {
 }
 
 fn state(on: bool) -> &'static str {
-    if on { "on" } else { "off" }
+    if on { "开启" } else { "关闭" }
 }

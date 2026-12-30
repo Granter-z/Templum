@@ -329,11 +329,11 @@ pub(crate) fn now() -> u64 {
 pub(crate) fn ago(then: u64, now: u64) -> String {
     let s = now.saturating_sub(then);
     match s {
-        0..60 => "Just now".to_string(),
-        60..3600 => format!("{} min ago", s / 60),
-        3600..86_400 => format!("{} h ago", s / 3600),
-        86_400..172_800 => "Yesterday".to_string(),
-        _ => format!("{} days ago", s / 86_400),
+        0..60 => "刚刚".to_string(),
+        60..3600 => format!("{} 分钟前", s / 60),
+        3600..86_400 => format!("{} 小时前", s / 3600),
+        86_400..172_800 => "昨天".to_string(),
+        _ => format!("{} 天前", s / 86_400),
     }
 }
 
@@ -460,12 +460,12 @@ mod tests {
 
     #[test]
     fn ago_says_how_long() {
-        assert_eq!(ago(100, 130), "Just now");
-        assert_eq!(ago(0, 300), "5 min ago");
-        assert_eq!(ago(0, 3 * 3600), "3 h ago");
-        assert_eq!(ago(0, 90_000), "Yesterday");
-        assert_eq!(ago(0, 3 * 86_400), "3 days ago");
-        assert_eq!(ago(500, 100), "Just now", "a clock set back");
+        assert_eq!(ago(100, 130), "刚刚");
+        assert_eq!(ago(0, 300), "5 分钟前");
+        assert_eq!(ago(0, 3 * 3600), "3 小时前");
+        assert_eq!(ago(0, 90_000), "昨天");
+        assert_eq!(ago(0, 3 * 86_400), "3 天前");
+        assert_eq!(ago(500, 100), "刚刚", "a clock set back");
     }
 
     #[test]

@@ -81,19 +81,19 @@ impl Workspace {
     ) -> Result<u64, &'static str> {
         let name = draft.name.trim();
         if name.is_empty() {
-            return Err("An instruction needs a name");
+            return Err("指令需要名称");
         }
         if name.chars().count() > crate::instructions::NAME_MAX {
-            return Err("A name is at most 60 characters");
+            return Err("名称最多 60 个字符");
         }
         if crate::instructions::clean_text(&draft.text)
             .trim()
             .is_empty()
         {
-            return Err("An instruction needs a text");
+            return Err("指令需要正文内容");
         }
         if draft.agents.as_ref().is_some_and(Vec::is_empty) {
-            return Err("Choose at least one agent, or Every agent");
+            return Err("请至少选择一个智能体，或选择“所有智能体”");
         }
         let draft = crate::instructions::Draft {
             name: name.to_string(),
@@ -154,7 +154,7 @@ impl Workspace {
         all.insert(id.clone(), config.clone());
         let list = agents::effective(&all, &agents::codex_models(), self.data_dir.as_deref());
         let Some(entry) = list.iter().find(|a| a.id == id).cloned() else {
-            return Err("An account needs Templum's data folder".to_string());
+            return Err("账号需要 Templum 的数据文件夹".to_string());
         };
         let account = entry.account.as_ref().expect("an account");
         let old = self
@@ -164,7 +164,7 @@ impl Workspace {
             .and_then(|a| a.account.as_ref());
         let moved = old.is_some_and(|old| old.folder != account.folder);
         if moved && let Some(why) = self.account_in_use(&id) {
-            return Err(format!("{why} to change its folder"));
+            return Err(format!("{why}，之后才能更改其文件夹"));
         }
         let key = id.clone();
         self.edit(
@@ -231,11 +231,7 @@ impl Workspace {
             .filter(|(_, p)| p.account.as_deref() == Some(id))
             .count();
         if blocks > 0 {
-            let s = if blocks == 1 { "" } else { "s" };
-            return Some(format!(
-                "{} has {blocks} block{s}: close them first",
-                entry.title
-            ));
+            return Some(format!("{} 有 {blocks} 个区块：请先关闭", entry.title));
         }
         self.agents.iter().filter(|a| a.id != id).find_map(|other| {
             let (key, _) = other
@@ -245,7 +241,7 @@ impl Workspace {
                 .iter()
                 .find(|(_, to)| *to == id)?;
             Some(format!(
-                "{} shares {}'s {key}: change it first",
+                "{} 共享了 {} 的 {key}：请先更改",
                 other.title, entry.title
             ))
         })
@@ -263,10 +259,10 @@ impl Workspace {
             return Err(why);
         }
         let Some(entry) = self.agents.iter().find(|a| a.id == id).cloned() else {
-            return Err(format!("Templum has no account {id}"));
+            return Err(format!("Templum 中没有账号 {id}"));
         };
         let Some(account) = entry.account else {
-            return Err(format!("{} isn't an account", entry.title));
+            return Err(format!("{} 不是账号", entry.title));
         };
         // Never another account's folder (a config written before Templum refused it there),
         // compared as `check_account` does.
@@ -281,13 +277,13 @@ impl Workspace {
             && let Some(other) = inside
         {
             return Err(format!(
-                "{}'s folder is in {}'s: change it first",
+                "{} 的文件夹位于 {} 的文件夹内：请先更改",
                 other.title, entry.title
             ));
         }
         if let (Some(dir), Some(data)) = (agents::commands_dir(), self.data_dir.as_deref()) {
             templum_usage::accounts::command::remove(&dir, id, data)
-                .map_err(|e| format!("Couldn't remove the command {id}: {e}"))?;
+                .map_err(|e| format!("无法移除命令 {id}：{e}"))?;
         }
         self.commands.remove(id);
         if !account.chosen {
@@ -295,7 +291,7 @@ impl Workspace {
                 Ok(()) => {}
                 Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
                 Err(e) => {
-                    return Err(format!("Couldn't delete {}: {e}", account.folder.display()));
+                    return Err(format!("无法删除 {}：{e}", account.folder.display()));
                 }
             }
         }
@@ -410,10 +406,7 @@ impl Workspace {
                 }
             }
             Err(err) => {
-                let message = format!(
-                    "Theme \"{}\": {err}. Keeping the last good one",
-                    self.theme.name
-                );
+                let message = format!("主题“{}”：{err}。将继续使用上次正常的主题", self.theme.name);
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::warning(message));
             }
@@ -429,7 +422,7 @@ impl Workspace {
                     show_notification(
                         window,
                         cx,
-                        Notification::info(format!("{} loaded", config::FILE)),
+                        Notification::info(format!("已加载 {}", config::FILE)),
                     );
                 }
                 // A file that loads is a file a save can write again.
@@ -577,7 +570,7 @@ impl Workspace {
                 None
             }
             Err(err) => {
-                let message = format!("Not saved: {err}");
+                let message = format!("未保存：{err}");
                 eprintln!("templum: {message}");
                 self.unsaved = edits;
                 self.save_error = Some(message.clone());
@@ -597,7 +590,7 @@ impl Workspace {
         self.theme_file = None;
         saved.err().map(|err| {
             let file = path.file_name().unwrap_or_default().to_string_lossy();
-            let message = format!("Not saved: {}", err.describe(&file));
+            let message = format!("未保存：{}", err.describe(&file));
             eprintln!("templum: {message}");
             message
         })
@@ -646,7 +639,7 @@ impl Workspace {
         let theme = match shown {
             Ok(theme) => Rc::new(theme),
             Err(err) => {
-                let message = format!("Not saved: {err}");
+                let message = format!("未保存：{err}");
                 eprintln!("templum: {message}");
                 show_notification(
                     window,
@@ -879,7 +872,7 @@ impl Workspace {
                 eprintln!("templum: couldn't save the theme: {err}");
                 if let Some(picker) = &mut self.picker {
                     picker.before = self.theme.clone();
-                    picker.error = Some(format!("Not saved: {err}"));
+                    picker.error = Some(format!("未保存：{err}"));
                 }
             }
         }
@@ -1004,11 +997,11 @@ impl Workspace {
                 _ if !stands_as_shortcut(k) => {
                     self.key_note = Some(
                         if cfg!(target_os = "macos") {
-                            "Add Cmd, Ctrl or Option, or use an F key"
+                            "请配合 Cmd、Ctrl 或 Option，或使用 F 功能键"
                         } else if cfg!(windows) {
-                            "Add Ctrl, Alt or Win, or use an F key"
+                            "请配合 Ctrl、Alt 或 Win，或使用 F 功能键"
                         } else {
-                            "Add Ctrl, Alt or Super, or use an F key"
+                            "请配合 Ctrl、Alt 或 Super，或使用 F 功能键"
                         }
                         .to_string(),
                     );
@@ -1016,7 +1009,7 @@ impl Workspace {
                 _ => match self.keymap.command(k) {
                     Some(owner) if owner != command => {
                         self.key_note = Some(format!(
-                            "{} is already {}",
+                            "{} 已被“{}”占用",
                             keys::display(&k.unparse()),
                             owner.title()
                         ));
@@ -1093,7 +1086,7 @@ impl Workspace {
         }) {
             resetting.remove(i);
             let message = format!(
-                "Not reset: {} is {} now",
+                "未重置：{} 当前用于“{}”",
                 keys::display(default),
                 owner.title()
             );
@@ -1137,10 +1130,7 @@ impl Workspace {
         match config::ensure_file(&dir) {
             Ok(path) => cx.open_with_system(&path),
             Err(err) => {
-                let message = format!(
-                    "Couldn't create {}: {err}",
-                    dir.join(config::FILE).display()
-                );
+                let message = format!("无法创建 {}：{err}", dir.join(config::FILE).display());
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::error(message));
             }
@@ -1151,7 +1141,7 @@ impl Workspace {
 /// Tells the color editor's notifications apart, so one stands for many changes.
 struct ThemeColor;
 
-const NO_CONFIG_DIR: &str = "No config folder: neither HOME nor APPDATA is set";
+const NO_CONFIG_DIR: &str = "未找到配置文件夹：HOME 和 APPDATA 均未设置";
 
 /// A shortcut needs Ctrl, Alt or Super (Cmd), or is an F key: any other key is typing, which the
 /// terminals must keep getting.

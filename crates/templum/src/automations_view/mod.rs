@@ -33,16 +33,16 @@ const ROW: f32 = 48.0;
 pub(super) const TEXT: f32 = 13.0;
 pub(super) const SMALL: f32 = 11.5;
 /// What the empty list says under "No automations yet".
-pub(crate) const EMPTY_HINT: &str = "Type a prompt, run a command, start an agent or notify you at a time you choose, or when an agent finishes.";
+pub(crate) const EMPTY_HINT: &str =
+    "按你设定的时间，或在智能体完成时，自动发送提示词、运行命令、启动智能体或发送通知。";
 /// The most pixels of a row's last run: the words after it give way.
 const LAST_W: f32 = 150.0;
 
 /// What the header says under "Automations": how many this computer has.
 pub(crate) fn count_words(count: usize) -> String {
     match count {
-        0 => "No automations yet".to_string(),
-        1 => "1 automation".to_string(),
-        n => format!("{n} automations"),
+        0 => "暂无自动化".to_string(),
+        n => format!("{n} 个自动化"),
     }
 }
 
@@ -71,7 +71,7 @@ pub(crate) fn popup(ws: &Workspace, w: f32, h: f32, cx: &mut Context<Workspace>)
         .cursor_pointer()
         .hover(move |s| s.bg(ui.accent.opacity(0.24)))
         .child(Icon::new(IconName::Plus).size(px(14.0)))
-        .child("New")
+        .child("新建")
         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
             ws.new_automation(cx);
             ws.select_automation(NEW, window, cx);
@@ -91,7 +91,7 @@ pub(crate) fn popup(ws: &Workspace, w: f32, h: f32, cx: &mut Context<Workspace>)
             ws,
             "automations",
             popup::tile(IconName::AlarmClock, ui.accent),
-            "Automations",
+            "自动化",
             Some(popup::subtitle(ws, count_words(mine))),
             vec![new],
             cx,
@@ -137,11 +137,7 @@ fn list(ws: &Workspace, selected: Option<u64>, cx: &mut Context<Workspace>) -> D
             .items_center()
             .gap(px(4.0))
             .text_color(ui.title_dim)
-            .child(
-                div()
-                    .font_weight(FontWeight::MEDIUM)
-                    .child("No automations yet"),
-            )
+            .child(div().font_weight(FontWeight::MEDIUM).child("暂无自动化"))
             .child(div().text_size(px(SMALL)).text_center().child(EMPTY_HINT))
             .test_support()
     });
@@ -153,7 +149,7 @@ fn list(ws: &Workspace, selected: Option<u64>, cx: &mut Context<Workspace>) -> D
                 format!("{id}"),
                 from,
                 about,
-                format!("Cancel s{id}"),
+                format!("取消 s{id}"),
                 None,
                 cx.listener(move |ws, _: &ClickEvent, _, cx| ws.cancel_schedule_now(id, cx)),
             )
@@ -167,7 +163,7 @@ fn list(ws: &Workspace, selected: Option<u64>, cx: &mut Context<Workspace>) -> D
                     .px(px(12.0))
                     .pt(px(14.0))
                     .pb(px(6.0))
-                    .child(section(ws, "Asked by agents")),
+                    .child(section(ws, "智能体请求的计划")),
             )
             .children(rows)
     });
@@ -210,7 +206,7 @@ fn home_group(
     let new_refused = ws.why_not_in(&space, Deed::SaveRule(false));
     let new = {
         let (space, dimmed) = (space.clone(), new_refused.is_some());
-        let tip = new_refused.unwrap_or_else(|| "New automation at home".to_string());
+        let tip = new_refused.unwrap_or_else(|| "在主机上新建自动化".to_string());
         icon_button(
             ElementId::Name(format!("automation-new-{space}").into()),
             IconName::Plus,
@@ -242,7 +238,7 @@ fn home_group(
                 format!("{space}-{id}"),
                 from,
                 about,
-                format!("Cancel {id}"),
+                format!("取消 {id}"),
                 ws.why_not_in(&space, Deed::CancelSchedule),
                 cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.cancel_home_schedule(&space, &schedule, window, cx)
@@ -331,7 +327,7 @@ fn schedule_row(
         .child(
             crate::balloon::ghost(
                 ElementId::Name(format!("schedule-cancel-{key}").into()),
-                "Cancel",
+                "取消",
                 ui,
                 1.0,
             )
@@ -366,7 +362,7 @@ fn automation_row(
     let red = hsla(ws.theme.palette.ansi[1], 1.0);
     let is_new = id == NEW || key_home(id).is_some_and(|(_, home_id)| home_id == 0);
     let name = match a.name.as_str() {
-        "" if is_new => "New automation".to_string(),
+        "" if is_new => "新建自动化".to_string(),
         "" => ws.automation_sentence(a, cx),
         name => name.to_string(),
     };
@@ -376,7 +372,7 @@ fn automation_row(
     let (last, tone) = match ws.last_words(id, now) {
         Some(words) => {
             let tone = match saved.and_then(|s| s.last.as_ref()).map(|l| l.went) {
-                _ if words.starts_with("Waiting") => Some(yellow),
+                _ if words.starts_with("Waiting") || words.starts_with("等待") => Some(yellow),
                 Some(Went::Failed) => Some(red),
                 Some(Went::Skipped | Went::Missed) => Some(yellow),
                 _ => None,
@@ -386,7 +382,7 @@ fn automation_row(
         None => (None, None),
     };
     let next = if is_new {
-        "Not saved".to_string()
+        "未保存".to_string()
     } else {
         ws.next_words(id, now)
     };
@@ -526,7 +522,7 @@ pub(crate) fn button(ws: &Workspace, size: f32, cx: &mut Context<Workspace>) -> 
                         .size(px(16.0))
                         .text_color(ui.title),
                 )
-                .tooltip(|window, cx| Tooltip::new("Automations").build(window, cx))
+                .tooltip(|window, cx| Tooltip::new("自动化").build(window, cx))
                 .on_click(
                     cx.listener(|ws, _: &ClickEvent, window, cx| ws.toggle_automations(window, cx)),
                 )

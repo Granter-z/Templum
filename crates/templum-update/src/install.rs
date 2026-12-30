@@ -72,7 +72,7 @@ impl Install {
         let (deb, win, mac) = match arch {
             "x86_64" => ("amd64", "x64", "x64"),
             "aarch64" => ("arm64", "arm64", "aarch64"),
-            _ => return Err(format!("Templum isn't built for {arch} processors")),
+            _ => return Err(format!("Templum 暂不支持 {arch} 架构处理器")),
         };
         let names = match self {
             Install::AppImage(_) => vec![format!("templum_{v}_{arch}.AppImage")],
@@ -421,11 +421,11 @@ mod tests {
         let missing = Install::Pacman(PathBuf::new()).files(&release, "linux", "aarch64");
         assert_eq!(
             missing.unwrap_err(),
-            "Templum 0.1.1 has no file for this system (templum_0.1.1_aarch64.tar.gz)"
+            "Templum 0.1.1 没有适用于当前系统的文件（templum_0.1.1_aarch64.tar.gz）"
         );
         let windows_arm = Install::Nsis(PathBuf::new()).files(&release, "windows", "aarch64");
         assert!(windows_arm.is_err());
         let x86 = Install::Portable(PathBuf::new()).files(&release, "linux", "x86");
-        assert_eq!(x86.unwrap_err(), "Templum isn't built for x86 processors");
+        assert_eq!(x86.unwrap_err(), "Templum 暂不支持 x86 架构处理器");
     }
 }

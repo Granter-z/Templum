@@ -133,7 +133,7 @@ impl Workspace {
                 let computer = (self.space.remote.as_deref())
                     .map_or_else(String::new, crate::mirror::computer_of);
                 let sentence =
-                    format!("On a mirror, Ctrl+Z undoes moves only: undo the rest on {computer}.");
+                    format!("在镜像中，Ctrl+Z 仅可撤销移动操作：请在 {computer} 上撤销其余操作。");
                 self.warn(sentence, window, cx);
                 return true;
             }

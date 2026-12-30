@@ -20,39 +20,39 @@ use crate::prompt;
 use crate::theme::{self, COLORS, Ui};
 use crate::workspace::Workspace;
 
-/// The editor's groups: a title and the colors in it (`theme::key` order).
-const GROUPS: [(&str, std::ops::Range<usize>); 4] = [
-    ("Primary", 0..4),
-    ("Normal", 4..12),
-    ("Bright", 12..20),
-    ("Interface", 20..COLORS),
+/// The editor's groups: a key, a title and the colors in it (`theme::key` order).
+const GROUPS: [(&str, &str, std::ops::Range<usize>); 4] = [
+    ("Primary", "基础色", 0..4),
+    ("Normal", "标准色", 4..12),
+    ("Bright", "高亮色", 12..20),
+    ("Interface", "界面色", 20..COLORS),
 ];
 
 /// Each color's name, in `theme::key` order.
 const NAMES: [&str; COLORS] = [
-    "Background",
-    "Foreground",
-    "Cursor",
-    "Selection",
-    "Black",
-    "Red",
-    "Green",
-    "Yellow",
-    "Blue",
-    "Magenta",
-    "Cyan",
-    "White",
-    "Black",
-    "Red",
-    "Green",
-    "Yellow",
-    "Blue",
-    "Magenta",
-    "Cyan",
-    "White",
-    "Accent",
-    "Canvas",
-    "Dots",
+    "背景",
+    "前景",
+    "光标",
+    "选区",
+    "黑色",
+    "红色",
+    "绿色",
+    "黄色",
+    "蓝色",
+    "品红",
+    "青色",
+    "白色",
+    "黑色",
+    "红色",
+    "绿色",
+    "黄色",
+    "蓝色",
+    "品红",
+    "青色",
+    "白色",
+    "强调色",
+    "画布",
+    "点阵",
 ];
 
 pub(super) fn theme_card(
@@ -63,10 +63,10 @@ pub(super) fn theme_card(
     let path = ws.theme_path();
     let description = match &path {
         Some(path) => format!(
-            "Yours · themes/{}",
+            "自定义 · themes/{}",
             path.file_name().unwrap_or_default().to_string_lossy()
         ),
-        None => "Built in: duplicate it to change its colors".to_string(),
+        None => "内置主题：创建副本以修改配色".to_string(),
     };
     // Without a config folder there is nowhere to write a theme.
     let can_write = ws.config_dir.is_some();
@@ -77,7 +77,7 @@ pub(super) fn theme_card(
             .when(can_write && path.is_some(), |el| {
                 el.child(
                     Button::new("theme-open-file")
-                        .label("Open file")
+                        .label("打开文件")
                         .small()
                         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                             ws.open_theme_file(window, cx)
@@ -85,7 +85,7 @@ pub(super) fn theme_card(
                 )
                 .child(
                     Button::new("theme-new")
-                        .label("New theme…")
+                        .label("新建主题…")
                         .small()
                         .on_click(
                             cx.listener(|ws, _: &ClickEvent, window, cx| ask_name(ws, window, cx)),
@@ -95,7 +95,7 @@ pub(super) fn theme_card(
             .when(can_write && ws.data_dir.is_some(), |el| {
                 el.child(
                     Button::new("theme-gallery")
-                        .label("Get more themes…")
+                        .label("获取更多主题…")
                         .small()
                         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                             gallery::open(ws, window, cx)
@@ -105,7 +105,7 @@ pub(super) fn theme_card(
             .when(can_write && path.is_none(), |el| {
                 el.child(
                     Button::new("theme-duplicate")
-                        .label("Duplicate…")
+                        .label("创建副本…")
                         .small()
                         .on_click(
                             cx.listener(|ws, _: &ClickEvent, window, cx| ask_name(ws, window, cx)),
@@ -123,13 +123,13 @@ pub(super) fn theme_card(
         // The theme's own colors come first in each picker.
         let featured: Vec<Hsla> = colors[..20].iter().map(|&c| hsla(c, 1.0)).collect();
         let entity = cx.entity();
-        for (title, range) in GROUPS {
+        for (key, title, range) in GROUPS {
             let swatches = range.map(|i| {
                 let reset = i >= 20 && ws.theme.interface[i - 20].is_some();
                 swatch(i, colors[i], &featured, reset, ws.ui, &entity, window, cx)
             });
             rows.push(
-                Row::new(format!("theme.colors.{title}"), title)
+                Row::new(format!("theme.colors.{key}"), title)
                     .below(div().flex().flex_wrap().gap(px(10.0)).children(swatches)),
             );
         }
@@ -232,9 +232,9 @@ fn swatch(
 fn ask_name(ws: &Workspace, window: &mut Window, cx: &mut Context<Workspace>) {
     let entity = cx.entity();
     prompt::ask_text(
-        format!("New theme from {}", ws.theme.name),
-        "Create",
-        format!("{} copy", ws.theme.name),
+        format!("基于 {} 新建主题", ws.theme.name),
+        "创建",
+        format!("{} 副本", ws.theme.name),
         move |name, window, cx| entity.update(cx, |ws, cx| ws.new_theme(&name, window, cx)),
         window,
         cx,

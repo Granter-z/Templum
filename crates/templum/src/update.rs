@@ -92,9 +92,9 @@ impl Update {
                 release,
                 ready: Ready::Terminal { .. },
                 typed: false,
-            } => format!("Install {}", release.version),
-            Update::Ready { .. } => "Restart to update".to_string(),
-            Update::Manual { release, .. } => format!("{} available", release.version),
+            } => format!("安装 {}", release.version),
+            Update::Ready { .. } => "重启以更新".to_string(),
+            Update::Manual { release, .. } => format!("{} 可用", release.version),
             _ => return None,
         })
     }
@@ -102,44 +102,37 @@ impl Update {
     /// Settings ▸ Updates' line about it; `checked` says when the up-to-date check ran.
     pub(crate) fn status(&self, checked: impl Fn(u64) -> String) -> String {
         match self {
-            Update::Idle => "Not checked yet".to_string(),
-            Update::Checking => "Checking…".to_string(),
-            Update::UpToDate(at) => format!("Up to date · checked {}", checked(*at)),
+            Update::Idle => "尚未检查".to_string(),
+            Update::Checking => "正在检查…".to_string(),
+            Update::UpToDate(at) => format!("已是最新版本 · 检查于 {}", checked(*at)),
             Update::Downloading {
                 release,
                 got,
                 total,
-            } => format!(
-                "Downloading {}… {}%",
-                release.version,
-                percent(*got, *total)
-            ),
+            } => format!("正在下载 {}… {}%", release.version, percent(*got, *total)),
             Update::Ready {
                 release,
                 ready: Ready::Terminal { .. },
                 typed,
             } => {
                 if *typed {
-                    format!("Restart once {} is installed", release.version)
+                    format!("{} 安装完成后请重启", release.version)
                 } else {
-                    format!(
-                        "{} is downloaded: install it in a terminal (it asks for your password)",
-                        release.version
-                    )
+                    format!("{} 已下载：请在终端中安装（需要输入密码）", release.version)
                 }
             }
             Update::Ready { release, .. } => {
-                format!("{} is ready: restart to use it", release.version)
+                format!("{} 已就绪：重启即可使用", release.version)
             }
             Update::Manual {
                 release,
                 blocked: Blocked::Install(why),
-            } => format!("{} is out. {}", release.version, why_text(*why)),
+            } => format!("{} 已发布。{}", release.version, why_text(*why)),
             Update::Manual {
                 release,
                 blocked: Blocked::Failed(error),
-            } => format!("Couldn't update to {}: {error}", release.version),
-            Update::Failed(error) => format!("Couldn't check: {error}"),
+            } => format!("无法更新至 {}：{error}", release.version),
+            Update::Failed(error) => format!("检查更新失败：{error}"),
         }
     }
 }
@@ -147,9 +140,9 @@ impl Update {
 /// Why Templum can't replace itself, for the person.
 pub(crate) fn why_text(why: Why) -> &'static str {
     match why {
-        Why::Source => "This Templum was built from source: pull and build it again.",
-        Why::Package => "Update it with the package manager that installed it.",
-        Why::NotInstalled => "Move Templum to Applications to update it in place.",
+        Why::Source => "当前 Templum 是从源码构建的：请拉取最新代码并重新构建。",
+        Why::Package => "请使用安装时所用的包管理器进行更新。",
+        Why::NotInstalled => "请将 Templum 移至「应用程序」文件夹以支持原地更新。",
     }
 }
 
@@ -225,14 +218,14 @@ mod tests {
             ready: swap(),
             typed: false,
         };
-        assert_eq!(ready.label().as_deref(), Some("Restart to update"));
+        assert_eq!(ready.label().as_deref(), Some("重启以更新"));
         assert_eq!(ready.next(), Some(Act::Restart));
         let package = Update::Ready {
             release: release(),
             ready: terminal(),
             typed: false,
         };
-        assert_eq!(package.label().as_deref(), Some("Install 0.2.0"));
+        assert_eq!(package.label().as_deref(), Some("安装 0.2.0"));
         assert_eq!(package.next(), Some(Act::Install));
         let typed = Update::Ready {
             release: release(),
@@ -244,7 +237,7 @@ mod tests {
             release: release(),
             blocked: Blocked::Install(Why::Source),
         };
-        assert_eq!(manual.label().as_deref(), Some("0.2.0 available"));
+        assert_eq!(manual.label().as_deref(), Some("0.2.0 可用"));
         assert_eq!(manual.next(), Some(Act::Open(release().page)));
         for quiet in [
             Update::Idle,
@@ -260,25 +253,28 @@ mod tests {
     #[test]
     fn settings_say_where_it_stands() {
         let at = |_| "14:02".to_string();
-        assert_eq!(Update::UpToDate(0).status(at), "Up to date · checked 14:02");
+        assert_eq!(
+            Update::UpToDate(0).status(at),
+            "已是最新版本 · 检查于 14:02"
+        );
         let downloading = Update::Downloading {
             release: release(),
             got: 0,
             total: 0,
         };
-        assert_eq!(downloading.status(at), "Downloading 0.2.0… 0%");
+        assert_eq!(downloading.status(at), "正在下载 0.2.0… 0%");
         let failed = Update::Manual {
             release: release(),
             blocked: Blocked::Failed("disk full".into()),
         };
-        assert_eq!(failed.status(at), "Couldn't update to 0.2.0: disk full");
+        assert_eq!(failed.status(at), "无法更新至 0.2.0：disk full");
         let package = Update::Manual {
             release: release(),
             blocked: Blocked::Install(Why::Package),
         };
         assert_eq!(
             package.status(at),
-            "0.2.0 is out. Update it with the package manager that installed it."
+            "0.2.0 已发布。请使用安装时所用的包管理器进行更新。"
         );
     }
 }

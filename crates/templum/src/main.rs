@@ -171,14 +171,11 @@ fn main() {
             };
             let (window, ws) = gpui_kit::open_window(options, cx, |window, cx| {
                 if second {
-                    let message = "Templum is already open in another window: this one starts \
-                                   empty and keeps nothing, so the other's canvas stays as it is";
+                    let message = "Templum 已在另一个窗口中打开：此窗口将空白启动且不会保存任何内容，以免影响另一个窗口的画布。";
                     workspace::show_notification(window, cx, Notification::warning(message));
                 }
                 if after_stall {
-                    let message = "Templum restarted: its window had stopped answering, as the \
-                                   graphics driver can after the computer sleeps. The canvas is \
-                                   back from its last save, and its agents resume";
+                    let message = "Templum 已重启：窗口此前停止响应（电脑休眠后显卡驱动可能会导致此情况）。画布已从上次保存恢复，AI 智能体正在恢复运行。";
                     workspace::show_notification(window, cx, Notification::warning(message));
                 }
                 cx.new(|cx| {

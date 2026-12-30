@@ -79,7 +79,7 @@ fn prepare_on(
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<Ready, String> {
     if let Install::Manual(_) = install {
-        return Err("This Templum can't replace itself".to_string());
+        return Err("当前安装的 Templum 无法自动替换自身".to_string());
     }
     let files = install.files(release, os, arch)?;
     let folder = updates.join(release.version.to_string());
@@ -233,7 +233,7 @@ fn executable(path: &Path) -> Result<(), String> {
 
 /// The portable archive's `templum` (beside its LICENSE, in `templum-<target>/`), written to `to`.
 fn unpack(archive: &Path, to: &Path) -> Result<(), String> {
-    let broken = |e: io::Error| format!("The archive {} is broken: {e}", archive.display());
+    let broken = |e: io::Error| format!("压缩包 {} 已损坏：{e}", archive.display());
     let file = File::open(archive).map_err(broken)?;
     let mut tar = tar::Archive::new(flate2::read::GzDecoder::new(file));
     for entry in tar.entries().map_err(broken)? {
@@ -249,7 +249,10 @@ fn unpack(archive: &Path, to: &Path) -> Result<(), String> {
             return fs::rename(&part, to).map_err(|e| cant_write(to, &e));
         }
     }
-    Err(format!("The archive {} has no templum", archive.display()))
+    Err(format!(
+        "压缩包 {} 中未找到 templum 可执行文件",
+        archive.display()
+    ))
 }
 
 /// The disk image's app, copied to `new` (a new bundle: code is never written over, macOS would
@@ -278,7 +281,7 @@ fn copy_app(dmg: &Path, mount: &Path, new: &Path) -> Result<(), String> {
         .find(|path| path.extension().is_some_and(|e| e == "app"));
     let copied = match app {
         Some(app) => run(Command::new("ditto").arg(app).arg(&copy)),
-        None => Err(format!("{} has no app", dmg.display())),
+        None => Err(format!("{} 中未找到应用程序", dmg.display())),
     };
     let _ = run(Command::new("hdiutil").arg("detach").arg(mount));
     copied?;
@@ -302,12 +305,12 @@ fn run(command: &mut Command) -> Result<(), String> {
     let program = command.get_program().to_string_lossy().into_owned();
     let out = command
         .output()
-        .map_err(|e| format!("Couldn't run {program}: {e}"))?;
+        .map_err(|e| format!("无法运行 {program}：{e}"))?;
     if out.status.success() {
         Ok(())
     } else {
         let error = String::from_utf8_lossy(&out.stderr);
-        Err(format!("{program} failed: {}", error.trim()))
+        Err(format!("{program} 执行失败：{}", error.trim()))
     }
 }
 

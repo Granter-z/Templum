@@ -148,14 +148,14 @@ impl SpaceDialog {
             files: true,
             directories: false,
             multiple: false,
-            prompt: Some("Choose".into()),
+            prompt: Some("选择".into()),
         });
         cx.spawn_in(window, async move |this, cx| {
             let file = match picked.await {
                 Ok(Ok(Some(paths))) => paths.into_iter().next(),
                 Ok(Ok(None)) | Err(_) => None,
                 Ok(Err(err)) => {
-                    let message = format!("Couldn't open the file picker: {err}");
+                    let message = format!("无法打开文件选择器：{err}");
                     eprintln!("templum: {message}");
                     cx.update(|window, cx| {
                         show_notification(
@@ -223,7 +223,7 @@ impl SpaceDialog {
             .spaces()
             .find(|s| s.id == self.id)
             .and_then(|s| s.remote.as_deref());
-        let mut rows: Vec<(&'static str, String)> = Vec::new();
+        let mut rows: Vec<(&'static str, &'static str, String)> = Vec::new();
         if let Some(remote) = remote {
             let entry = &remote.entry;
             let code = templum_api::code::Code {
@@ -231,39 +231,43 @@ impl SpaceDialog {
                 key: templum_api::code::Key::new(String::new()),
                 trust: entry.trust(),
             };
-            rows.push(("Address", entry.url.clone()));
-            rows.push(("Way in", code.said()));
+            rows.push(("Address", "地址", entry.url.clone()));
+            rows.push(("Way in", "连接方式", code.said()));
             if entry.trust_added_authority {
-                rows.push(("Trust", "Trusts an authority this computer added".into()));
+                rows.push(("Trust", "信任", "信任此电脑添加的证书颁发机构".into()));
             }
             if let Some(id) = &entry.access_id {
-                rows.push(("Access Client ID", id.clone()));
+                rows.push(("Access Client ID", "Access Client ID", id.clone()));
             }
             if let Some(proxy) = &entry.proxy {
-                rows.push(("Proxy", proxy.clone()));
+                rows.push(("Proxy", "代理", proxy.clone()));
             }
             if let Some(me) = &remote.me {
                 rows.push((
                     "The share can",
+                    "共享权限",
                     match me.scope {
                         Scope::Full => {
-                            "Full: also type and click into terminals, discard Git changes, \
-                             delete branches, stashes and automations"
+                            "完全控制：还可在终端中输入与点击，丢弃 Git 更改，删除分支、贮藏与自动化"
                         }
                         _ => {
-                            "Control: watch and work with blocks, cards, checklists, Git and \
-                             automations, open agents and hand them tasks, answer requests"
+                            "操作控制：查看并操作区块、卡片、清单、Git 与自动化，打开 AI 智能体并交办任务，回复请求"
                         }
                     }
                     .into(),
                 ));
                 rows.push((
                     "Expires",
+                    "过期时间",
                     crate::settings::api::expiry_words(me.expires, now),
                 ));
             }
             if let Some(latency) = remote.latency {
-                rows.push(("Round trip", format!("{} ms", latency.as_millis())));
+                rows.push((
+                    "Round trip",
+                    "往返延迟",
+                    format!("{} ms", latency.as_millis()),
+                ));
             }
         }
         let (workspace, id) = (self.workspace.clone(), self.id.clone());
@@ -272,9 +276,9 @@ impl SpaceDialog {
             .flex()
             .flex_col()
             .gap(px(4.0))
-            .children(rows.into_iter().map(|(name, value)| {
+            .children(rows.into_iter().map(|(id, name, value)| {
                 div()
-                    .id(ElementId::Name(format!("space-connection-{name}").into()))
+                    .id(ElementId::Name(format!("space-connection-{id}").into()))
                     .flex()
                     .gap(px(8.0))
                     .text_size(px(12.0))
@@ -298,7 +302,7 @@ impl SpaceDialog {
             .child(
                 div().flex().mt(px(4.0)).child(
                     Button::new("space-paste-code")
-                        .label("Paste a new code…")
+                        .label("粘贴新连接码…")
                         .small()
                         .on_click(move |_: &ClickEvent, window, cx| {
                             workspace.update(cx, |ws, cx| {
@@ -397,7 +401,7 @@ impl SpaceDialog {
                 )
                 .child(
                     Button::new(ElementId::Name(format!("space-revoke-{}", row.id).into()))
-                        .label("Revoke")
+                        .label("撤销")
                         .small()
                         .on_click(move |_: &ClickEvent, _, cx| {
                             workspace.update(cx, |ws, cx| ws.revoke_token(token, cx))
@@ -423,7 +427,7 @@ impl SpaceDialog {
             .child(
                 div().flex().child(
                     Button::new("space-share")
-                        .label("Share…")
+                        .label("共享…")
                         .small()
                         .on_click(move |_: &ClickEvent, window, cx| share(window, cx)),
                 ),
@@ -544,7 +548,7 @@ impl Render for SpaceDialog {
                     .text_size(px(14.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(if name.trim().is_empty() {
-                        "Workspace".to_string()
+                        "工作区".to_string()
                     } else {
                         name.trim().to_string()
                     }),
@@ -555,7 +559,7 @@ impl Render for SpaceDialog {
             .gap(px(8.0))
             .child(
                 Button::new("space-image-choose")
-                    .label("Choose an image…")
+                    .label("选择图片…")
                     .small()
                     .on_click(
                         cx.listener(|d, _: &ClickEvent, window, cx| d.pick_image(window, cx)),
@@ -564,7 +568,7 @@ impl Render for SpaceDialog {
             .when(self.look.image.is_some(), |el| {
                 el.child(
                     Button::new("space-image-remove")
-                        .label("Remove image")
+                        .label("移除图片")
                         .small()
                         .custom(quiet(ui, cx))
                         .on_click(cx.listener(|d, _: &ClickEvent, _, cx| {
@@ -588,7 +592,7 @@ impl Render for SpaceDialog {
                     .child(
                         self.folder
                             .as_ref()
-                            .map_or("None: new terminals follow the settings".into(), |f| {
+                            .map_or("无：新终端将遵循全局设置".into(), |f| {
                                 f.display().to_string()
                             }),
                     )
@@ -596,7 +600,7 @@ impl Render for SpaceDialog {
             )
             .child(
                 Button::new("space-folder-choose")
-                    .label("Choose…")
+                    .label("选择…")
                     .small()
                     .on_click(
                         cx.listener(|d, _: &ClickEvent, window, cx| d.pick_folder(window, cx)),
@@ -605,7 +609,7 @@ impl Render for SpaceDialog {
             .when(self.folder.is_some(), |el| {
                 el.child(
                     Button::new("space-folder-clear")
-                        .label("Clear")
+                        .label("清除")
                         .small()
                         .custom(quiet(ui, cx))
                         .on_click(cx.listener(|d, _: &ClickEvent, _, cx| {
@@ -628,38 +632,37 @@ impl Render for SpaceDialog {
             .flex_col()
             .gap(px(10.0))
             .child(preview)
-            .child(self.label("Name"))
+            .child(self.label("名称"))
             .child(if remote {
                 div()
                     .id("space-named-at-home")
                     .text_size(px(12.0))
                     .text_color(ui.title_dim)
                     .child(format!(
-                        "named on {}",
-                        computer.clone().unwrap_or_else(|| "home".into())
+                        "由 {} 命名",
+                        computer.clone().unwrap_or_else(|| "主设备".into())
                     ))
                     .test_support()
                     .into_any_element()
             } else {
                 Input::new(&self.name).into_any_element()
             })
-            .child(self.label("Color"))
+            .child(self.label("颜色"))
             .child(self.swatches(cx))
-            .child(self.label("Icon"))
+            .child(self.label("图标"))
             .child(Input::new(&self.search))
             .child(self.icons(cx))
             .when(!remote, |el| {
-                el.child(self.label("Image"))
+                el.child(self.label("图片"))
                     .child(image)
-                    .child(self.label("Folder"))
+                    .child(self.label("文件夹"))
                     .child(folder)
             })
             .when(!remote && !self.creating, |el| {
-                el.child(self.label("Sharing")).child(self.sharing(cx))
+                el.child(self.label("共享")).child(self.sharing(cx))
             })
             .when(remote, |el| {
-                el.child(self.label("Connection"))
-                    .child(self.connection(cx))
+                el.child(self.label("连接")).child(self.connection(cx))
             })
             .children(self.note.clone().map(|note| {
                 div()
@@ -707,7 +710,7 @@ fn show(ws: &Workspace, space: Option<&Space>, window: &mut Window, cx: &mut Con
         ),
     };
     let name = cx.new(|cx| InputState::new(window, cx).default_value(initial));
-    let search = cx.new(|cx| InputState::new(window, cx).placeholder("Find an icon"));
+    let search = cx.new(|cx| InputState::new(window, cx).placeholder("搜索图标"));
     let workspace = cx.entity();
     let view = cx.new(|cx| {
         // Who mirrors, and the API's state, change under the dialog: it draws what is now.
@@ -741,9 +744,9 @@ fn show(ws: &Workspace, space: Option<&Space>, window: &mut Window, cx: &mut Con
     window.open_alert_dialog(cx, move |alert, _, _| {
         let (view, workspace) = (view.clone(), workspace.clone());
         let (title, ok) = if creating {
-            ("New workspace", "Create")
+            ("新建工作区", "创建")
         } else {
-            ("Edit workspace", "Save")
+            ("编辑工作区", "保存")
         };
         alert
             .confirm()

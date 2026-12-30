@@ -386,12 +386,12 @@ pub(crate) fn image_refused(file: &Path) -> Option<String> {
         .map(|e| e.to_string_lossy().to_lowercase())
         .unwrap_or_default();
     if !IMAGE_KINDS.contains(&kind.as_str()) {
-        return Some("Choose a PNG, JPG, WebP or SVG image".into());
+        return Some("请选择 PNG、JPG、WebP 或 SVG 格式的图片".into());
     }
     match std::fs::metadata(file) {
-        Ok(m) if m.len() > IMAGE_MAX => Some("That image is over 4 MB".into()),
+        Ok(m) if m.len() > IMAGE_MAX => Some("该图片超过 4 MB".into()),
         Ok(_) => None,
-        Err(err) => Some(format!("Couldn't read the image: {err}")),
+        Err(err) => Some(format!("无法读取该图片：{err}")),
     }
 }
 
@@ -1100,7 +1100,7 @@ pub(crate) fn read<T: DeserializeOwned>(path: &Path) -> Loaded<T> {
         version: u32,
     }
     let why = match serde_json::from_slice::<Version>(&bytes) {
-        Ok(v) if v.version > VERSION => "it is from a newer Templum".to_string(),
+        Ok(v) if v.version > VERSION => "它来自更新版本的 Templum".to_string(),
         _ => match serde_json::from_slice::<T>(&bytes) {
             Ok(saved) => return Loaded::Saved(saved),
             Err(e) => e.to_string(),
@@ -1109,10 +1109,7 @@ pub(crate) fn read<T: DeserializeOwned>(path: &Path) -> Loaded<T> {
     let to = path.with_extension("json.bak");
     match std::fs::rename(&path, &to) {
         Ok(()) => Loaded::Moved { to, why },
-        Err(e) => Loaded::Unreadable(format!(
-            "{}: {why}, and it couldn't be set aside: {e}",
-            path.display()
-        )),
+        Err(e) => Loaded::Unreadable(format!("{}：{why}，且无法移至备份：{e}", path.display())),
     }
 }
 
@@ -1758,7 +1755,7 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         moved(d.path(), "{nope");
         let newer = r#"{"version":2,"camera":{"x":0,"y":0,"zoom":1},"items":[]}"#;
-        assert_eq!(moved(d.path(), newer), "it is from a newer Templum");
+        assert_eq!(moved(d.path(), newer), "它来自更新版本的 Templum");
         let unknown = r#"{"version":1,"camera":{"x":0,"y":0,"zoom":1},"items":[{"kind":"sticker","text":"hi"}]}"#;
         moved(d.path(), unknown);
     }

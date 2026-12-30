@@ -22,7 +22,7 @@ pub(super) struct Choice {
 pub(super) static MODE: Choice = Choice {
     table: "theme",
     key: "mode",
-    options: &[("system", "System"), ("light", "Light"), ("dark", "Dark")],
+    options: &[("system", "跟随系统"), ("light", "浅色"), ("dark", "深色")],
     get: |c| match c.theme.mode {
         Mode::System => "system",
         Mode::Light => "light",
@@ -41,11 +41,7 @@ pub(super) static MODE: Choice = Choice {
 pub(super) static CURSOR: Choice = Choice {
     table: "cursor",
     key: "shape",
-    options: &[
-        ("block", "Block"),
-        ("bar", "Bar"),
-        ("underline", "Underline"),
-    ],
+    options: &[("block", "方块"), ("bar", "竖线"), ("underline", "下划线")],
     get: |c| match c.cursor.shape {
         Shape::Block => "block",
         Shape::Bar => "bar",
@@ -65,10 +61,10 @@ pub(super) static RESET: Choice = Choice {
     table: "usage",
     key: "reset",
     options: &[
-        ("off", "Off"),
-        ("reached", "When a limit was reached"),
-        ("half", "After half of it"),
-        ("always", "Always"),
+        ("off", "关闭"),
+        ("reached", "达到限额后"),
+        ("half", "使用过半后"),
+        ("always", "始终"),
     ],
     get: |c| match c.usage.reset {
         Reset::Off => "off",
@@ -91,10 +87,10 @@ pub(super) static WARN: Choice = Choice {
     table: "usage",
     key: "warn",
     options: &[
-        ("0", "Off"),
-        ("80", "At 80%"),
-        ("90", "At 90%"),
-        ("95", "At 95%"),
+        ("0", "关闭"),
+        ("80", "达到 80% 时"),
+        ("90", "达到 90% 时"),
+        ("95", "达到 95% 时"),
     ],
     get: |c| match c.usage.warn {
         0 => "0",

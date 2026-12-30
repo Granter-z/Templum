@@ -21,11 +21,11 @@ pub(super) fn rows(ws: &Workspace, entity: &Entity<Workspace>) -> Vec<Row> {
         _ => None,
     };
     let label = match (&ws.update, &next) {
-        (Update::Checking, _) => "Checking…",
-        (Update::Downloading { .. }, _) => "Downloading…",
-        (_, Some(Act::Restart)) => "Restart",
-        (_, Some(Act::Install)) => "Install",
-        _ => "Check now",
+        (Update::Checking, _) => "正在检查…",
+        (Update::Downloading { .. }, _) => "正在下载…",
+        (_, Some(Act::Restart)) => "立即重启",
+        (_, Some(Act::Install)) => "立即安装",
+        _ => "立即检查",
     };
     let e = entity.clone();
     let button = div()
@@ -59,11 +59,11 @@ pub(super) fn rows(ws: &Workspace, entity: &Entity<Workspace>) -> Vec<Row> {
     let on = ws.config.updates.check;
     let s = entity.clone();
     vec![
-        Row::new("updates.version", format!("Version {VERSION}"))
+        Row::new("updates.version", format!("版本 {VERSION}"))
             .description(status)
             .control(button),
-        Row::new("updates.check", "Check for updates automatically")
-            .description("At start and once a day; a new version downloads by itself")
+        Row::new("updates.check", "自动检查更新")
+            .description("启动时及每天检查一次；发现新版本时自动下载")
             .control(Switch::new("updates-check-switch").checked(on).on_click(
                 move |on: &bool, window, cx| {
                     let on = *on;

@@ -104,22 +104,22 @@ impl Section {
 
     fn title(self) -> &'static str {
         match self {
-            Section::General => "General",
-            Section::Appearance => "Appearance",
-            Section::Canvas => "Canvas",
-            Section::Font => "Font",
-            Section::Terminal => "Terminal",
+            Section::General => "通用",
+            Section::Appearance => "外观",
+            Section::Canvas => "画布",
+            Section::Font => "字体",
+            Section::Terminal => "终端",
             Section::Shell => "Shell",
-            Section::Tools => "Tools",
+            Section::Tools => "工具",
             Section::Git => "Git",
-            Section::Agents => "Agents",
-            Section::Instructions => "Instructions",
-            Section::Connections => "Connections",
+            Section::Agents => "智能体",
+            Section::Instructions => "指令",
+            Section::Connections => "连接",
             Section::Api => "API",
-            Section::TemplumAgent => "Templum Agent",
-            Section::Usage => "Usage",
-            Section::Updates => "Updates",
-            Section::Shortcuts => "Shortcuts",
+            Section::TemplumAgent => "Templum 智能体",
+            Section::Usage => "用量",
+            Section::Updates => "更新",
+            Section::Shortcuts => "快捷键",
         }
     }
 
@@ -148,45 +148,42 @@ impl Section {
     /// A line under the heading, for what holds for the whole section.
     pub(crate) fn note(self) -> Option<&'static str> {
         match self {
-            Section::Shell => Some("Applies to new terminals"),
-            Section::Tools => {
-                Some("The programs the Git block runs. Checked when the panel opens.")
-            }
+            Section::Shell => Some("应用于新建终端"),
+            Section::Tools => Some("Git 区块运行的程序。打开设置面板时检查。"),
             Section::Git => Some(
-                "Commit messages written by an AI agent: Generate ✨, beside a Git block's summary, \
-                 sends it the diff of what you commit and fills the message for you to read.",
+                "由 AI 智能体撰写提交信息：点击 Git 区块摘要旁的「生成 ✨」，会将本次提交的 \
+                 diff 发送给智能体，并填充生成的提交信息供你审阅。",
             ),
             Section::Agents => Some(
-                "The AI agents in the canvas menu. Change one of Templum's, or add your own; ↺ puts \
-                 one of Templum's back as it was.",
+                "画布菜单中的 AI 智能体。可修改 Templum 内置项或添加自定义智能体；点击 ↺ 可将 \
+                 Templum 内置项恢复为默认配置。",
             ),
             Section::Instructions => Some(
-                "Claude Code, Codex, Gemini CLI, Copilot CLI and Qwen Code read them as a session \
-                 starts: a change reaches the sessions that start after it, and a running one at \
-                 its next resume, /clear or compaction.",
+                "Claude Code、Codex、Gemini CLI、Copilot CLI 和 Qwen Code 会在会话开始时读取\
+                 这些指令：修改会应用于之后启动的会话，正在运行的会话则在下次恢复、/clear 或\
+                 压缩上下文时生效。",
             ),
             Section::Connections => Some(
-                "What the agents in the canvas get from Templum: its MCP server, to read and type \
-                 into the blocks wired to them, and its hooks, for the dot on their terminal.",
+                "画布中的智能体从 Templum 获得的能力：通过其 MCP 服务器读写与其连线的区块，\
+                 并通过钩子在终端上显示状态点。",
             ),
             Section::Api => Some(
-                "Another door to Templum, from a phone, a dashboard or another computer: off until you \
-                 turn it on, and it answers only to the tokens you make. Templum runs no server of \
-                 its own: point your tunnel, proxy or VPN at its port.",
+                "从手机、仪表盘或其他电脑访问 Templum 的另一入口：默认关闭，开启后仅响应你创建\
+                 的令牌。Templum 不自建远程服务器，请将你的隧道、代理或 VPN 指向该端口。",
             ),
             Section::TemplumAgent => Some(
-                "The chat at the bottom of the canvas: an agent that builds and runs the canvas for \
-                 you, and asks before anything it can't take back.",
+                "画布底部的对话栏：为你构建并操作画布的智能体，在执行不可撤销的操作前会先征询\
+                 你的同意。",
             ),
             Section::Usage => Some(
-                "Claude Code's and Codex's plan limits, shown in the title bar, and each agent's \
-                 session on its terminal. Templum reads what the agents write, never their login.",
+                "Claude Code 和 Codex 的套餐限额会显示在标题栏中，各智能体的会话状态显示在各自\
+                 终端上。Templum 仅读取智能体写入的数据，从不读取其登录凭据。",
             ),
             Section::Updates => Some(
-                "New versions from GitHub Releases, for your system and the way Templum was \
-                 installed. Templum downloads them and asks before restarting.",
+                "来自 GitHub Releases 的新版本，匹配你的系统与 Templum 安装方式。Templum 会自动\
+                 下载并在重启前询问。",
             ),
-            Section::Shortcuts => Some("Click a shortcut to record a new one"),
+            Section::Shortcuts => Some("点击快捷键以录制新组合键"),
             _ => None,
         }
     }
@@ -275,7 +272,7 @@ pub(crate) fn render(
             div()
                 .text_size(px(15.0))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child("Settings"),
+                .child("设置"),
         )
         .child(close);
     let tabs = div()
@@ -313,7 +310,7 @@ pub(crate) fn render(
                     .cursor_pointer()
                     .hover(move |s| s.bg(ui.hover))
                     .active(move |s| s.bg(ui.pressed))
-                    .child("Reset all")
+                    .child("全部重置")
                     // Together, in one event: shortcuts reset at once may trade keys.
                     .on_click(move |_: &ClickEvent, window, cx| {
                         for reset in &resets {
@@ -363,7 +360,7 @@ pub(crate) fn render(
     let path = ws.config_dir.as_ref().map(|d| d.join(config::FILE));
     let status = match (&path, &ws.save_error) {
         (None, _) => Some((
-            "No config folder: changes last until Templum quits".to_string(),
+            "无配置文件夹：更改仅在 Templum 退出前有效".to_string(),
             ui.title_dim,
         )),
         (Some(_), Some(error)) => Some((error.clone(), hsla(ws.theme.palette.ansi[1], 1.0))),
@@ -393,7 +390,7 @@ pub(crate) fn render(
                 )
                 .child(
                     Button::new("show-welcome")
-                        .label("Welcome")
+                        .label("欢迎页")
                         .small()
                         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                             ws.close_settings(window, cx);
@@ -403,7 +400,7 @@ pub(crate) fn render(
                 .when(path.is_some(), |el| {
                     el.child(
                         Button::new("edit-config")
-                            .label("Edit config.toml")
+                            .label("编辑 config.toml")
                             .small()
                             .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                                 ws.open_config(window, cx)

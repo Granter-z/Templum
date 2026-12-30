@@ -18,9 +18,9 @@ fn tell(at: super::GitAt, refused: Failure, window: &mut Window, cx: &mut Contex
     let message = match refused {
         Failure::Changed => REFUSED.to_string(),
         Failure::Keep(e) => {
-            format!("Couldn't keep a copy of the file, so nothing was changed: {e}")
+            format!("无法保留文件副本，因此未做任何更改：{e}")
         }
-        Failure::Io(e) => format!("Couldn't write the file: {e}"),
+        Failure::Io(e) => format!("无法写入文件：{e}"),
         Failure::Refused(why) => why,
         Failure::Agent(f) => f.to_string(),
         Failure::Git(e) => {
@@ -117,9 +117,9 @@ impl Workspace {
         }
         let (entity, at) = (cx.entity(), self.here());
         prompt::confirm(
-            format!("Mark {path} resolved?"),
-            "It still has conflict markers: Git will record them as they are.",
-            "Mark resolved",
+            format!("将 {path} 标记为已解决？"),
+            "其中仍包含冲突标记：Git 将按原样记录它们。",
+            "标记为已解决",
             move |window, cx| {
                 let (path, at) = (path.clone(), at.clone());
                 entity.update(cx, |ws, cx| {

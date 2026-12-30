@@ -148,7 +148,7 @@ pub(crate) fn popover(ws: &Workspace, cx: &mut Context<Workspace>) -> AnyElement
         .flex_col()
         .gap(px(6.0))
         .p(px(12.0))
-        .child(heading("Plan limits"));
+        .child(heading("计划用量限制"));
     let mut any = false;
     for (agent, limits) in &ws.limits {
         let windows: Vec<&Window> = limits
@@ -190,7 +190,7 @@ pub(crate) fn popover(ws: &Workspace, cx: &mut Context<Workspace>) -> AnyElement
                     .child(
                         div()
                             .text_color(ui.title_dim)
-                            .child(format!("resets {}", resets(w.resets_at, now, false))),
+                            .child(format!("{}重置", resets(w.resets_at, now, false))),
                     ),
             );
         }
@@ -200,7 +200,7 @@ pub(crate) fn popover(ws: &Workspace, cx: &mut Context<Workspace>) -> AnyElement
             div()
                 .text_size(px(12.0))
                 .text_color(ui.title_dim)
-                .child("None known yet"),
+                .child("暂无已知数据"),
         );
     }
     let mut sessions = Vec::new();
@@ -228,7 +228,7 @@ pub(crate) fn popover(ws: &Workspace, cx: &mut Context<Workspace>) -> AnyElement
         );
     }
     if !sessions.is_empty() {
-        list = list.child(heading("Open sessions"));
+        list = list.child(heading("当前会话"));
     }
     for (i, (space, block, name, text)) in sessions.into_iter().enumerate() {
         list = list.child(
@@ -298,13 +298,13 @@ pub(crate) fn popover(ws: &Workspace, cx: &mut Context<Workspace>) -> AnyElement
 pub(crate) fn context_text(s: &Session) -> Option<String> {
     s.context_percent
         .map(|p| format!("{p:.0}%"))
-        .or_else(|| s.context_tokens.map(|t| format!("{} ctx", tokens(t))))
+        .or_else(|| s.context_tokens.map(|t| format!("{} 上下文", tokens(t))))
 }
 
 /// A chip's tooltip with the effort of the agent after it ("Effort: high"), when its model has one.
 pub(crate) fn with_effort(tip: String, effort: Option<&str>) -> String {
     match effort {
-        Some(effort) => format!("{tip}\nEffort: {effort}"),
+        Some(effort) => format!("{tip}\n推理强度：{effort}"),
         None => tip,
     }
 }
@@ -326,15 +326,15 @@ pub(crate) fn chip(s: &Session) -> Option<(String, String)> {
         tip.push(model.clone());
     }
     match (s.context_percent, s.context_tokens) {
-        (Some(p), _) => tip.push(format!("Context: {p:.0}% used")),
-        (None, Some(t)) => tip.push(format!("Context: {} tokens", tokens(t))),
+        (Some(p), _) => tip.push(format!("上下文：已用 {p:.0}%")),
+        (None, Some(t)) => tip.push(format!("上下文：{} tokens", tokens(t))),
         _ => {}
     }
     if let Some(t) = s.tokens {
-        tip.push(format!("Tokens: {}", tokens(t)));
+        tip.push(format!("Tokens：{}", tokens(t)));
     }
     if let Some(c) = s.cost_usd {
-        tip.push(format!("Cost: ${c:.2} at API prices"));
+        tip.push(format!("费用：${c:.2}（按 API 价格估算）"));
     }
     Some((text, tip.join("\n")))
 }
@@ -389,10 +389,10 @@ fn capitalized(text: &str) -> String {
 /// A window's length in a sentence: "5-hour", "weekly", "30-day".
 pub(crate) fn window_name(minutes: u32) -> String {
     match minutes {
-        10080 => "weekly".to_string(),
-        m if m % 1440 == 0 => format!("{}-day", m / 1440),
-        m if m % 60 == 0 => format!("{}-hour", m / 60),
-        m => format!("{m}-minute"),
+        10080 => "每周".to_string(),
+        m if m % 1440 == 0 => format!("{} 天", m / 1440),
+        m if m % 60 == 0 => format!("{} 小时", m / 60),
+        m => format!("{m} 分钟"),
     }
 }
 
@@ -419,21 +419,22 @@ pub(crate) fn window_label(minutes: u32) -> String {
 pub(crate) fn resets(at: u64, now: u64, short: bool) -> String {
     let left = at.saturating_sub(now).div_ceil(60).max(1);
     let (big, small) = match left {
-        1440.. => ((left / 1440, "day"), (left % 1440 / 60, "hour")),
-        60.. => ((left / 60, "hour"), (left % 60, "min")),
-        _ => ((left, "min"), (0, "min")),
+        1440.. => ((left / 1440, "d", "天"), (left % 1440 / 60, "h", "小时")),
+        60.. => ((left / 60, "h", "小时"), (left % 60, "m", "分钟")),
+        _ => ((left, "m", "分钟"), (0, "m", "分钟")),
     };
-    let part = |(n, name): (u64, &str)| match (short, n) {
-        (true, _) => format!("{n}{}", &name[..1]),
-        (false, 1) => format!("{n} {name}"),
-        (false, _) if name == "min" => format!("{n} min"),
-        _ => format!("{n} {name}s"),
+    let part = |(n, s, long): (u64, &str, &str)| {
+        if short {
+            format!("{n}{s}")
+        } else {
+            format!("{n} {long}")
+        }
     };
     let mut text = part(big);
     if small.0 > 0 {
         text = format!("{text} {}", part(small));
     }
-    if short { text } else { format!("in {text}") }
+    if short { text } else { format!("{text}后") }
 }
 
 #[cfg(test)]
@@ -442,9 +443,9 @@ mod tests {
 
     #[test]
     fn windows_are_named_by_their_length() {
-        assert_eq!(window_name(300), "5-hour");
-        assert_eq!(window_name(10080), "weekly");
-        assert_eq!(window_name(43200), "30-day");
+        assert_eq!(window_name(300), "5 小时");
+        assert_eq!(window_name(10080), "每周");
+        assert_eq!(window_name(43200), "30 天");
         assert_eq!(window_label(300), "5h");
         assert_eq!(window_label(10080), "7d");
     }
@@ -478,11 +479,11 @@ mod tests {
         );
         assert_eq!(
             text(s(None, Some(84_321), None, None)).as_deref(),
-            Some("84k ctx")
+            Some("84k 上下文")
         );
         assert_eq!(text(s(None, None, None, None)), None);
         let (_, tip) = chip(&s(Some(42.0), None, None, Some(3.1))).unwrap();
-        assert!(tip.contains("at API prices"), "{tip}");
+        assert!(tip.contains("按 API 价格估算"), "{tip}");
     }
 
     #[test]
@@ -490,14 +491,14 @@ mod tests {
         let now = 1_791_990_000;
         let long = |left: u64| resets(now + left, now, false);
         let short = |left: u64| resets(now + left, now, true);
-        assert_eq!(long(25 * 60), "in 25 min");
-        assert_eq!(long(10), "in 1 min");
-        assert_eq!(long(3600), "in 1 hour");
-        assert_eq!(long(4 * 3600), "in 4 hours");
-        assert_eq!(long(4 * 3600 + 20 * 60), "in 4 hours 20 min");
-        assert_eq!(long(86_400 - 30), "in 1 day");
-        assert_eq!(long(2 * 86_400), "in 2 days");
-        assert_eq!(long(3 * 86_400 + 4 * 3600 + 59 * 60), "in 3 days 4 hours");
+        assert_eq!(long(25 * 60), "25 分钟后");
+        assert_eq!(long(10), "1 分钟后");
+        assert_eq!(long(3600), "1 小时后");
+        assert_eq!(long(4 * 3600), "4 小时后");
+        assert_eq!(long(4 * 3600 + 20 * 60), "4 小时 20 分钟后");
+        assert_eq!(long(86_400 - 30), "1 天后");
+        assert_eq!(long(2 * 86_400), "2 天后");
+        assert_eq!(long(3 * 86_400 + 4 * 3600 + 59 * 60), "3 天 4 小时后");
         assert_eq!(short(25 * 60), "25m");
         assert_eq!(short(4 * 3600), "4h");
         assert_eq!(short(4 * 3600 + 20 * 60), "4h 20m");
@@ -507,7 +508,7 @@ mod tests {
 
     #[test]
     fn the_effort_ends_the_tooltip() {
-        assert_eq!(with_effort("a".into(), Some("high")), "a\nEffort: high");
+        assert_eq!(with_effort("a".into(), Some("high")), "a\n推理强度：high");
         assert_eq!(with_effort("a".into(), None), "a");
     }
 }

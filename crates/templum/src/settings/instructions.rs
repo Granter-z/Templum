@@ -50,7 +50,7 @@ pub(super) fn instruction_row(
             .cursor_pointer()
             .hover(move |s| s.bg(ui.hover))
             .active(move |s| s.bg(ui.pressed))
-            .child("Edit")
+            .child("编辑")
             .on_click(move |_: &ClickEvent, window, cx| {
                 let instruction = instruction.clone();
                 e.update(cx, |ws, cx| {
@@ -74,32 +74,32 @@ pub(super) fn instruction_row(
 /// What an instruction's row says under its name: where it applies, then for whom.
 pub(crate) fn description(ws: &Workspace, instruction: &Instruction) -> String {
     let place = match &instruction.workspace {
-        None => "Every workspace".to_string(),
+        None => "所有工作区".to_string(),
         Some(id) => ws
             .spaces()
             .find(|s| s.id == *id)
-            .map_or("A deleted workspace".to_string(), |s| s.name.clone()),
+            .map_or("已删除的工作区".to_string(), |s| s.name.clone()),
     };
     let who = match &instruction.agents {
-        None => "Every agent".to_string(),
-        Some(ids) if ids.is_empty() => "No agent".to_string(),
+        None => "所有智能体".to_string(),
+        Some(ids) if ids.is_empty() => "无智能体".to_string(),
         Some(ids) => ids
             .iter()
             .map(|id| {
                 ws.agents
                     .iter()
                     .find(|a| a.id == *id)
-                    .map_or("a removed agent", |a| a.title.as_str())
+                    .map_or("已移除的智能体", |a| a.title.as_str())
             })
             .collect::<Vec<_>>()
-            .join(", "),
+            .join("、"),
     };
     format!("{place} · {who}")
 }
 
 /// "No instructions yet", the list's only row when there are none.
 pub(super) fn empty_row() -> Row {
-    Row::new("instructions.none", "No instructions yet")
+    Row::new("instructions.none", "尚未添加指令")
 }
 
 /// "Add an instruction", under the instructions.
@@ -119,7 +119,7 @@ pub(super) fn add_instruction(ui: Ui, cx: &mut Context<Workspace>) -> AnyElement
         .hover(move |s| s.bg(ui.hover))
         .active(move |s| s.bg(ui.pressed))
         .child(Icon::new(IconName::Plus).size(px(14.0)))
-        .child("Add an instruction")
+        .child("添加指令")
         .on_click(
             cx.listener(|ws, _: &ClickEvent, window, cx| instruction_dialog(ws, None, window, cx)),
         )
@@ -135,13 +135,13 @@ fn place_choices(
     current: Option<&str>,
 ) -> Vec<(SharedString, SharedString)> {
     let gone = current.filter(|c| !spaces.iter().any(|(id, _)| id == c));
-    std::iter::once(("".into(), "Every workspace".into()))
+    std::iter::once(("".into(), "所有工作区".into()))
         .chain(
             spaces
                 .iter()
                 .map(|(id, name)| (id.clone().into(), name.clone().into())),
         )
-        .chain(gone.map(|c| (c.to_string().into(), "A deleted workspace".into())))
+        .chain(gone.map(|c| (c.to_string().into(), "已删除的工作区".into())))
         .collect()
 }
 
@@ -166,7 +166,7 @@ pub(crate) fn instruction_dialog(
         let text = draft.name.clone();
         cx.new(|cx| {
             InputState::new(window, cx)
-                .placeholder("What the list shows")
+                .placeholder("列表中显示的名称")
                 .default_value(text)
         })
     };
@@ -175,7 +175,7 @@ pub(crate) fn instruction_dialog(
         cx.new(|cx| {
             TextareaState::new(window, cx)
                 .rows(8)
-                .placeholder("Markdown, as the agent should read it")
+                .placeholder("Markdown 格式，供智能体直接阅读")
                 .default_value(text)
         })
     };
@@ -190,13 +190,13 @@ pub(crate) fn instruction_dialog(
             .iter()
             .flatten()
             .filter(|id| !ws.agents.iter().any(|a| a.id == **id))
-            .map(|id| (id.clone(), format!("{id} (a removed agent)")));
+            .map(|id| (id.clone(), format!("{id}（已移除的智能体）")));
         known.chain(lost).collect()
     };
     let id = instruction.as_ref().map(|i| i.id);
     let title = match id {
-        Some(_) => "Edit instruction",
-        None => "Add an instruction",
+        Some(_) => "编辑指令",
+        None => "添加指令",
     };
     let save = {
         let (entity, name, text, place, agents) = (
@@ -245,7 +245,7 @@ pub(crate) fn instruction_dialog(
         let every = {
             let (agents, entity) = (agents.clone(), entity.clone());
             Checkbox::new("instruction-every-agent")
-                .label("Every agent")
+                .label("所有智能体")
                 .checked(chosen.is_none())
                 .on_click(move |on: &bool, _, cx| {
                     let on = *on;
@@ -291,7 +291,7 @@ pub(crate) fn instruction_dialog(
                 .text_color(red)
                 .cursor_pointer()
                 .hover(move |s| s.bg(ui.hover))
-                .child("Delete this instruction")
+                .child("删除此指令")
                 .on_click(move |_: &ClickEvent, window, cx| {
                     entity.update(cx, |ws, cx| ws.delete_instruction(id, cx));
                     window.close_dialog(cx);
@@ -303,15 +303,15 @@ pub(crate) fn instruction_dialog(
             .confirm()
             .title(title)
             .w(px(480.0))
-            .button_props(DialogButtonProps::default().ok_text("Save"))
+            .button_props(DialogButtonProps::default().ok_text("保存"))
             .child(
                 div()
                     .flex()
                     .flex_col()
                     .gap(px(6.0))
-                    .child(label("Name"))
+                    .child(label("名称"))
                     .child(Input::new(&name))
-                    .child(label("Where"))
+                    .child(label("适用范围"))
                     .child(menu_button(
                         "menu-instruction-workspace",
                         options,
@@ -319,7 +319,7 @@ pub(crate) fn instruction_dialog(
                         true,
                         pick_place,
                     ))
-                    .child(label("Agents"))
+                    .child(label("智能体"))
                     // Side by side, wrapping: the list is long and the text needs the room.
                     .child(
                         div()
@@ -330,7 +330,7 @@ pub(crate) fn instruction_dialog(
                             .child(every)
                             .children(boxes),
                     )
-                    .child(label("Text"))
+                    .child(label("内容"))
                     .child(
                         div()
                             .id("instruction-text")

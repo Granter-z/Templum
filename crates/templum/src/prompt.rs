@@ -148,16 +148,18 @@ pub(crate) fn save_or_discard(
                     .gap(px(8.0))
                     .child(
                         Button::new("cancel")
-                            .label("Cancel")
+                            .label("取消")
                             .on_click(|_, window, cx| window.close_dialog(cx)),
                     )
-                    .child(Button::new("discard").label("Don't save").on_click(
-                        move |_, window, cx| {
-                            window.close_dialog(cx);
-                            discard(window, cx);
-                        },
-                    ))
-                    .child(Button::new("save").label("Save").primary().on_click(
+                    .child(
+                        Button::new("discard")
+                            .label("不保存")
+                            .on_click(move |_, window, cx| {
+                                window.close_dialog(cx);
+                                discard(window, cx);
+                            }),
+                    )
+                    .child(Button::new("save").label("保存").primary().on_click(
                         move |_, window, cx| {
                             if save(window, cx) {
                                 window.close_dialog(cx);

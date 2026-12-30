@@ -386,9 +386,8 @@ impl Pane {
             .and_then(|r| r.agent.as_ref())
             .map_or(0, |a| a.subagents)
         {
-            0 => "Working".to_string(),
-            1 => "Working: 1 subagent".to_string(),
-            n => format!("Working: {n} subagents"),
+            0 => "工作中".to_string(),
+            n => format!("工作中：{n} 个子智能体"),
         }
     }
 
@@ -400,9 +399,8 @@ impl Pane {
     /// What its dot says while its agent works: how many of its subagents do too.
     pub fn working(&self) -> String {
         match self.subagents_at_work() {
-            0 => "Working".to_string(),
-            1 => "Working: 1 subagent".to_string(),
-            n => format!("Working: {n} subagents"),
+            0 => "工作中".to_string(),
+            n => format!("工作中：{n} 个子智能体"),
         }
     }
 
@@ -1828,10 +1826,7 @@ impl Workspace {
         let integration = data_dir.as_deref().and_then(|dir| {
             templum_terminal::install(dir)
                 .inspect_err(|err| {
-                    let message = format!(
-                        "Couldn't write the shell integration to {}: {err}",
-                        dir.display()
-                    );
+                    let message = format!("无法将 Shell 集成写入 {}：{err}", dir.display());
                     eprintln!("templum: {message}");
                     show_notification(window, cx, Notification::warning(message));
                 })
@@ -2206,7 +2201,7 @@ fn missing_themes(themes: &[Entry], config: &ThemeConfig) -> Vec<String> {
     ]
     .into_iter()
     .filter(|(name, _)| theme::find(themes, name).is_none())
-    .map(|(name, default)| format!("No theme named \"{name}\"; using \"{default}\""))
+    .map(|(name, default)| format!("找不到名为“{name}”的主题，将使用“{default}”"))
     .collect()
 }
 
@@ -2245,7 +2240,7 @@ pub(crate) fn show_notification(window: &mut Window, cx: &mut App, notification:
 pub(crate) fn git_error_message(err: &GitError) -> String {
     let why = err.first_line().to_string();
     if err.needs_input() {
-        format!("{why} Git needs your key or password: run it in a terminal.")
+        format!("{why} Git 需要你的密钥或密码：请在终端中运行。")
     } else {
         why
     }

@@ -46,20 +46,19 @@ pub(crate) fn welcome_groups(
                 group(
                     ui,
                     if dark {
-                        "Theme for dark mode"
+                        "深色模式主题"
                     } else {
-                        "Theme for light mode"
+                        "浅色模式主题"
                     },
                     Some(format!(
-                        "{} mode keeps {other}: pick its theme with the mode above, or in \
-                         Settings ▸ Appearance.",
-                        if dark { "Light" } else { "Dark" }
+                        "{}模式保留 {other}：可通过上方模式切换或前往「设置 ▸ 外观」选择其主题。",
+                        if dark { "浅色" } else { "深色" }
                     )),
                     theme_cards(ws, entity),
                 ),
                 group(
                     ui,
-                    "Font",
+                    "字体",
                     None,
                     card(ui, rows(ws, entity, Section::Font, window, cx)),
                 ),
@@ -69,12 +68,12 @@ pub(crate) fn welcome_groups(
             group(
                 ui,
                 "Shell",
-                Some("Applies to new terminals".into()),
+                Some("应用于新建终端".into()),
                 shell_cards(ws, entity),
             ),
             group(
                 ui,
-                "Terminals",
+                "终端",
                 None,
                 card(
                     ui,
@@ -110,8 +109,7 @@ pub(crate) fn welcome_groups(
                     .text_size(px(13.0))
                     .text_color(ui.title)
                     .child(
-                        "None found yet. Settings ▸ Agents lists them all, each with how to \
-                         install it.",
+                        "暂未检测到已安装的智能体。「设置 ▸ 智能体」列出了全部智能体及各自的安装方式。",
                     )
                     .test_support()
                     .into_any_element()
@@ -121,20 +119,19 @@ pub(crate) fn welcome_groups(
             vec![
                 group(
                     ui,
-                    "On this computer",
+                    "此电脑上已安装",
                     Some(
-                        "The canvas's right-click menu, AI agent ▸, lists the ones switched on, \
-                         and opens them in the folder you pick."
+                        "画布右键菜单中的「AI 智能体 ▸」会列出已开启的智能体，并在你选择的文件夹\
+                         中打开它们。"
                             .into(),
                     ),
                     found,
                 ),
                 group(
                     ui,
-                    "Commit messages",
+                    "提交信息",
                     Some(
-                        "Generate ✨, beside a Git block's summary, asks this agent to write the \
-                         message for you to read."
+                        "点击 Git 区块摘要旁的「生成 ✨」时，将由该智能体撰写提交信息供你审阅。"
                             .into(),
                     ),
                     card(
@@ -149,11 +146,9 @@ pub(crate) fn welcome_groups(
                 ),
                 group(
                     ui,
-                    "Plan limits",
+                    "套餐限额",
                     Some(
-                        "Claude Code's and Codex's limits in the title bar, and a warning before \
-                         you run out."
-                            .into(),
+                        "在标题栏显示 Claude Code 和 Codex 的套餐限额，并在即将用尽前提醒。".into(),
                     ),
                     card(
                         ui,
@@ -178,12 +173,7 @@ pub(crate) fn welcome_groups(
             rows.push(autostart_row(ws, entity, on, |ws, on, _, cx| {
                 ws.choose_autostart(on, cx)
             }));
-            vec![group(
-                ui,
-                "Notifications, updates and startup",
-                None,
-                card(ui, rows),
-            )]
+            vec![group(ui, "通知、更新与开机启动", None, card(ui, rows))]
         }
     }
 }
@@ -314,8 +304,8 @@ fn shell_cards(ws: &Workspace, entity: &Entity<Workspace>) -> AnyElement {
     let mut cards = vec![option(
         ui,
         "welcome-shell-default".into(),
-        format!("Default ({})", ws.default_shell),
-        "The one your system starts".into(),
+        format!("默认 ({})", ws.default_shell),
+        "系统默认启动的 Shell".into(),
         chosen == Some(None),
         Some(Box::new(move |cx: &mut App| {
             e.update(cx, |ws, cx| set_shell(ws, None, cx))
@@ -342,7 +332,7 @@ fn shell_cards(ws: &Workspace, entity: &Entity<Workspace>) -> AnyElement {
         cards.push(option(
             ui,
             "welcome-shell-custom".into(),
-            "Custom".into(),
+            "自定义".into(),
             program_text(ws),
             true,
             None,

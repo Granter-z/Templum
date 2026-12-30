@@ -498,8 +498,12 @@ impl Workspace {
                 return self.on_block(&block, |ws, at| ws.item_delete(at, &block, item, cx));
             }
             ControlCall::Block(Call::Notify { text }) => {
+                let title = match actor {
+                    Actor::Agent => "Templum 智能体".into(),
+                    Actor::Api(_) => actor.by(),
+                };
                 let notification = Notification::new()
-                    .title(actor.by())
+                    .title(title)
                     .message(text)
                     .delivery(self.delivery(window));
                 show_notification(window, cx, notification);

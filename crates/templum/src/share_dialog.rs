@@ -27,17 +27,12 @@ use crate::workspace::api::ShareDraft;
 use crate::workspace::{Workspace, show_notification};
 
 /// What the Edit… dialog says under Sharing when nothing is shared.
-pub(crate) const INVITE: &str = "Let another Templum mirror this workspace: watch it live and work \
-    with its blocks, cards, checklists, Git, automations and agents from there.";
-const FULL_SAYS: &str = "Also type and click into terminals, discard Git changes, delete branches, \
-    stashes and automations. Anyone with the code can run commands on this computer.";
-const CONTROL_SAYS: &str = "Watch and work with blocks, cards, checklists, Git and automations, \
-    open agents and hand them tasks, answer requests. No typing into terminals; agents it opens \
-    can run commands.";
-const PASTE_IT: &str = "Paste it in the other Templum: sidebar ▸ Connect to a Templum… Templum \
-    keeps only a fingerprint of its key: this code can't be shown again.";
+pub(crate) const INVITE: &str = "允许另一台 Templum 镜像此工作区：实时查看并远程操作其中的区块、卡片、清单、Git、自动化和 AI 智能体。";
+const FULL_SAYS: &str = "还可在终端中输入与点击，丢弃 Git 更改，删除分支、贮藏和自动化。任何持有此连接码的人都可以在此电脑上运行命令。";
+const CONTROL_SAYS: &str = "查看并操作区块、卡片、清单、Git 和自动化，打开 AI 智能体并交办任务，回复请求。无法在终端中输入内容；其打开的 AI 智能体可以运行命令。";
+const PASTE_IT: &str = "在另一台 Templum 中粘贴此连接码：侧边栏 ▸ 连接到 Templum… Templum 仅保留其密钥指纹，此连接码之后无法再次查看。";
 /// What a share is called until the person says.
-pub(crate) const DEFAULT_NAME: &str = "Another computer";
+pub(crate) const DEFAULT_NAME: &str = "另一台电脑";
 /// The days a share lasts, by default.
 const DEFAULT_DAYS: u64 = 30;
 
@@ -61,8 +56,8 @@ pub(crate) fn sharing_words(share: &ShareView, from: &str, now: u64) -> (String,
         addr: last.addr.clone(),
     });
     let second = match (from, share.mirrored) {
-        ("", true) => "mirrored now".to_string(),
-        (from, true) => format!("mirrored now from {from}"),
+        ("", true) => "正在镜像中".to_string(),
+        (from, true) => format!("正在由 {from} 镜像"),
         (_, false) => used_words(last.as_ref(), now),
     };
     (first, second)
@@ -84,8 +79,8 @@ pub(crate) fn mirror_mark(
     let tip: String = mirrors
         .iter()
         .map(|(name, addr)| match addr.is_empty() {
-            true => format!("Mirrored now on {name}"),
-            false => format!("Mirrored now on {name} ({addr})"),
+            true => format!("正在 {name} 上镜像"),
+            false => format!("正在 {name} ({addr}) 上镜像"),
         })
         .collect::<Vec<_>>()
         .join("\n");
@@ -139,24 +134,24 @@ pub(crate) enum Problem {
 pub(crate) fn problem(settings: &Settings, way: Way, address: &str) -> Option<Problem> {
     if !settings.enabled {
         return Some(Problem::Fix {
-            before: "Sharing needs the API.".into(),
-            button: "Turn it on",
+            before: "共享功能需要开启 API。".into(),
+            button: "开启",
             after: match way {
-                Way::Public => format!("(this computer only, port {}).", settings.port),
-                Way::Pinned => "for every network, with Templum's certificate".into(),
+                Way::Public => format!("（仅限本机，端口 {}）。", settings.port),
+                Way::Pinned => "面向所有网络，并使用 Templum 证书".into(),
             },
         });
     }
     match (way, share_problem(settings, way, address)) {
         (Way::Pinned, Some(_)) => Some(Problem::Fix {
-            before: "Directly needs the API on every network with Templum's certificate.".into(),
-            button: "Apply",
+            before: "直连模式需要 API 监听所有网络并使用 Templum 证书。".into(),
+            button: "应用",
             after: String::new(),
         }),
         (Way::Pinned, None) => {
             let host = address.trim();
             (host.is_empty() || host.contains("://"))
-                .then(|| Problem::Text("Give Directly's address as host:port.".into()))
+                .then(|| Problem::Text("请以 host:port 格式填写直连地址。".into()))
         }
         (Way::Public, Some(sentence)) => Some(Problem::Text(sentence.into())),
         (Way::Public, None) => None,
@@ -215,7 +210,7 @@ impl ShareFlow {
     fn blocked(&self, cx: &App) -> Option<Problem> {
         let ws = self.workspace.read(cx);
         let Some(store) = ws.api.store.as_ref() else {
-            return Some(Problem::Text("There is no data folder.".into()));
+            return Some(Problem::Text("没有可用的数据文件夹。".into()));
         };
         problem(&store.settings, self.way, &self.address(cx)).or_else(|| {
             // The settings fit, but the server may not have started (the port is taken).
@@ -224,7 +219,7 @@ impl ShareFlow {
                     ws.api
                         .error
                         .clone()
-                        .unwrap_or_else(|| "The API is not listening.".into()),
+                        .unwrap_or_else(|| "API 当前未在监听。".into()),
                 )
             })
         })
@@ -290,12 +285,12 @@ impl ShareFlow {
             .flex()
             .flex_col()
             .gap(px(6.0))
-            .child(self.label("Name"))
+            .child(self.label("名称"))
             .child(Input::new(&self.name))
-            .child(self.label("Can"))
+            .child(self.label("权限"))
             .child(menu_button(
                 "share-scope",
-                menu_options(&[("full", "Full"), ("control", "Control")]),
+                menu_options(&[("full", "完全控制"), ("control", "操作控制")]),
                 if scope == Scope::Full {
                     "full"
                 } else {
@@ -316,16 +311,16 @@ impl ShareFlow {
             } else {
                 self.dim("share-scope-says", CONTROL_SAYS)
             })
-            .child(self.label("Expires"))
+            .child(self.label("过期时间"))
             .child(menu_button(
                 "share-expires",
                 menu_options(&[
-                    ("1", "In 1 day"),
-                    ("7", "In 7 days"),
-                    ("30", "In 30 days"),
-                    ("90", "In 90 days"),
-                    ("365", "In 1 year"),
-                    ("never", "Never"),
+                    ("1", "1 天后"),
+                    ("7", "7 天后"),
+                    ("30", "30 天后"),
+                    ("90", "90 天后"),
+                    ("365", "1 年后"),
+                    ("never", "永不过期"),
                 ]),
                 days_key,
                 false,
@@ -333,13 +328,10 @@ impl ShareFlow {
                     flow.days = value.parse().ok();
                 })),
             ))
-            .child(self.label("The other computer reaches this one"))
+            .child(self.label("另一台电脑的连接方式"))
             .child(menu_button(
                 "share-way",
-                menu_options(&[
-                    ("public", "Through a tunnel or proxy"),
-                    ("pinned", "Directly"),
-                ]),
+                menu_options(&[("public", "通过隧道或代理"), ("pinned", "直连")]),
                 if way == Way::Public {
                     "public"
                 } else {
@@ -355,7 +347,7 @@ impl ShareFlow {
                     }
                 })),
             ))
-            .child(self.label("Address"))
+            .child(self.label("地址"))
             .child(Input::new(match way {
                 Way::Public => &self.tunnel,
                 Way::Pinned => &self.direct,
@@ -453,7 +445,7 @@ pub(crate) fn open(
         show_notification(
             window,
             cx,
-            gpui_kit::component::notification::Notification::warning("There is no data folder."),
+            gpui_kit::component::notification::Notification::warning("没有可用的数据文件夹。"),
         );
         return None;
     };
@@ -528,14 +520,14 @@ pub(crate) fn open(
                 .gap(px(8.0))
                 .child(
                     Button::new("share-copy")
-                        .label("Copy")
+                        .label("复制")
                         .on_click(move |_, _, cx| {
                             if let Some(code) = copy.read(cx).code.clone() {
                                 cx.write_to_clipboard(ClipboardItem::new_string(code));
                             }
                         }),
                 )
-                .child(Button::new("share-done").label("Done").primary().on_click(
+                .child(Button::new("share-done").label("完成").primary().on_click(
                     move |_, window, cx| {
                         // The text leaves memory before the dialog goes.
                         done.update(cx, |flow, _| flow.code = None);
@@ -550,12 +542,12 @@ pub(crate) fn open(
                 .gap(px(8.0))
                 .child(
                     Button::new("share-cancel")
-                        .label("Cancel")
+                        .label("取消")
                         .on_click(|_, window, cx| window.close_dialog(cx)),
                 )
                 .child(
                     Button::new("share-make")
-                        .label("Make code")
+                        .label("生成连接码")
                         .primary()
                         .disabled(blocked)
                         .on_click(move |_, _, cx| make.update(cx, |flow, cx| flow.make(cx))),
@@ -565,9 +557,9 @@ pub(crate) fn open(
         alert
             .confirm()
             .title(if made {
-                "Your connection code"
+                "你的连接码"
             } else {
-                "Share workspace"
+                "共享工作区"
             })
             .w(px(520.0))
             .footer(footer)
@@ -601,23 +593,23 @@ mod tests {
         assert_eq!(
             problem(&off, Way::Public, "https://t.example.com"),
             Some(Problem::Fix {
-                before: "Sharing needs the API.".into(),
-                button: "Turn it on",
-                after: "(this computer only, port 7411).".into()
+                before: "共享功能需要开启 API。".into(),
+                button: "开启",
+                after: "（仅限本机，端口 7411）。".into()
             })
         );
         assert_eq!(
             problem(&off, Way::Pinned, "192.168.1.5:7411"),
             Some(Problem::Fix {
-                before: "Sharing needs the API.".into(),
-                button: "Turn it on",
-                after: "for every network, with Templum's certificate".into()
+                before: "共享功能需要开启 API。".into(),
+                button: "开启",
+                after: "面向所有网络，并使用 Templum 证书".into()
             })
         );
         let local = settings(true, Listen::Loopback, Tls::Off);
         let apply = Some(Problem::Fix {
-            before: "Directly needs the API on every network with Templum's certificate.".into(),
-            button: "Apply",
+            before: "直连模式需要 API 监听所有网络并使用 Templum 证书。".into(),
+            button: "应用",
             after: String::new(),
         });
         assert_eq!(problem(&local, Way::Pinned, "192.168.1.5:7411"), apply);
@@ -628,18 +620,15 @@ mod tests {
         assert_eq!(problem(&local, Way::Public, "https://t.example.com"), None);
         assert_eq!(
             problem(&local, Way::Public, "templum.example.com"),
-            Some(Problem::Text(
-                "The address must start with https://.".into()
-            ))
+            share_problem(&local, Way::Public, "templum.example.com")
+                .map(|s| Problem::Text(s.into()))
         );
         let direct = settings(true, Listen::All, Tls::Own);
         assert_eq!(problem(&direct, Way::Pinned, "192.168.1.5:7411"), None);
         for bad in ["", "  ", "https://192.168.1.5:7411"] {
             assert_eq!(
                 problem(&direct, Way::Pinned, bad),
-                Some(Problem::Text(
-                    "Give Directly's address as host:port.".into()
-                )),
+                Some(Problem::Text("请以 host:port 格式填写直连地址。".into())),
                 "{bad:?}"
             );
         }

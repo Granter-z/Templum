@@ -66,7 +66,7 @@ pub(crate) fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoEl
                                     .size(px(14.0))
                                     .text_color(ui.title),
                             )
-                            .child(div().id("title-home").child("Home").test_support());
+                            .child(div().id("title-home").child("主页").test_support());
                     }
                     el.when(
                         ws.space.look.icon.is_some() || ws.space.look.image.is_some(),
@@ -149,19 +149,18 @@ fn api_pill(ws: &Workspace, cx: &mut Context<Workspace>) -> Option<gpui_kit::Any
                 },
                 server.addr()
             );
-            let plural = if clients == 1 { "client" } else { "clients" };
             (
                 if clients == 0 {
                     "API".to_string()
                 } else {
                     format!("API · {clients}")
                 },
-                format!("The API listens on {url} · {clients} {plural} connected"),
+                format!("API 正在监听 {url} · 已连接 {clients} 个客户端"),
                 false,
             )
         }
         (None, error) => (
-            "API off".to_string(),
+            "API 已关闭".to_string(),
             error.clone().unwrap_or_default(),
             true,
         ),

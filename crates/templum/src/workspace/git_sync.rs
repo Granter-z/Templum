@@ -66,17 +66,17 @@ impl Workspace {
                         let (id, sentence) = if done == Synced::Gone {
                             (
                                 "git-publish-gone",
-                                "This branch was deleted on the server: nothing was sent. Publish branch sends it again.",
+                                "此分支已在服务器上删除：未发送任何内容。点击“发布分支”可重新发送。",
                             )
                         } else {
                             (
                                 "git-publish-new",
-                                "This branch isn't on the server yet: nothing was sent. Publish branch sends it.",
+                                "此分支尚未推送到服务器：未发送任何内容。点击“发布分支”可进行发布。",
                             )
                         };
                         let publish: Extra = (
                             id,
-                            "Publish branch".into(),
+                            "发布分支".into(),
                             Rc::new(move |ws, window, cx| {
                                 let branch = ws.space.git().and_then(|g| g.status.branch.clone());
                                 if let Some(branch) = branch {
@@ -106,24 +106,24 @@ impl Workspace {
                             })
                         };
                         prompt::choose(
-                            "Your branch and the server's both have new commits.",
+                            "本地分支与服务器分支均有新提交。",
                             "",
                             vec![
                                 Choice {
                                     id: "git-rebase",
-                                    label: "Put my commits on top (rebase)".into(),
+                                    label: "将我的提交放到顶部（变基）".into(),
                                     primary: true,
                                     act: join(true),
                                 },
                                 Choice {
                                     id: "git-merge",
-                                    label: "Merge".into(),
+                                    label: "合并".into(),
                                     primary: false,
                                     act: join(false),
                                 },
                                 Choice {
                                     id: "cancel",
-                                    label: "Cancel".into(),
+                                    label: "取消".into(),
                                     primary: false,
                                     act: Rc::new(|_, _| {}),
                                 },
@@ -163,7 +163,7 @@ impl Workspace {
                     Ok(r) if r.len() == 1 => ws.publish_to(r[0].clone(), branch, window, cx),
                     Ok(r) if r.is_empty() && at.home.is_some() => {
                         let words = format!(
-                            "No remote: add one on {} to publish this branch.",
+                            "没有远程仓库：请在 {} 上添加一个以发布此分支。",
                             at.home.as_deref().unwrap_or_default()
                         );
                         show_notification(window, cx, Notification::warning(words));
@@ -171,7 +171,7 @@ impl Workspace {
                     Ok(r) if r.is_empty() => {
                         let run: Extra = (
                             "git-add-remote",
-                            "Run in a terminal".into(),
+                            "在终端中运行".into(),
                             Rc::new(move |ws, window, cx| {
                                 let root = ws
                                     .space
@@ -188,7 +188,7 @@ impl Workspace {
                                 }
                             }),
                         );
-                        let words = "No remote: add one to publish this branch.";
+                        let words = "没有远程仓库：请添加一个以发布此分支。";
                         #[cfg(test)]
                         super::told(words);
                         notify_with(
@@ -238,10 +238,10 @@ impl Workspace {
         };
         let (ws, at) = (cx.entity(), self.here());
         prompt::ask_two(
-            "Clone a repository",
-            "Clone",
+            "克隆仓库",
+            "克隆",
             ("https://github.com/you/app.git", String::new()),
-            ("Destination folder", folder),
+            ("目标文件夹", folder),
             move |url, dest, window, cx| {
                 let url = url.trim().to_string();
                 if url.is_empty() || dest.trim().is_empty() {
@@ -292,7 +292,7 @@ impl Workspace {
                         // one is on screen (its block with the same id is another one); a block
                         // gone or pointed elsewhere since is left alone.
                         ws.set_git_folder_at(&at, &repo.root, window, cx);
-                        let message = format!("Cloned into {}", repo.root.display());
+                        let message = format!("已克隆至 {}", repo.root.display());
                         show_notification(window, cx, Notification::success(message));
                     }
                     Err(e) if e.cancelled() => {}

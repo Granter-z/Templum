@@ -30,11 +30,11 @@ use crate::workspace::remote::Deed;
 /// How to get `git` on this OS.
 pub(crate) fn install_hint() -> &'static str {
     if cfg!(target_os = "macos") {
-        "Install it with `xcode-select --install` or `brew install git`."
+        "请使用 `xcode-select --install` 或 `brew install git` 安装。"
     } else if cfg!(windows) {
-        "Install it with `winget install Git.Git`, or from git-scm.com."
+        "请使用 `winget install Git.Git` 安装，或从 git-scm.com 下载。"
     } else {
-        "Install it with your package manager: `sudo pacman -S git`, `sudo apt install git`."
+        "请使用包管理器安装：`sudo pacman -S git` 或 `sudo apt install git`。"
     }
 }
 
@@ -98,8 +98,8 @@ fn branch_line(ws: &Workspace, git: &Git, cx: &mut Context<Workspace>) -> impl I
     let s = &git.status;
     let branch: String = match (&s.branch, &s.oid) {
         (Some(b), _) => b.clone(),
-        (None, Some(oid)) => format!("detached at {}", &oid[..oid.len().min(7)]),
-        (None, None) => "no commits".to_string(),
+        (None, Some(oid)) => format!("分离于 {}", &oid[..oid.len().min(7)]),
+        (None, None) => "暂无提交".to_string(),
     };
     let (state, tip) = words::server_state(s);
     // The terminals working in the repository, as their last snapshot saw them: cheap.
@@ -132,7 +132,7 @@ fn branch_line(ws: &Workspace, git: &Git, cx: &mut Context<Workspace>) -> impl I
                 .hover(move |st| st.text_color(ui.accent))
                 .child(Icon::new(IconName::GitBranch).size(px(12.0)))
                 .child(div().truncate().child(branch))
-                .tooltip(|window, cx| Tooltip::new("Switch or create a branch").build(window, cx))
+                .tooltip(|window, cx| Tooltip::new("切换或创建分支").build(window, cx))
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.open_branch_dialog(Opened::Header, window, cx)
                 }))
@@ -160,9 +160,7 @@ fn branch_line(ws: &Workspace, git: &Git, cx: &mut Context<Workspace>) -> impl I
                     .hover(move |st| st.text_color(ui.accent))
                     .child(Icon::new(IconName::SquareTerminal).size(px(12.0)))
                     .child(terminals.to_string())
-                    .tooltip(|window, cx| {
-                        Tooltip::new("Terminals in this repository").build(window, cx)
-                    })
+                    .tooltip(|window, cx| Tooltip::new("此仓库中的终端").build(window, cx))
                     .on_click(cx.listener(move |ws, e: &ClickEvent, window, cx| {
                         ws.open_menu(Target::GitTerminals, e.position(), window, cx)
                     }))
@@ -196,10 +194,10 @@ fn actions(ws: &Workspace, git: &Git, cx: &mut Context<Workspace>) -> Vec<AnyEle
     // spin here too). Tinted while there is something to send or get.
     let sync_button = (on_branch.is_some() || running).then(|| {
         let (label, word, icon) = match (running, publish) {
-            (true, _) if at_home.is_some() => ("Running", "Sync", None),
-            (true, _) => ("Cancel", "Sync", None),
-            (false, true) => ("Publish branch", "Push", Some(IconName::CloudUpload)),
-            (false, false) => ("Sync", "Sync", Some(IconName::ArrowDownUp)),
+            (true, _) if at_home.is_some() => ("运行中", "Sync", None),
+            (true, _) => ("取消", "Sync", None),
+            (false, true) => ("发布分支", "Push", Some(IconName::CloudUpload)),
+            (false, false) => ("同步", "Sync", Some(IconName::ArrowDownUp)),
         };
         let stuck = at_home.clone();
         let pending = publish || s.ahead > 0 || s.behind > 0;
@@ -235,10 +233,8 @@ fn actions(ws: &Workspace, git: &Git, cx: &mut Context<Workspace>) -> Vec<AnyEle
             })
             .child(label)
             .tooltip(move |window, cx| match &stuck {
-                Some(computer) => Tooltip::new(format!(
-                    "Running on {computer}: it can't be stopped from here."
-                ))
-                .build(window, cx),
+                Some(computer) => Tooltip::new(format!("正在 {computer} 上运行：无法从此处停止。"))
+                    .build(window, cx),
                 None => Tooltip::new(words::tip(word)).build(window, cx),
             });
         if running && at_home.is_some() {
@@ -264,7 +260,7 @@ fn actions(ws: &Workspace, git: &Git, cx: &mut Context<Workspace>) -> Vec<AnyEle
     });
     let compare = compare_with.map(|base| {
         let current = s.branch.clone().unwrap_or_default();
-        let tip = SharedString::from(format!("Compare with {base}"));
+        let tip = SharedString::from(format!("与 {base} 对比"));
         icon_button("git-compare-main", IconName::GitCompareArrows, ui, 1.0)
             .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
             .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
@@ -278,7 +274,7 @@ fn actions(ws: &Workspace, git: &Git, cx: &mut Context<Workspace>) -> Vec<AnyEle
         .chain(sync_button)
         .chain([
             icon_button("refresh", IconName::RefreshCw, ui, 1.0)
-                .tooltip(|window, cx| Tooltip::new("Refresh").build(window, cx))
+                .tooltip(|window, cx| Tooltip::new("刷新").build(window, cx))
                 .on_click(
                     cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.refresh_git_now(window, cx)
@@ -287,7 +283,7 @@ fn actions(ws: &Workspace, git: &Git, cx: &mut Context<Workspace>) -> Vec<AnyEle
                 .test_support()
                 .into_any_element(),
             icon_button("git-more", IconName::Ellipsis, ui, 1.0)
-                .tooltip(|window, cx| Tooltip::new("More").build(window, cx))
+                .tooltip(|window, cx| Tooltip::new("更多").build(window, cx))
                 .on_click(cx.listener(move |ws, e: &ClickEvent, window, cx| {
                     ws.open_menu(Target::GitMore, e.position(), window, cx)
                 }))
@@ -302,9 +298,9 @@ pub(crate) fn body(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace
     let ui = ws.ui;
     let content: AnyElement = if git.gone {
         centered(ui, z)
-            .child(format!("{} is gone", git.folder.display()))
+            .child(format!("{} 已不存在", git.folder.display()))
             .child(
-                button("choose-folder", "Choose another folder…", ui, z)
+                button("choose-folder", "选择其他文件夹…", ui, z)
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.choose_git_folder(window, cx)
                     }))
@@ -313,18 +309,16 @@ pub(crate) fn body(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace
             .into_any_element()
     } else {
         match &git.found {
-            Found::Looking => centered(ui, z)
-                .child("Looking for the repository…")
-                .into_any_element(),
+            Found::Looking => centered(ui, z).child("正在查找仓库…").into_any_element(),
             Found::NoGit(err) => centered(ui, z)
                 .child(format!(
-                    "Couldn't run {}: {}",
+                    "无法运行 {}：{}",
                     ws.config.git.program(),
                     err.first_line()
                 ))
                 .child(install_hint())
                 .child(
-                    button("retry", "Try again", ui, z)
+                    button("retry", "重试", ui, z)
                         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                             ws.look_up_git(window, cx)
                         }))
@@ -332,13 +326,13 @@ pub(crate) fn body(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace
                 )
                 .into_any_element(),
             Found::NotARepo => centered(ui, z)
-                .child(format!("{} is not a Git repository", git.place()))
+                .child(format!("{} 不是 Git 仓库", git.place()))
                 .child(
                     div()
                         .flex()
                         .gap(px(8.0 * z))
                         .child(
-                            button("init", "Initialize", ui, z)
+                            button("init", "初始化", ui, z)
                                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                                     ws.init_git(window, cx)
                                 }))
@@ -347,11 +341,7 @@ pub(crate) fn body(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace
                         .child({
                             // Spins while a clone runs; a click on it then cancels it.
                             let cloning = git.sync == Some(Sync::Cloning);
-                            let label = if cloning {
-                                "Cancel"
-                            } else {
-                                "Clone a repository…"
-                            };
+                            let label = if cloning { "取消" } else { "克隆仓库…" };
                             let el = button("git-clone", label, ui, z).when(cloning, |el| {
                                 el.child(Spinner::new().with_size(UiSize::Size(px(12.0 * z))))
                             });
@@ -367,7 +357,7 @@ pub(crate) fn body(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace
                             .test_support()
                         })
                         .child(
-                            button("choose-folder", "Choose another folder…", ui, z)
+                            button("choose-folder", "选择其他文件夹…", ui, z)
                                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                                     ws.choose_git_folder(window, cx)
                                 }))
@@ -378,7 +368,7 @@ pub(crate) fn body(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace
             Found::Refused(why) => centered(ui, z)
                 .child(why.clone())
                 .child(
-                    button("retry", "Try again", ui, z)
+                    button("retry", "重试", ui, z)
                         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                             ws.look_up_git(window, cx)
                         }))
@@ -437,11 +427,11 @@ fn repo_body(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -> 
                 )
                 .child(match ws.why_not(Deed::Git("abort")) {
                     // A Control share can't abort at home: dimmed, the rule's words its tooltip.
-                    Some(why) => button("git-abort", "Abort", ui, z)
+                    Some(why) => button("git-abort", "中止", ui, z)
                         .opacity(0.5)
                         .tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
                         .test_support(),
-                    None => button("git-abort", "Abort", ui, z)
+                    None => button("git-abort", "中止", ui, z)
                         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                             ws.abort_operation(window, cx)
                         }))
@@ -449,7 +439,7 @@ fn repo_body(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -> 
                 })
                 .when(conflicts == 0, |el| {
                     el.child(
-                        button("git-continue", "Continue", ui, z)
+                        button("git-continue", "继续", ui, z)
                             .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                                 ws.continue_operation(window, cx)
                             }))
@@ -463,18 +453,21 @@ fn repo_body(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -> 
         Some(
             note(ui, yellow, IconName::TriangleAlert, z)
                 .id("git-banner")
-                .child(div().flex_1().min_w(px(0.0)).child(
-                    "You're looking at an old version. Commits made here won't belong to any branch.",
-                ))
                 .child(
-                    button("git-branch-here", "Create a branch here", ui, z)
+                    div()
+                        .flex_1()
+                        .min_w(px(0.0))
+                        .child("你当前正在查看旧版本。在此处创建的提交不会属于任何分支。"),
+                )
+                .child(
+                    button("git-branch-here", "在此创建分支", ui, z)
                         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                             ws.open_branch_dialog(Opened::Create, window, cx)
                         }))
                         .test_support(),
                 )
                 .when_some(back, |el, back| {
-                    let label = format!("Back to {}", words::local_name(&back));
+                    let label = format!("返回 {}", words::local_name(&back));
                     let remote = back.contains('/');
                     el.child(
                         button("git-back", label, ui, z)

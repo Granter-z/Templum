@@ -67,7 +67,7 @@ pub(crate) fn popup(
             ws,
             "agents",
             popup::tile(IconName::Bot, ui.accent),
-            "Agents",
+            "智能体",
             Some(popup::subtitle(ws, running_words(all.len(), needs))),
             Vec::new(),
             cx,
@@ -98,13 +98,12 @@ pub(crate) fn popup(
 /// What the header says under "Agents": how many run, and how many of them need the person.
 pub(crate) fn running_words(running: usize, needs: usize) -> String {
     let running = match running {
-        0 => "No agent is running".to_string(),
-        n => format!("{n} running"),
+        0 => "没有运行中的智能体".to_string(),
+        n => format!("{n} 个运行中"),
     };
     match needs {
         0 => running,
-        1 => format!("{running} · 1 needs you"),
-        n => format!("{running} · {n} need you"),
+        n => format!("{running} · {n} 个等待处理"),
     }
 }
 
@@ -143,7 +142,7 @@ fn list(
     });
     let seen = (ws.agents_show == Show::Done && ws.done_count() > 0).then(|| {
         div().px(px(12.0)).pb(px(8.0)).flex().child(
-            balloon::ghost("agents-seen", "Mark all seen", ui, 1.0)
+            balloon::ghost("agents-seen", "全部标为已读", ui, 1.0)
                 .on_click(cx.listener(|ws, _: &ClickEvent, _, cx| ws.mark_all_seen(cx)))
                 .test_support(),
         )
@@ -263,16 +262,15 @@ fn list(
 pub(crate) fn header_text(name: &str, needs: usize) -> String {
     match needs {
         0 => name.to_string(),
-        1 => format!("{name} · 1 needs you"),
-        n => format!("{name} · {n} need you"),
+        n => format!("{name} · {n} 个等待处理"),
     }
 }
 
 /// What the empty list says, `running` agents being there before the filter and the search.
 pub(crate) fn empty_words(running: usize) -> &'static str {
     match running {
-        0 => "No agent is running",
-        _ => "No agent matches",
+        0 => "没有运行中的智能体",
+        _ => "没有匹配的智能体",
     }
 }
 
@@ -442,7 +440,7 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
         .gap(px(6.0))
         .child(div().flex_shrink_0().font_weight(FontWeight::MEDIUM).child(
             if row.agent.is_empty() {
-                "Agent".to_string()
+                "智能体".to_string()
             } else {
                 row.agent.clone()
             },
@@ -488,13 +486,13 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
         .p(px(12.0))
         .rounded(px(8.0))
         .bg(ui.card)
-        .child(popup::row(ws, "Agent", agent))
-        .children(role.map(|role| popup::row(ws, "Role", one_line(role))))
-        .child(popup::row(ws, "State", state))
-        .child(popup::row(ws, "Terminal", one_line(row.title.clone())))
+        .child(popup::row(ws, "智能体", agent))
+        .children(role.map(|role| popup::row(ws, "角色", one_line(role))))
+        .child(popup::row(ws, "状态", state))
+        .child(popup::row(ws, "终端", one_line(row.title.clone())))
         .child(popup::row(
             ws,
-            "Where",
+            "位置",
             one_line(where_words(row.folder.as_deref(), &row.space_name)).text_color(ui.title_dim),
         ))
         .test_support();
@@ -506,7 +504,7 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
             .filter(|t| !t.text.is_empty())
             .map(|task| {
                 let from = task.by.as_ref().map(|by| match by.as_str() {
-                    templum_api::ASKER => "the API".to_string(),
+                    templum_api::ASKER => "API".to_string(),
                     by => ws
                         .uid_title_in(&row.space, by, cx)
                         .unwrap_or_else(|| by.to_string()),
@@ -539,7 +537,7 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
         let lines: Vec<&str> = text.lines().take(TASK_LINES).collect();
         popup::row(
             ws,
-            "Task",
+            "任务",
             div()
                 .flex()
                 .flex_col()
@@ -551,13 +549,13 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
     let card = row
         .card
         .as_ref()
-        .map(|(id, title)| popup::row(ws, "Card", text_field(format!("#{id} {title}"))));
+        .map(|(id, title)| popup::row(ws, "卡片", text_field(format!("#{id} {title}"))));
     // Home's agent has its subagents' count, not their lines.
     let remote_subagents = home.filter(|a| a.subagents > 0).map(|a| {
         popup::row(
             ws,
-            "Subagents",
-            text_field(format!("{} subagents", a.subagents)),
+            "子智能体",
+            text_field(format!("{} 个子智能体", a.subagents)),
         )
     });
     let subagents = (!pane.subagents.is_empty()).then(|| {
@@ -574,7 +572,7 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
                 })
                 .map(|(_, p)| p.term.title())
                 .unwrap_or_else(|| s.id.clone());
-            let what = if s.reported { "reported" } else { "working" };
+            let what = if s.reported { "已汇报" } else { "工作中" };
             div()
                 .flex()
                 .gap(px(6.0))
@@ -584,13 +582,13 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
         });
         popup::row(
             ws,
-            "Subagents",
+            "子智能体",
             div()
                 .flex()
                 .flex_col()
                 .gap(px(2.0))
                 .child(text_field(format!(
-                    "{working} working · {reported} reported"
+                    "{working} 个工作中 · {reported} 个已汇报"
                 )))
                 .children(lines),
         )
@@ -599,13 +597,13 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
         .into_iter()
         .flatten()
         .collect();
-    let work = (!work.is_empty()).then(|| popup::section(ws, "Work").children(work));
+    let work = (!work.is_empty()).then(|| popup::section(ws, "工作").children(work));
     // The usage chip's words, each beside its label; the context's with its bar.
     let cost = pane.usage.as_ref().and_then(|s| {
         let (_, tip) = usage::chip(s)?;
         let tip = usage::with_effort(tip, effort.as_deref());
         let rows = usage_rows(&tip).into_iter().map(|(label, words)| {
-            let bar = (label == "Context")
+            let bar = (label == "Context" || label == "上下文")
                 .then_some(s.context_percent)
                 .flatten()
                 .map(|p| usage::bar(p, 120.0, ui.accent, ui.hairline));
@@ -615,7 +613,7 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
                 popup::line().min_h(px(24.0)).children(bar).child(words),
             )
         });
-        Some(popup::section(ws, "Cost").children(rows))
+        Some(popup::section(ws, "费用").children(rows))
     });
     let terminal = row.terminal.clone();
     let asked = ws.asking(&row.terminal).is_some();
@@ -628,14 +626,14 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
             .px(px(PAD))
             .children(asked.then(|| {
                 let terminal = terminal.clone();
-                balloon::ghost("agents-request", "Open request", ui, 1.0)
+                balloon::ghost("agents-request", "查看请求", ui, 1.0)
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.open_agent_request(&terminal, window, cx)
                     }))
                     .test_support()
             }))
             .child(
-                balloon::solid("agents-go", "Go to terminal", None, ui, 1.0)
+                balloon::solid("agents-go", "前往终端", None, ui, 1.0)
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.go_to_agent(&terminal, window, cx)
                     }))
@@ -671,8 +669,8 @@ fn detail(ws: &Workspace, row: &AgentRow, now: Instant, cx: &mut Context<Workspa
 /// How long an agent has been in its state, after its state's words: "for 12m", "just now".
 pub(crate) fn held_words(since: Duration) -> String {
     match age(since).as_str() {
-        "now" => "just now".to_string(),
-        age => format!("for {age}"),
+        "刚刚" => "刚刚".to_string(),
+        age => format!("已持续 {age}"),
     }
 }
 
@@ -680,22 +678,22 @@ pub(crate) fn held_words(since: Duration) -> String {
 /// `from` are left out when unknown.
 pub(crate) fn handed_words(id: Option<&str>, from: Option<&str>, since: Duration) -> String {
     let when = match age(since).as_str() {
-        "now" => "just now".to_string(),
-        age => format!("{age} ago"),
+        "刚刚" => "刚刚".to_string(),
+        age => format!("{age}前"),
     };
     id.map(str::to_string)
         .into_iter()
-        .chain(from.map(|from| format!("from {from}")))
+        .chain(from.map(|from| format!("来自 {from}")))
         .chain([when])
         .collect::<Vec<_>>()
-        .join(", ")
+        .join("，")
 }
 
 /// The usage chip's tooltip as rows: "Tokens: 1.2M" is "1.2M" beside Tokens. A line that says no
 /// label, the model, is left to the card.
 pub(crate) fn usage_rows(tip: &str) -> Vec<(String, String)> {
     tip.lines()
-        .filter_map(|line| line.split_once(": "))
+        .filter_map(|line| line.split_once(": ").or_else(|| line.split_once('：')))
         .map(|(label, words)| (label.to_string(), words.to_string()))
         .collect()
 }
@@ -720,7 +718,7 @@ pub(crate) fn button(ws: &Workspace, size: f32, cx: &mut Context<Workspace>) -> 
                 .hover(move |s| s.bg(ui.hover))
                 .active(move |s| s.bg(ui.pressed))
                 .child(Icon::new(IconName::Bot).size(px(16.0)).text_color(ui.title))
-                .tooltip(|window, cx| Tooltip::new("Agents").build(window, cx))
+                .tooltip(|window, cx| Tooltip::new("智能体").build(window, cx))
                 .on_click(
                     cx.listener(|ws, _: &ClickEvent, window, cx| ws.toggle_agents(window, cx)),
                 )

@@ -94,7 +94,7 @@ pub(crate) fn open(
                         .cursor_pointer()
                         .hover(move |s| s.bg(ui.hover).text_color(red))
                         .child(Icon::new(IconName::Trash).size(px(14.0)))
-                        .when(is_armed, |el| el.child("Click again to delete"))
+                        .when(is_armed, |el| el.child("再次点击以删除"))
                         // The row behind opens the entry: not on this press.
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                         .on_click(move |_: &ClickEvent, window, cx| {
@@ -184,7 +184,7 @@ pub(crate) fn open(
         alert
             .title(kind.title)
             .w(px(560.0))
-            .button_props(DialogButtonProps::default().ok_text("Done"))
+            .button_props(DialogButtonProps::default().ok_text("完成"))
             .child(
                 div()
                     .flex()
@@ -219,9 +219,9 @@ pub(crate) fn open(
 pub(crate) fn open_at(ws: &Workspace, at: Option<&crate::workspace::Space>) -> Option<String> {
     at.map(|space| {
         if space.id == ws.space.id {
-            "Open".to_string()
+            "已打开".to_string()
         } else {
-            format!("Open in {}", space.name)
+            format!("已在「{}」中打开", space.name)
         }
     })
 }

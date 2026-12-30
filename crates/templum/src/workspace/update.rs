@@ -187,11 +187,7 @@ impl Workspace {
         cx.notify();
         let version = |release: &templum_update::Release| release.version.to_string();
         let notes = |release: &templum_update::Release| {
-            (
-                "update-notes",
-                "What's new",
-                Act::Open(release.page.clone()),
-            )
+            ("update-notes", "更新内容", Act::Open(release.page.clone()))
         };
         let (key, kind, title, message, buttons) = match &self.update {
             Update::Ready {
@@ -201,16 +197,16 @@ impl Workspace {
             } => (
                 format!("downloaded-{}", version(release)),
                 NotificationType::Success,
-                format!("Templum {} is downloaded", release.version),
-                "Install it in a terminal: it asks for your password.".to_string(),
-                vec![("update-install", "Install", Act::Install), notes(release)],
+                format!("Templum {} 已下载", release.version),
+                "请在终端中安装：安装时会提示输入密码。".to_string(),
+                vec![("update-install", "安装", Act::Install), notes(release)],
             ),
             Update::Ready { release, .. } => (
                 format!("ready-{}", version(release)),
                 NotificationType::Success,
-                format!("Templum {} is ready", release.version),
-                "Restart to use it.".to_string(),
-                vec![("update-restart", "Restart", Act::Restart), notes(release)],
+                format!("Templum {} 已就绪", release.version),
+                "重启即可使用新版本。".to_string(),
+                vec![("update-restart", "重启", Act::Restart), notes(release)],
             ),
             Update::Manual {
                 release,
@@ -218,7 +214,7 @@ impl Workspace {
             } => (
                 format!("out-{}", version(release)),
                 NotificationType::Info,
-                format!("Templum {} is out", release.version),
+                format!("Templum {} 已发布", release.version),
                 why_text(*why).to_string(),
                 vec![notes(release)],
             ),
@@ -228,21 +224,21 @@ impl Workspace {
             } => (
                 format!("failed-{}", version(release)),
                 NotificationType::Error,
-                format!("Couldn't update to {}", release.version),
+                format!("无法更新到 {}", release.version),
                 error.clone(),
                 vec![notes(release)],
             ),
             Update::UpToDate(_) if manual => (
                 "up-to-date".to_string(),
                 NotificationType::Success,
-                "Templum is up to date".to_string(),
-                format!("Version {VERSION}"),
+                "Templum 已是最新版本".to_string(),
+                format!("版本 {VERSION}"),
                 Vec::new(),
             ),
             Update::Failed(error) if manual => (
                 "check-failed".to_string(),
                 NotificationType::Error,
-                "Couldn't check for updates".to_string(),
+                "无法检查更新".to_string(),
                 error.clone(),
                 Vec::new(),
             ),
@@ -324,12 +320,12 @@ impl Workspace {
         }
         let ws = cx.entity();
         prompt::confirm(
-            "Restart Templum to update?",
+            "重启 Templum 以完成更新？",
             format!(
-                "{} Templum opens the terminals again, not the programs in them.",
+                "{} Templum 会重新打开终端，但不会恢复其中正在运行的程序。",
                 busy.join(" ")
             ),
-            "Restart",
+            "重启",
             move |window, cx| ws.update(cx, |ws, cx| ws.restart_now(window, cx)),
             window,
             cx,

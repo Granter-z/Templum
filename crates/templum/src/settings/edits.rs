@@ -36,7 +36,7 @@ pub(crate) fn split_args(text: &str) -> Result<Vec<String>, &'static str> {
         }
     }
     if quote.is_some() {
-        return Err("Unclosed quote");
+        return Err("引号未闭合");
     }
     args.extend(current);
     Ok(args)
@@ -225,8 +225,8 @@ pub(crate) fn folder_text(ws: &Workspace) -> String {
 /// Why the folder field's text isn't in effect yet (see `set_folder`).
 pub(crate) fn folder_hint(ws: &Workspace) -> Option<&'static str> {
     match ws.drafts.get("working_directory")?.as_str() {
-        "" => Some("Not applied: type a path"),
-        "~" | "inherit" => Some("Not applied: type the rest of the path"),
+        "" => Some("未生效：请输入路径"),
+        "~" | "inherit" => Some("未生效：请继续输入完整路径"),
         _ => None,
     }
 }

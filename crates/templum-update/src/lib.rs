@@ -14,7 +14,7 @@ pub use install::{Install, Why, detect_in};
 pub use semver::Version;
 
 /// Where releases are published.
-pub const REPO: &str = "KingDasWinx/Templum";
+pub const REPO: &str = "Granter-z/Templum";
 
 /// The running version (every crate shares the workspace's).
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -48,7 +48,7 @@ impl Release {
     pub(crate) fn asset(&self, name: &str) -> Result<&Asset, String> {
         self.assets.iter().find(|a| a.name == name).ok_or_else(|| {
             format!(
-                "Templum {} has no file for this system ({name})",
+                "Templum {} 没有适用于当前系统的文件（{name}）",
                 self.version
             )
         })
@@ -74,10 +74,10 @@ pub fn parse(json: &str) -> Result<Release, String> {
         state: Option<String>,
     }
     let answer: Answer =
-        serde_json::from_str(json).map_err(|e| format!("GitHub's answer is unexpected: {e}"))?;
+        serde_json::from_str(json).map_err(|e| format!("GitHub 返回的内容格式异常：{e}"))?;
     let tag = answer.tag_name.trim_start_matches('v');
-    let version = Version::parse(tag)
-        .map_err(|e| format!("The newest release's tag ({tag}) isn't a version: {e}"))?;
+    let version =
+        Version::parse(tag).map_err(|e| format!("最新版本的标签（{tag}）不是有效的版本号：{e}"))?;
     let assets = answer
         .assets
         .into_iter()

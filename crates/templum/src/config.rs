@@ -510,14 +510,14 @@ pub(crate) fn parse(text: &str) -> Result<Config, String> {
 pub(crate) fn parse_in(text: &str, data: Option<&Path>) -> Result<Config, String> {
     let config: Config = toml::from_str(text).map_err(|e| {
         let (line, column) = e.span().map_or((1, 1), |s| line_col(text, s.start));
-        format!("{FILE}, line {line}, column {column}: {}", e.message())
+        format!("{FILE} 第 {line} 行第 {column} 列：{}", e.message())
     })?;
     let range = |key: &str, ok: bool, limits: &str, value: String| {
         if ok {
             Ok(())
         } else {
             Err(format!(
-                "{FILE}: {key} must be between {limits} (it is {value})"
+                "{FILE}：{key} 必须介于 {limits} 之间（当前值为 {value}）"
             ))
         }
     };
@@ -525,27 +525,27 @@ pub(crate) fn parse_in(text: &str, data: Option<&Path>) -> Result<Config, String
     range(
         "font.size",
         (6.0..=72.0).contains(&size),
-        "6 and 72",
+        "6 和 72",
         size.to_string(),
     )?;
     let scrollback = config.terminal.scrollback;
     range(
         "terminal.scrollback",
         scrollback <= 100_000,
-        "0 and 100000",
+        "0 和 100000",
         scrollback.to_string(),
     )?;
     let question = config.connections.question_timeout;
     range(
         "connections.question_timeout",
         question <= 1440,
-        "0 and 1440",
+        "0 和 1440",
         question.to_string(),
     )?;
     let agent = &config.templum_agent;
     if agent.agent != "claude" {
         return Err(format!(
-            "{FILE}: templum_agent.agent is claude (it is {:?})",
+            "{FILE}：templum_agent.agent 必须为 claude（当前值为 {:?}）",
             agent.agent
         ));
     }
@@ -554,45 +554,45 @@ pub(crate) fn parse_in(text: &str, data: Option<&Path>) -> Result<Config, String
         (!v.is_empty()).then_some(v)
     }
     if let Err(why) = claude.launch_args(blank(&agent.model), None) {
-        return Err(format!("{FILE}: templum_agent.model: {why}"));
+        return Err(format!("{FILE}：templum_agent.model：{why}"));
     }
     if let Err(why) = claude.launch_args(None, blank(&agent.effort)) {
-        return Err(format!("{FILE}: templum_agent.effort: {why}"));
+        return Err(format!("{FILE}：templum_agent.effort：{why}"));
     }
     range(
         "templum_agent.max_agents",
         (1..=16).contains(&agent.max_agents),
-        "1 and 16",
+        "1 和 16",
         agent.max_agents.to_string(),
     )?;
     let message = &config.git.commit_message;
     range(
         "git.commit_message.timeout",
         (5..=600).contains(&message.timeout),
-        "5 and 600",
+        "5 和 600",
         message.timeout.to_string(),
     )?;
     range(
         "git.commit_message.max_diff_kb",
         (4..=1024).contains(&message.max_diff_kb),
-        "4 and 1024",
+        "4 和 1024",
         message.max_diff_kb.to_string(),
     )?;
     let warn = config.usage.warn;
     if !WARN_AT.contains(&warn) {
         return Err(format!(
-            "{FILE}: usage.warn must be 0, 80, 90 or 95 (it is {warn})"
+            "{FILE}：usage.warn 必须为 0、80、90 或 95（当前值为 {warn}）"
         ));
     }
     for (id, role) in &config.roles {
         if !valid_agent_id(id) {
             return Err(format!(
-                "{FILE}: roles.{id:?}: a role's id is letters, digits, - and _"
+                "{FILE}：roles.{id:?}：角色 ID 只能包含字母、数字、- 和 _"
             ));
         }
         if role.agent.trim().is_empty() {
             return Err(format!(
-                "{FILE}: roles.{id}.agent is needed (the agent it opens)"
+                "{FILE}：必须填写 roles.{id}.agent（要打开的 AI 智能体）"
             ));
         }
         if role
@@ -600,7 +600,7 @@ pub(crate) fn parse_in(text: &str, data: Option<&Path>) -> Result<Config, String
             .as_deref()
             .is_some_and(|a| a.contains(['\n', '\r']))
         {
-            return Err(format!("{FILE}: roles.{id}.args is one line"));
+            return Err(format!("{FILE}：roles.{id}.args 必须为单行"));
         }
     }
     // Shortcuts are part of the file's validity: an invalid one keeps the last valid config.
@@ -608,7 +608,7 @@ pub(crate) fn parse_in(text: &str, data: Option<&Path>) -> Result<Config, String
     for (id, agent) in &config.agents {
         if !valid_agent_id(id) {
             return Err(format!(
-                "{FILE}: agents.{id:?}: an agent's id is letters, digits, - and _"
+                "{FILE}：agents.{id:?}：AI 智能体 ID 只能包含字母、数字、- 和 _"
             ));
         }
         let ours = templum_terminal::Agent::from_name(id).is_some();
@@ -618,13 +618,11 @@ pub(crate) fn parse_in(text: &str, data: Option<&Path>) -> Result<Config, String
         }
         let blank = |v: &Option<String>| v.as_deref().is_none_or(|v| v.trim().is_empty());
         if (!ours || agent.command.is_some()) && blank(&agent.command) {
-            return Err(format!(
-                "{FILE}: agents.{id}.command is needed (what starts it)"
-            ));
+            return Err(format!("{FILE}：必须填写 agents.{id}.command（启动命令）"));
         }
         if !ours && blank(&agent.name) {
             return Err(format!(
-                "{FILE}: agents.{id}.name is needed (what menus show)"
+                "{FILE}：必须填写 agents.{id}.name（菜单中显示的名称）"
             ));
         }
         if agent
@@ -633,7 +631,7 @@ pub(crate) fn parse_in(text: &str, data: Option<&Path>) -> Result<Config, String
             .is_some_and(|g| g.trim().is_empty())
         {
             return Err(format!(
-                "{FILE}: agents.{id}.generate can't be empty (remove it for none)"
+                "{FILE}：agents.{id}.generate 不能为空（如不需要请将其移除）"
             ));
         }
     }
@@ -661,7 +659,7 @@ pub(crate) fn check_account(
             .map(|k| k.agent)
             .collect();
         return Err(format!(
-            "{FILE}: agents.{id}.of is an agent with accounts ({}), and an account's id isn't one of Templum's agents",
+            "{FILE}：agents.{id}.of 必须是支持多账号的 AI 智能体（{}），且账号 ID 不能与 Templum 内置 AI 智能体重名",
             ids.join(", ")
         ));
     };
@@ -671,7 +669,7 @@ pub(crate) fn check_account(
         .find(|(other, a)| *other != id && other.eq_ignore_ascii_case(id) && a.of.is_some());
     if let Some((other, _)) = twin {
         return Err(format!(
-            "{FILE}: agents.{id}: {other} is the same id but for case, one folder on macOS and Windows: rename one"
+            "{FILE}：agents.{id}：与 {other} 仅大小写不同，在 macOS 和 Windows 上会指向同一文件夹，请重命名其中一个"
         ));
     }
     for (key, set) in [
@@ -682,7 +680,7 @@ pub(crate) fn check_account(
     ] {
         if set {
             return Err(format!(
-                "{FILE}: agents.{id}.{key}: an account runs its agent's command"
+                "{FILE}：agents.{id}.{key}：账号会直接运行其所属 AI 智能体的命令"
             ));
         }
     }
@@ -695,13 +693,13 @@ pub(crate) fn check_account(
         if kind.item(key).is_none() {
             let keys: Vec<&str> = kind.items.iter().map(|i| i.key).collect();
             return Err(format!(
-                "{FILE}: agents.{id}.share.{key}: not one of {of}'s items ({})",
+                "{FILE}：agents.{id}.share.{key}：不是 {of} 支持的共享项（{}）",
                 keys.join(", ")
             ));
         }
         if target != of && !of_same(target) {
             return Err(format!(
-                "{FILE}: agents.{id}.share.{key}: {target} is neither {of} nor one of its accounts"
+                "{FILE}：agents.{id}.share.{key}：{target} 既不是 {of} 也不是其账号"
             ));
         }
         // Following the key from account to account ends at the agent's own folder.
@@ -710,7 +708,7 @@ pub(crate) fn check_account(
         while at != of {
             if seen.contains(&at) {
                 return Err(format!(
-                    "{FILE}: agents.{id}.share.{key}: {target} shares it back"
+                    "{FILE}：agents.{id}.share.{key}：{target} 形成了循环共享"
                 ));
             }
             seen.push(at);
@@ -725,35 +723,33 @@ pub(crate) fn check_account(
         // A relative one would be each block's working folder's.
         if !path.is_absolute() {
             let start = if cfg!(windows) {
-                "C:\\ or ~\\"
+                "C:\\ 或 ~\\"
             } else {
-                "/ or ~/"
+                "/ 或 ~/"
             };
             return Err(format!(
-                "{FILE}: agents.{id}.folder: {folder} isn't a full path: start it with {start}"
+                "{FILE}：agents.{id}.folder：{folder} 不是完整路径：请以 {start} 开头"
             ));
         }
-        let refuse = |why: String| Err(format!("{FILE}: agents.{id}.folder: {folder} {why}"));
+        let refuse = |why: String| Err(format!("{FILE}：agents.{id}.folder：{folder} {why}"));
         let real = resolved(&path);
         let home = std::env::home_dir();
         if home.as_deref().is_some_and(|home| resolved(home) == real) {
-            return refuse("is your home folder: choose a folder of its own".to_string());
+            return refuse("是你的主目录：请单独选择一个文件夹".to_string());
         }
         if let Some(accounts) = data.map(|data| resolved(&data.join("accounts"))) {
             if real.starts_with(&accounts) {
-                return refuse("is Templum's folder for accounts: leave Folder empty".to_string());
+                return refuse("是 Templum 的账号文件夹：请将「文件夹」留空".to_string());
             }
             if accounts.starts_with(&real) {
-                return refuse(
-                    "holds Templum's folder for accounts: choose a folder of its own".to_string(),
-                );
+                return refuse("包含 Templum 的账号文件夹：请单独选择一个文件夹".to_string());
             }
         }
         let state = resolved(&kind.state_dir(&path));
         for other in templum_usage::accounts::kinds() {
             let own = other.own_folder(std::env::var_os(other.var), home.as_deref());
             if own.is_some_and(|own| resolved(&other.state_dir(&own)) == state) {
-                return refuse(format!("is {}'s own folder", other.agent));
+                return refuse(format!("是 {} 自己的文件夹", other.agent));
             }
         }
         for (other, a) in agents
@@ -765,13 +761,13 @@ pub(crate) fn check_account(
             };
             let theirs = resolved(&crate::launcher::expand(theirs));
             if real == theirs {
-                return refuse(format!("is {other}'s folder"));
+                return refuse(format!("是 {other} 的文件夹"));
             }
             if real.starts_with(&theirs) {
-                return refuse(format!("is in {other}'s folder: choose one apart"));
+                return refuse(format!("位于 {other} 的文件夹内：请另选一个独立的文件夹"));
             }
             if theirs.starts_with(&real) {
-                return refuse(format!("holds {other}'s folder: choose one apart"));
+                return refuse(format!("包含 {other} 的文件夹：请另选一个独立的文件夹"));
             }
         }
     }

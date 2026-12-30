@@ -40,7 +40,7 @@ impl Alert {
         match self {
             Alert::Finished(o) => finished(o),
             Alert::Attention(Some(message)) => message.clone(),
-            Alert::Attention(None) => "Needs your attention".to_string(),
+            Alert::Attention(None) => "需要你的注意".to_string(),
         }
     }
 
@@ -60,8 +60,8 @@ fn failed(o: &Outcome) -> bool {
 /// "Finished after 12 s", "Failed (exit 2) after 3 min".
 pub(crate) fn finished(o: &Outcome) -> String {
     match o.code {
-        Some(code) if code != 0 => format!("Failed (exit {code}) after {}", took(o.took)),
-        _ => format!("Finished after {}", took(o.took)),
+        Some(code) if code != 0 => format!("已失败（退出码 {code}），耗时 {}", took(o.took)),
+        _ => format!("已完成，耗时 {}", took(o.took)),
     }
 }
 
@@ -70,9 +70,9 @@ pub(crate) fn finished(o: &Outcome) -> String {
 /// the command running (with shell integration).
 pub(crate) fn busy(status: &Status, agent: Option<&str>) -> Option<String> {
     match (agent, status.running) {
-        (Some(agent), _) => Some(format!("{agent} is running in it.")),
+        (Some(agent), _) => Some(format!("{agent} 正在其中运行。")),
         (None, Some(since)) => Some(format!(
-            "A command has been running in it for {}.",
+            "有一条命令已在其中运行了 {}。",
             took(since.elapsed())
         )),
         (None, None) => None,
@@ -82,10 +82,10 @@ pub(crate) fn busy(status: &Status, agent: Option<&str>) -> Option<String> {
 pub(crate) fn took(d: Duration) -> String {
     let s = d.as_secs();
     match s {
-        0..60 => format!("{s} s"),
-        60..3600 => format!("{} min", s / 60),
-        _ if s % 3600 / 60 == 0 => format!("{} h", s / 3600),
-        _ => format!("{} h {} min", s / 3600, s % 3600 / 60),
+        0..60 => format!("{s} 秒"),
+        60..3600 => format!("{} 分钟", s / 60),
+        _ if s % 3600 / 60 == 0 => format!("{} 小时", s / 3600),
+        _ => format!("{} 小时 {} 分钟", s / 3600, s % 3600 / 60),
     }
 }
 
@@ -99,7 +99,7 @@ mod tests {
         assert_eq!(busy(&idle, None), None);
         assert_eq!(
             busy(&idle, Some("Claude Code")).as_deref(),
-            Some("Claude Code is running in it.")
+            Some("Claude Code 正在其中运行。")
         );
         let running = Status {
             running: Some(std::time::Instant::now()),
@@ -107,7 +107,7 @@ mod tests {
         };
         assert_eq!(
             busy(&running, None).as_deref(),
-            Some("A command has been running in it for 0 s.")
+            Some("有一条命令已在其中运行了 0 秒。")
         );
     }
 
@@ -154,17 +154,14 @@ mod tests {
             code,
             took: Duration::from_secs(secs),
         };
-        assert_eq!(
-            Alert::Finished(o(Some(0), 12)).text(),
-            "Finished after 12 s"
-        );
-        assert_eq!(Alert::Finished(o(None, 125)).text(), "Finished after 2 min");
+        assert_eq!(Alert::Finished(o(Some(0), 12)).text(), "已完成，耗时 12 秒");
+        assert_eq!(Alert::Finished(o(None, 125)).text(), "已完成，耗时 2 分钟");
         assert_eq!(
             Alert::Finished(o(Some(2), 3700)).text(),
-            "Failed (exit 2) after 1 h 1 min"
+            "已失败（退出码 2），耗时 1 小时 1 分钟"
         );
-        assert_eq!(Alert::Attention(None).text(), "Needs your attention");
-        assert_eq!(took(Duration::from_secs(7200)), "2 h");
+        assert_eq!(Alert::Attention(None).text(), "需要你的注意");
+        assert_eq!(took(Duration::from_secs(7200)), "2 小时");
         assert!(Alert::Finished(o(Some(2), 9)).failed());
         assert!(!Alert::Finished(o(None, 9)).failed());
     }

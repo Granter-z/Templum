@@ -71,7 +71,12 @@ impl Workspace {
     pub(crate) fn inbox_more(&self) -> Option<String> {
         let remote = self.space.remote.as_deref()?;
         let more = remote.requests_more;
-        (more > 0).then(|| format!("And {more} more on {}.", crate::mirror::computer_of(remote)))
+        (more > 0).then(|| {
+            format!(
+                "在 {} 上还有 {more} 条。",
+                crate::mirror::computer_of(remote)
+            )
+        })
     }
 
     /// The request the inbox has selected: the one `inbox_at` names if it is listed, else the

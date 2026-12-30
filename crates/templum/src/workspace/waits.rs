@@ -146,9 +146,9 @@ impl Approved {
     /// Its two buttons' words: yes, then no.
     pub(crate) fn buttons(&self) -> (String, String) {
         let (yes, no) = match self {
-            Approved::Connect { .. } => ("Allow", "Deny"),
-            Approved::RemoveWorktree { .. } => ("Delete", "Keep"),
-            Approved::MergeWorktree { .. } => ("Merge", "Cancel"),
+            Approved::Connect { .. } => ("允许", "拒绝"),
+            Approved::RemoveWorktree { .. } => ("删除", "保留"),
+            Approved::MergeWorktree { .. } => ("合并", "取消"),
             Approved::Remote { yes, no, .. } => (yes.as_str(), no.as_str()),
         };
         (yes.into(), no.into())
@@ -177,13 +177,13 @@ impl Wait {
             Waiting::Question { ask, .. } => ask.summary(),
             Waiting::Allow {
                 then: Approved::Connect { to },
-            } => format!("connect to {to}"),
+            } => format!("连接到 {to}"),
             Waiting::Allow {
                 then: Approved::RemoveWorktree { name, .. },
-            } => format!("delete the worktree {name}"),
+            } => format!("删除工作树 {name}"),
             Waiting::Allow {
                 then: Approved::MergeWorktree { name, .. },
-            } => format!("merge {name}"),
+            } => format!("合并 {name}"),
             Waiting::Allow {
                 then: Approved::Remote { line, .. },
             } => line.clone(),
@@ -606,7 +606,7 @@ impl Workspace {
         match then {
             Approved::Connect { to } => {
                 let target = space.block_by_uid(to).map_or_else(|| to.clone(), title);
-                format!("{from} wants to connect to {target}")
+                format!("{from} 请求连接到 {target}")
             }
             Approved::RemoveWorktree {
                 name,
@@ -618,13 +618,13 @@ impl Workspace {
                 let ignored = match ignored.as_slice() {
                     [] => String::new(),
                     files => format!(
-                        ", and files git ignores: {}",
+                        "，以及被 Git 忽略的文件：{}",
                         super::worktrees::listed(files)
                     ),
                 };
                 format!(
-                    "{from} wants to delete the worktree {name}, with {changed} changed files and \
-                     {unmerged} commits not merged{ignored}."
+                    "{from} 请求删除工作树 {name}，其中有 {changed} 个已更改文件和 \
+                     {unmerged} 个未合并提交{ignored}。"
                 )
             }
             Approved::MergeWorktree {
@@ -632,7 +632,7 @@ impl Workspace {
                 unmerged,
                 into,
                 ..
-            } => format!("{from} wants to merge {name} ({unmerged} commits) into {into}."),
+            } => format!("{from} 请求将 {name}（{unmerged} 个提交）合并到 {into}。"),
             Approved::Remote { line, .. } => line.clone(),
         }
     }
@@ -705,7 +705,7 @@ impl Workspace {
             me,
         ) {
             (Some(remote), _) => {
-                format!("{} on {}", space.name, crate::mirror::computer_of(remote))
+                format!("{}（{}）", space.name, crate::mirror::computer_of(remote))
             }
             (None, Some(me)) => self.about(&space.blocks[&me], cx).1,
             (None, None) => return,
@@ -748,11 +748,8 @@ impl Workspace {
         let Some(remote) = space.remote.as_deref() else {
             return;
         };
-        let title = format!("{} on {}", space.name, crate::mirror::computer_of(remote));
-        let text = match count {
-            1 => "1 more request asks you".to_string(),
-            _ => format!("{count} more requests ask you"),
-        };
+        let title = format!("{}（{}）", space.name, crate::mirror::computer_of(remote));
+        let text = format!("还有 {count} 条请求正在等待你回复");
         #[cfg(test)]
         self.said.push(format!("{title}: {text}"));
         if window.is_window_active() && space_id == self.space.id {
@@ -766,11 +763,11 @@ impl Workspace {
     fn asking_text(&self, wait: &Wait, cx: &App) -> Option<String> {
         Some(match &wait.what {
             Waiting::Question { ask, .. } if ask.plan.is_some() => {
-                format!("Asks you to approve a plan: {}", ask.summary())
+                format!("请求你批准计划：{}", ask.summary())
             }
             Waiting::Question { ask, .. } => match ask.questions.len() - 1 {
-                0 => format!("Asks you: {}", ask.summary()),
-                more => format!("Asks you: {} (and {more} more)", ask.summary()),
+                0 => format!("向你提问：{}", ask.summary()),
+                more => format!("向你提问：{}（另有 {more} 个问题）", ask.summary()),
             },
             Waiting::Allow { .. } => self.allow_line(wait, cx),
             Waiting::Turn { .. } | Waiting::Event { .. } => return None,

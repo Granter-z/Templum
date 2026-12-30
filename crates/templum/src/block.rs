@@ -312,8 +312,8 @@ pub(crate) fn render(
         Body::Terminal(pane) if live && !labeled => match pane.answered_by() {
             Some(by) => Some(chip(
                 "answered-by",
-                format!("answered by {by}"),
-                format!("{by} pressed keys in this terminal"),
+                format!("由 {by} 响应"),
+                format!("{by} 在此终端中按下了按键"),
             )),
             None => pane
                 .usage
@@ -533,12 +533,7 @@ pub(crate) fn render(
             .text_color(ui.title),
         )
         .tooltip(move |window, cx| {
-            Tooltip::new(if tiled {
-                "Back to the canvas"
-            } else {
-                "Fullscreen"
-            })
-            .build(window, cx)
+            Tooltip::new(if tiled { "返回画布" } else { "全屏" }).build(window, cx)
         })
         // The block isn't focused by this press: that would drop the selection going full screen.
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
@@ -563,7 +558,7 @@ pub(crate) fn render(
                 .size(px(12.0 * z))
                 .text_color(ui.title),
         )
-        .tooltip(|window, cx| Tooltip::new("More").build(window, cx))
+        .tooltip(|window, cx| Tooltip::new("更多").build(window, cx))
         // Pressing it doesn't focus the block: that would drop the selection its menu carries.
         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
         .on_click(cx.listener(move |ws, e: &ClickEvent, window, cx| {
@@ -577,7 +572,7 @@ pub(crate) fn render(
             ws,
             ("boards", n).into(),
             IconName::LayoutDashboard,
-            "All boards",
+            "所有看板",
             gates.boards.clone(),
             z,
             move |ws, window, cx| {
@@ -594,7 +589,7 @@ pub(crate) fn render(
             ws,
             ("notes", n).into(),
             IconName::NotebookText,
-            "All notes",
+            "所有笔记",
             gates.notes.clone(),
             z,
             move |ws, window, cx| note::open_notes(ws.space.id.clone(), Some(id), window, cx),
@@ -608,7 +603,7 @@ pub(crate) fn render(
             ws,
             ("checklists", n).into(),
             IconName::ListChecks,
-            "All checklists",
+            "所有清单",
             gates.checklists.clone(),
             z,
             move |ws, window, cx| {
@@ -646,9 +641,9 @@ pub(crate) fn render(
                     )
                     .tooltip(move |window, cx| {
                         Tooltip::new(if shown {
-                            "Hide the file tree"
+                            "隐藏文件树"
                         } else {
-                            "Show the file tree"
+                            "显示文件树"
                         })
                         .build(window, cx)
                     })
@@ -890,8 +885,8 @@ pub(crate) fn render(
                 .space
                 .remote
                 .as_deref()
-                .map_or("the other computer".to_string(), crate::mirror::computer_of);
-            let sentence = format!("Not mirrored yet: open it on {computer}.");
+                .map_or("另一台电脑".to_string(), crate::mirror::computer_of);
+            let sentence = format!("尚未镜像：请在 {computer} 上打开。");
             el.child(mirrored_card(ws, n, &card.kind, &card.title, &sentence, z))
         }),
         // A fading editor is drawn empty, like a note.
@@ -1071,7 +1066,7 @@ fn read_only_footer(ws: &Workspace, z: f32) -> AnyElement {
         .px(px(chrome::PAD * z))
         .text_size(px(11.0 * z))
         .text_color(ws.ui.title_dim)
-        .child("Read-only: a subagent's transcript")
+        .child("只读：子智能体记录")
         .into_any_element()
 }
 
@@ -1134,10 +1129,7 @@ fn mirrored_card(
 
 /// What the chip of a terminal whose agent has answers waiting for its person's message reads.
 pub(crate) fn answers_text(count: usize) -> String {
-    match count {
-        1 => "1 answer waiting".to_string(),
-        count => format!("{count} answers waiting"),
-    }
+    format!("{count} 条回复等待中")
 }
 
 /// The chip over the terminal block `id`, whose terminal is `terminal`, at zoom `z`: answers from
@@ -1187,8 +1179,7 @@ fn answers_chip(ws: &Workspace, id: BlockId, terminal: &str, z: f32) -> Option<A
                     )
                     .child(answers_text(count))
                     .tooltip(|window, cx| {
-                        Tooltip::new("They go in once your message is sent or cleared")
-                            .build(window, cx)
+                        Tooltip::new("你的消息发送或清空后，这些回复将自动填入").build(window, cx)
                     })
                     .test_support(),
             )
@@ -1220,7 +1211,7 @@ fn starting_cover(ws: &Workspace, n: usize, title: SharedString, z: f32) -> impl
             div()
                 .text_size(px(12.0 * z))
                 .text_color(ws.ui.hint)
-                .child("Starting…"),
+                .child("正在启动…"),
         )
         .test_support()
 }
@@ -1236,9 +1227,9 @@ fn copied_pill(ws: &Workspace, n: usize, c: &Copied, opacity: f32, r: Rect, z: f
     let (x, y) = ((c.at.x * z).clamp(0.0, w), (c.at.y * z).clamp(0.0, h));
     let (pad, gap) = (chrome::PAD * z, GAP * z);
     let label = if c.lines > 1 {
-        format!("Copied {} lines", c.lines)
+        format!("已复制 {} 行", c.lines)
     } else {
-        "Copied".to_string()
+        "已复制".to_string()
     };
     let pill = div()
         .id(("copied", n))
@@ -1332,7 +1323,7 @@ pub(crate) fn header_button(
 /// a Git block's repository.
 pub(crate) fn title(ws: &Workspace, body: &Body, _cx: &App) -> SharedString {
     match body {
-        Body::Terminal(pane) if pane.died_starting() => "The shell ended".into(),
+        Body::Terminal(pane) if pane.died_starting() => "Shell 已退出".into(),
         Body::Terminal(pane) => match &pane.remote {
             Some(remote) => SharedString::from(remote.title.clone()),
             None => SharedString::from(pane.term.title()),
@@ -1370,7 +1361,7 @@ fn find_bar(ws: &Workspace, n: usize, bar: &FindBar, z: f32) -> AnyElement {
                     .flex_shrink_0()
                     .text_size(px(git_block::FONT * z))
                     .text_color(hsla(ws.theme.palette.ansi[1], 1.0))
-                    .child("No matches"),
+                    .child("无匹配项"),
             )
         })
         .test_support()
@@ -1557,11 +1548,7 @@ fn to_bottom(
     const GAP: f32 = 8.0;
     let ui = ws.ui;
     let bg = ui.surface.blend(ui.card);
-    let label = if below == 1 {
-        "1 line below".to_string()
-    } else {
-        format!("{below} lines below")
-    };
+    let label = format!("下方还有 {below} 行");
     div()
         .id(("to-bottom", id.0 as usize))
         .absolute()
@@ -1595,7 +1582,7 @@ fn to_bottom(
                 .text_color(ui.accent),
         )
         .child(label)
-        .tooltip(|window, cx| Tooltip::new("Jump to the bottom").build(window, cx))
+        .tooltip(|window, cx| Tooltip::new("跳至底部").build(window, cx))
         // The press is the button's, not a selection's nor a program's under it.
         .on_mouse_down(
             MouseButton::Left,
@@ -1729,13 +1716,13 @@ pub(crate) fn status_dot(ws: &Workspace, pane: &Pane) -> Option<(Hsla, SharedStr
         // Not live: home's word is stale, so its dot goes grey.
         let grey = ws.space.remote.as_deref().is_some_and(|r| r.dim());
         let dot = match ws.doing(pane) {
-            Doing::NeedsYou(asks) if asks.is_empty() => Some((ansi(3), "Waiting for you".into())),
-            Doing::NeedsYou(asks) => Some((ansi(3), format!("Waiting for you: {asks}").into())),
+            Doing::NeedsYou(asks) if asks.is_empty() => Some((ansi(3), "等待你的回复".into())),
+            Doing::NeedsYou(asks) => Some((ansi(3), format!("等待你的回复：{asks}").into())),
             Doing::Working(_) | Doing::AwaitsSubagents(_) => {
                 Some((ws.ui.accent, pane.remote_working().into()))
             }
-            Doing::Starting => Some((ws.ui.accent, "Starting".into())),
-            Doing::Done => Some((ws.ui.title_dim, "Done".into())),
+            Doing::Starting => Some((ws.ui.accent, "正在启动".into())),
+            Doing::Done => Some((ws.ui.title_dim, "已完成".into())),
             Doing::Idle => None,
         };
         return dot.map(|(color, text)| (if grey { ws.ui.title_dim } else { color }, text));
@@ -1743,7 +1730,7 @@ pub(crate) fn status_dot(ws: &Workspace, pane: &Pane) -> Option<(Hsla, SharedStr
     let (color, text) = match (&pane.alert, ws.asking(pane.term.id())) {
         // A request waits: its own alert ("Asks you: …") or a bell's says less than this.
         (None | Some(Alert::Attention(_)), Some((wait, _))) => {
-            (ansi(3), format!("Waiting for you: {}", wait.summary()))
+            (ansi(3), format!("等待你的回复：{}", wait.summary()))
         }
         (Some(a @ Alert::Attention(_)), None) => (ansi(3), a.text()),
         (Some(a), _) if a.failed() => (ansi(1), a.text()),
@@ -1763,12 +1750,12 @@ pub(crate) fn status_dot(ws: &Workspace, pane: &Pane) -> Option<(Hsla, SharedStr
                 (Some(asks), _) => (
                     ansi(3),
                     format!(
-                        "Waiting for you: {} Answer in its Claude Code.",
-                        asks.as_deref().unwrap_or("it asks you something.")
+                        "等待你的回复：{} 请在对应的 Claude Code 中回复。",
+                        asks.as_deref().unwrap_or("它正在向你提问。")
                     ),
                 ),
-                (None, Some(_)) => (ws.ui.title_dim, "Done".to_string()),
-                (None, None) => (ws.ui.accent, "Working".to_string()),
+                (None, Some(_)) => (ws.ui.title_dim, "已完成".to_string()),
+                (None, None) => (ws.ui.accent, "运行中".to_string()),
             }
         }
         (None, None) => {
@@ -1777,8 +1764,8 @@ pub(crate) fn status_dot(ws: &Workspace, pane: &Pane) -> Option<(Hsla, SharedStr
                 Some(AgentState::NeedsYou(asks)) => (
                     ansi(3),
                     asks.as_ref().map_or_else(
-                        || "Waiting for you".to_string(),
-                        |a| format!("Waiting for you: {a}"),
+                        || "等待你的回复".to_string(),
+                        |a| format!("等待你的回复：{a}"),
                     ),
                 ),
                 Some(AgentState::Working) => (ws.ui.accent, pane.working()),
@@ -1788,7 +1775,7 @@ pub(crate) fn status_dot(ws: &Workspace, pane: &Pane) -> Option<(Hsla, SharedStr
                     match (status.running, status.last) {
                         (Some(since), _) => (
                             ws.ui.accent,
-                            format!("Running for {}", alert::took(since.elapsed())),
+                            format!("已运行 {}", alert::took(since.elapsed())),
                         ),
                         (None, Some(last)) if last.code.is_some_and(|c| c != 0) => {
                             (ansi(1), alert::finished(&last))
@@ -1800,7 +1787,7 @@ pub(crate) fn status_dot(ws: &Workspace, pane: &Pane) -> Option<(Hsla, SharedStr
         }
     };
     Some(match pane.answered_by() {
-        Some(by) => (color, format!("{text} · answered by {by}").into()),
+        Some(by) => (color, format!("{text} · 由 {by} 响应").into()),
         None => (color, text.into()),
     })
 }

@@ -22,7 +22,7 @@ pub(super) const STILL: u32 = 5;
 /// seem stuck: its hooks would have said its turn ended.
 pub(super) const STUCK: u32 = 30;
 /// What an agent that seems stuck waits for its person with.
-pub(crate) const STUCK_TEXT: &str = "it seems stuck, its screen still for 30 seconds";
+pub(crate) const STUCK_TEXT: &str = "似乎已卡住，屏幕已静止 30 秒";
 
 /// The looks at an agent's screen since its last hook: its content's hash, whether each of the
 /// last 8 saw it change (the newest in the lowest bit), how many in a row saw it still, and

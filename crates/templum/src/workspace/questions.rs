@@ -29,22 +29,16 @@ pub(super) fn fields(
         .enumerate()
         .map(|(q, question)| {
             let placeholder = if question.options.is_empty() {
-                "Your answer"
+                "输入你的回答"
             } else {
-                "Something else"
+                "其他内容"
             };
             field(key, Some(q), Some(placeholder), window, cx)
         })
         .collect();
     let note = match (ask.json, &ask.plan) {
-        (_, Some(_)) => Some(field(key, None, Some("Comment (optional)"), window, cx)),
-        (true, None) => Some(field(
-            key,
-            None,
-            Some("Add a note for the agent"),
-            window,
-            cx,
-        )),
+        (_, Some(_)) => Some(field(key, None, Some("备注（可选）"), window, cx)),
+        (true, None) => Some(field(key, None, Some("给智能体添加备注"), window, cx)),
         (false, None) => None,
     };
     (others, note)

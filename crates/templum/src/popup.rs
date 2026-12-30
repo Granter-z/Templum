@@ -110,9 +110,9 @@ pub(crate) fn header(
     let ui = ws.ui;
     let full = ws.popup_full;
     let (icon, tip) = if full {
-        (IconName::Minimize2, "Exit full screen")
+        (IconName::Minimize2, "退出全屏")
     } else {
-        (IconName::Maximize2, "Full screen")
+        (IconName::Maximize2, "全屏")
     };
     head(ws, name, tile, title, subtitle)
         .children(actions)
@@ -132,7 +132,7 @@ pub(crate) fn header(
                 ui,
                 1.0,
             )
-            .tooltip(|window, cx| Tooltip::new("Close (Esc)").build(window, cx))
+            .tooltip(|window, cx| Tooltip::new("关闭 (Esc)").build(window, cx))
             .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| ws.close_popup(window, cx)))
             .test_support(),
         )
@@ -217,7 +217,7 @@ pub(crate) fn dialog_header(
             ws.ui,
             1.0,
         )
-        .tooltip(|window, cx| Tooltip::new("Close (Esc)").build(window, cx))
+        .tooltip(|window, cx| Tooltip::new("关闭 (Esc)").build(window, cx))
         .on_click(close)
         .test_support(),
     )

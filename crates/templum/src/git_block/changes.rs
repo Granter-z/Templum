@@ -149,8 +149,8 @@ fn header(
             })
         })
         .child(match which {
-            List::Conflicts => "CONFLICTS",
-            List::Files => "CHANGES",
+            List::Conflicts => "冲突",
+            List::Files => "更改",
         })
         .child(
             div()
@@ -169,7 +169,7 @@ fn header(
                         .test_support(),
                     None => button
                         .tooltip(|window, cx| {
-                            Tooltip::new(format!("Discard all… {}", words::tip("Discard")))
+                            Tooltip::new(format!("全部丢弃… {}", words::tip("Discard")))
                                 .build(window, cx)
                         })
                         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
@@ -221,14 +221,14 @@ fn row(
                 // Named after the markers' labels: in a rebase "ours" and "theirs" are
                 // backwards.
                 let (first, second) = git.map_or_else(
-                    || ("HEAD".to_string(), "the other side".to_string()),
+                    || ("HEAD".to_string(), "另一侧".to_string()),
                     |g| g.conflict_labels(&e.path),
                 );
                 buttons.push(
                     hover_button(
                         "ours",
                         IconName::ArrowLeft,
-                        format!("Use the version from {first}").into(),
+                        format!("采用 {first} 的版本").into(),
                     )
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.resolve_file(ours.clone(), templum_git::Side::Ours, window, cx)
@@ -240,7 +240,7 @@ fn row(
                     hover_button(
                         "theirs",
                         IconName::ArrowRight,
-                        format!("Use the version from {second}").into(),
+                        format!("采用 {second} 的版本").into(),
                     )
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.resolve_file(theirs.clone(), templum_git::Side::Theirs, window, cx)
@@ -249,7 +249,7 @@ fn row(
                     .into_any_element(),
                 );
                 buttons.push(
-                    hover_button("resolved", IconName::Check, "Mark resolved".into())
+                    hover_button("resolved", IconName::Check, "标记为已解决".into())
                         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                             ws.mark_resolved(resolved.clone(), window, cx)
                         }))
@@ -282,7 +282,7 @@ fn row(
         let open = path.clone();
         if !ws.on_remote() {
             buttons.push(
-                hover_button("open", IconName::FileCode, "Open".into())
+                hover_button("open", IconName::FileCode, "打开".into())
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.open_from_git(&open, window, cx)
                     }))

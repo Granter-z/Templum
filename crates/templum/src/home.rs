@@ -70,29 +70,25 @@ impl Counts {
     /// "3 terminals · 1 note · 2 boards"; "Stopped · 2 terminals"; "Mirror of winx-desktop ·
     /// live · 3 terminals"; "Empty" for nothing.
     pub fn line(&self) -> String {
-        let count = |n: usize, one: &str, many: &str| match n {
-            0 => None,
-            1 => Some(format!("1 {one}")),
-            n => Some(format!("{n} {many}")),
-        };
+        let count = |n: usize, unit: &str| (n > 0).then(|| format!("{n} {unit}"));
         let parts: Vec<String> = [
-            count(self.terminals, "terminal", "terminals"),
-            count(self.notes, "note", "notes"),
-            count(self.boards, "board", "boards"),
-            count(self.checklists, "checklist", "checklists"),
-            count(self.editors, "editor", "editors"),
+            count(self.terminals, "个终端"),
+            count(self.notes, "条笔记"),
+            count(self.boards, "个看板"),
+            count(self.checklists, "份清单"),
+            count(self.editors, "个编辑器"),
         ]
         .into_iter()
         .flatten()
         .collect();
         let line = if parts.is_empty() {
-            "Empty".to_string()
+            "空".to_string()
         } else {
             parts.join(" · ")
         };
         match (&self.mirror, self.stopped) {
-            (Some((computer, state)), _) => format!("Mirror of {computer} · {state} · {line}"),
-            (None, true) => format!("Stopped · {line}"),
+            (Some((computer, state)), _) => format!("{computer} 的镜像 · {state} · {line}"),
+            (None, true) => format!("已停止 · {line}"),
             (None, false) => line,
         }
     }
@@ -100,12 +96,12 @@ impl Counts {
     /// "2 Claude Code running · 1 Codex running" ("working" on a mirror); None without agents.
     pub fn running(&self) -> Option<String> {
         let verb = if self.mirror.is_some() {
-            "working"
+            "工作中"
         } else {
-            "running"
+            "运行中"
         };
         let parts: Vec<String> = (self.agents.iter())
-            .map(|(agent, n)| format!("{n} {agent} {verb}"))
+            .map(|(agent, n)| format!("{n} 个 {agent} {verb}"))
             .collect();
         (!parts.is_empty()).then(|| parts.join(" · "))
     }
@@ -114,8 +110,7 @@ impl Counts {
     pub fn needs_words(&self) -> Option<String> {
         match self.needs {
             0 => None,
-            1 => Some("1 needs you".into()),
-            n => Some(format!("{n} need you")),
+            n => Some(format!("{n} 个需要你处理")),
         }
     }
 
@@ -145,16 +140,12 @@ impl Wait {
     ];
 
     /// The words under its count `n`.
-    pub(crate) fn words(self, n: usize) -> &'static str {
-        match (self, n == 1) {
-            (Wait::NeedsYou, true) => "agent needs you",
-            (Wait::NeedsYou, false) => "agents need you",
-            (Wait::Done, true) => "agent done",
-            (Wait::Done, false) => "agents done",
-            (Wait::Requests, true) => "request waits",
-            (Wait::Requests, false) => "requests wait",
-            (Wait::Automations, true) => "automation went wrong",
-            (Wait::Automations, false) => "automations went wrong",
+    pub(crate) fn words(self, _n: usize) -> &'static str {
+        match self {
+            Wait::NeedsYou => "AI 智能体需要你处理",
+            Wait::Done => "AI 智能体已完成",
+            Wait::Requests => "条待处理请求",
+            Wait::Automations => "个自动化出错",
         }
     }
 
@@ -190,29 +181,25 @@ impl Wait {
 /// "Good morning" from 5:00, "Good afternoon" from 12:00, "Good evening" from 18:00.
 pub(crate) fn greeting(hour: u32) -> &'static str {
     match hour {
-        5..12 => "Good morning",
-        12..18 => "Good afternoon",
-        _ => "Good evening",
+        5..12 => "早上好",
+        12..18 => "下午好",
+        _ => "晚上好",
     }
 }
 
 /// What the header says under the greeting: "4 workspaces · 3 agents at work".
 pub(crate) fn holds_words(workspaces: usize, at_work: usize) -> String {
-    let spaces = match workspaces {
-        1 => "1 workspace".to_string(),
-        n => format!("{n} workspaces"),
-    };
+    let spaces = format!("{workspaces} 个工作区");
     match at_work {
         0 => spaces,
-        1 => format!("{spaces} · 1 agent at work"),
-        n => format!("{spaces} · {n} agents at work"),
+        n => format!("{spaces} · {n} 个 AI 智能体工作中"),
     }
 }
 
 /// A card's foot: "Opened 3 h ago"; None for one never opened since this was kept. Times are
 /// `notes::now`'s.
 pub(crate) fn opened_words(opened: Option<u64>, now: u64) -> Option<String> {
-    opened.map(|at| format!("Opened {}", crate::notes::ago(at, now).to_lowercase()))
+    opened.map(|at| format!("上次打开：{}", crate::notes::ago(at, now).to_lowercase()))
 }
 
 /// A workspace being dragged by its card or its sidebar tile: dropped on another, it takes
@@ -318,8 +305,7 @@ impl Workspace {
             self.leave_space();
             self.git_open = false;
             self.inbox_open = false;
-            let search =
-                cx.new(|cx| InputState::new(window, cx).placeholder("Find by name or folder"));
+            let search = cx.new(|cx| InputState::new(window, cx).placeholder("按名称或文件夹查找"));
             cx.subscribe(&search, |ws, _, event: &InputEvent, cx| {
                 if let InputEvent::Change = event {
                     if let Some(screen) = &mut ws.screen {
@@ -651,7 +637,7 @@ pub(crate) fn render(
         .cursor_pointer()
         .hover(move |s| s.bg(ui.accent.opacity(0.24)))
         .child(Icon::new(IconName::Plus).size(px(14.0)))
-        .child("New workspace")
+        .child("新建工作区")
         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| ws.add_space(window, cx)))
         .test_support();
     let header = div()
@@ -694,7 +680,7 @@ pub(crate) fn render(
                     header_button("home-open-folder", ui)
                         .gap(px(6.0))
                         .child(Icon::new(IconName::FolderOpen).size(px(14.0)))
-                        .child("Open folder…")
+                        .child("打开文件夹…")
                         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                             ws.pick_folder_space(window, cx)
                         }))
@@ -703,9 +689,7 @@ pub(crate) fn render(
                 .child(
                     header_button("home-connect", ui)
                         .child(Icon::new(IconName::Plug).size(px(14.0)))
-                        .tooltip(|window, cx| {
-                            Tooltip::new("Connect to a Templum…").build(window, cx)
-                        })
+                        .tooltip(|window, cx| Tooltip::new("连接到 Templum…").build(window, cx))
                         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                             ws.connect_templum(window, cx)
                         }))
@@ -714,7 +698,7 @@ pub(crate) fn render(
                 .child(
                     header_button("home-settings", ui)
                         .child(Icon::new(IconName::Settings).size(px(14.0)))
-                        .tooltip(|window, cx| Tooltip::new("Settings").build(window, cx))
+                        .tooltip(|window, cx| Tooltip::new("设置").build(window, cx))
                         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                             ws.toggle_settings(window, cx)
                         }))
@@ -762,7 +746,7 @@ pub(crate) fn render(
                 .items_center()
                 .justify_between()
                 .gap(px(12.0))
-                .child(crate::inbox::section(ws, "Workspaces").flex_shrink_0())
+                .child(crate::inbox::section(ws, "工作区").flex_shrink_0())
                 .child(
                     div()
                         .id("home-search")
@@ -778,13 +762,13 @@ pub(crate) fn render(
                 div()
                     .text_size(px(13.0))
                     .text_color(ui.title_dim)
-                    .child(format!("No workspace matches “{query}”")),
+                    .child(format!("没有匹配“{query}”的工作区")),
             )
         });
 
     let recent = ws.recent_folders();
     let recent = (!recent.is_empty()).then(|| {
-        popup::section(ws, "Recent folders").gap(px(12.0)).child(
+        popup::section(ws, "最近打开的文件夹").gap(px(12.0)).child(
             div()
                 .flex()
                 .flex_wrap()
@@ -834,11 +818,7 @@ pub(crate) fn render(
         .flex_col()
         .gap(px(28.0))
         .child(header)
-        .child(
-            popup::section(ws, "Waiting for you")
-                .gap(px(12.0))
-                .child(tiles),
-        )
+        .child(popup::section(ws, "待你处理").gap(px(12.0)).child(tiles))
         .child(workspaces)
         .children(recent);
     div()
@@ -1078,7 +1058,7 @@ fn card(
                         1.0,
                     )
                     .flex_shrink_0()
-                    .tooltip(|window, cx| Tooltip::new("More").build(window, cx))
+                    .tooltip(|window, cx| Tooltip::new("更多").build(window, cx))
                     // The card's click and drag aren't this button's.
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_click(cx.listener(move |ws, e: &ClickEvent, window, cx| {
@@ -1137,29 +1117,29 @@ mod tests {
             notes: 1,
             ..Counts::default()
         };
-        assert_eq!(counts.line(), "3 terminals · 1 note");
+        assert_eq!(counts.line(), "3 个终端 · 1 条笔记");
         assert_eq!(counts.running(), None);
         counts.agent("Claude Code");
-        assert_eq!(counts.running().as_deref(), Some("1 Claude Code running"));
+        assert_eq!(counts.running().as_deref(), Some("1 个 Claude Code 运行中"));
         counts.agent("Claude Code");
         counts.agent("Codex");
         counts.boards = 2;
-        assert_eq!(counts.line(), "3 terminals · 1 note · 2 boards");
+        assert_eq!(counts.line(), "3 个终端 · 1 条笔记 · 2 个看板");
         assert_eq!(
             counts.running().as_deref(),
-            Some("2 Claude Code running · 1 Codex running")
+            Some("2 个 Claude Code 运行中 · 1 个 Codex 运行中")
         );
         counts.checklists = 2;
-        assert!(counts.line().contains("2 boards · 2 checklists"));
+        assert!(counts.line().contains("2 个看板 · 2 份清单"));
         counts.checklists = 1;
-        assert!(counts.line().ends_with("2 boards · 1 checklist"));
-        assert_eq!(Counts::default().line(), "Empty");
+        assert!(counts.line().ends_with("2 个看板 · 1 份清单"));
+        assert_eq!(Counts::default().line(), "空");
         let stopped = Counts {
             terminals: 2,
             stopped: true,
             ..Counts::default()
         };
-        assert_eq!(stopped.line(), "Stopped · 2 terminals");
+        assert_eq!(stopped.line(), "已停止 · 2 个终端");
         assert_eq!(stopped.needs_words(), None);
         let mirror = Counts {
             terminals: 3,
@@ -1168,9 +1148,9 @@ mod tests {
             mirror: Some(("winx-desktop".into(), "live")),
             ..Counts::default()
         };
-        assert_eq!(mirror.line(), "Mirror of winx-desktop · live · 3 terminals");
-        assert_eq!(mirror.running().as_deref(), Some("1 Claude Code working"));
-        assert_eq!(mirror.needs_words().as_deref(), Some("2 need you"));
+        assert_eq!(mirror.line(), "winx-desktop 的镜像 · live · 3 个终端");
+        assert_eq!(mirror.running().as_deref(), Some("1 个 Claude Code 工作中"));
+        assert_eq!(mirror.needs_words().as_deref(), Some("2 个需要你处理"));
     }
 
     #[test]
@@ -1185,42 +1165,37 @@ mod tests {
 
     #[test]
     fn the_greeting_follows_the_hour() {
-        assert_eq!(greeting(4), "Good evening");
-        assert_eq!(greeting(5), "Good morning");
-        assert_eq!(greeting(11), "Good morning");
-        assert_eq!(greeting(12), "Good afternoon");
-        assert_eq!(greeting(17), "Good afternoon");
-        assert_eq!(greeting(18), "Good evening");
-        assert_eq!(greeting(23), "Good evening");
+        assert_eq!(greeting(4), "晚上好");
+        assert_eq!(greeting(5), "早上好");
+        assert_eq!(greeting(11), "早上好");
+        assert_eq!(greeting(12), "下午好");
+        assert_eq!(greeting(17), "下午好");
+        assert_eq!(greeting(18), "晚上好");
+        assert_eq!(greeting(23), "晚上好");
     }
 
     #[test]
     fn the_words_follow_the_counts() {
-        assert_eq!(holds_words(1, 0), "1 workspace");
-        assert_eq!(holds_words(4, 1), "4 workspaces · 1 agent at work");
-        assert_eq!(holds_words(4, 3), "4 workspaces · 3 agents at work");
-        assert_eq!(Wait::NeedsYou.words(1), "agent needs you");
-        assert_eq!(Wait::NeedsYou.words(0), "agents need you");
-        assert_eq!(Wait::Done.words(2), "agents done");
-        assert_eq!(Wait::Requests.words(1), "request waits");
-        assert_eq!(Wait::Automations.words(3), "automations went wrong");
+        assert_eq!(holds_words(1, 0), "1 个工作区");
+        assert_eq!(holds_words(4, 1), "4 个工作区 · 1 个 AI 智能体工作中");
+        assert_eq!(holds_words(4, 3), "4 个工作区 · 3 个 AI 智能体工作中");
+        assert_eq!(Wait::NeedsYou.words(1), "AI 智能体需要你处理");
+        assert_eq!(Wait::NeedsYou.words(0), "AI 智能体需要你处理");
+        assert_eq!(Wait::Done.words(2), "AI 智能体已完成");
+        assert_eq!(Wait::Requests.words(1), "条待处理请求");
+        assert_eq!(Wait::Automations.words(3), "个自动化出错");
     }
 
     #[test]
     fn a_card_says_when_it_was_opened() {
         let now = 1_000_000;
         assert_eq!(opened_words(None, now), None);
-        assert_eq!(
-            opened_words(Some(now - 3 * 3600), now).as_deref(),
-            Some("Opened 3 h ago")
-        );
-        assert_eq!(
-            opened_words(Some(now - 100_000), now).as_deref(),
-            Some("Opened yesterday")
-        );
-        assert_eq!(
-            opened_words(Some(now - 10), now).as_deref(),
-            Some("Opened just now")
-        );
+        for at in [now - 3 * 3600, now - 100_000, now - 10] {
+            let expected = format!("上次打开：{}", crate::notes::ago(at, now).to_lowercase());
+            assert_eq!(
+                opened_words(Some(at), now).as_deref(),
+                Some(expected.as_str())
+            );
+        }
     }
 }

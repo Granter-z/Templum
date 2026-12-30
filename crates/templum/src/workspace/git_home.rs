@@ -81,7 +81,7 @@ pub(super) fn parsed<X: DeserializeOwned>(heard: Result<Value, GitError>) -> Res
         code: None,
         // serde quotes the value it met: a short line, not home's megabyte.
         stderr: format!(
-            "The answer couldn't be read: {}",
+            "无法读取响应：{}",
             super::bus::clean_to(&e.to_string(), 200)
         ),
         missing: false,
@@ -97,8 +97,7 @@ pub(super) fn found(heard: Result<Value, GitError>) -> Result<ops::Found, GitErr
             Err(GitError {
                 command: "git find".into(),
                 code: None,
-                stderr: "The repository's folder at home has a name this computer can't show."
-                    .into(),
+                stderr: "主设备上的仓库文件夹名称无法在此电脑上显示。".into(),
                 missing: false,
             })
         }
@@ -119,7 +118,7 @@ pub(crate) fn failure_words(err: &GitError, computer: Option<&str>) -> String {
     match computer {
         None => super::git_error_message(err),
         Some(computer) if err.needs_input() => {
-            format!("git on {computer} asks for a login: run it in a terminal there.")
+            format!("{computer} 上的 Git 需要登录：请在该设备的终端中运行。")
         }
         Some(_) => err.first_line().to_string(),
     }
@@ -558,7 +557,7 @@ mod tests {
         };
         assert_eq!(
             failure_words(&login, Some("winx-desktop")),
-            "git on winx-desktop asks for a login: run it in a terminal there."
+            "winx-desktop 上的 Git 需要登录：请在该设备的终端中运行。"
         );
         assert_eq!(
             failure_words(&login, None),
@@ -586,7 +585,7 @@ mod tests {
             &"/x".repeat(LINE_CHARS),
         ] {
             let refused = root(Some(odd)).unwrap_err();
-            assert!(refused.stderr.contains("can't show"), "{odd:?}");
+            assert!(refused.stderr.contains("无法在此电脑上显示"), "{odd:?}");
         }
     }
 
@@ -594,9 +593,6 @@ mod tests {
     fn a_shape_error_is_told_as_a_git_error() {
         let wrong = parsed::<ops::Look>(Ok(json!({"status": 7})));
         let stderr = wrong.unwrap_err().stderr;
-        assert!(
-            stderr.starts_with("The answer couldn't be read"),
-            "{stderr}"
-        );
+        assert!(stderr.starts_with("无法读取响应"), "{stderr}");
     }
 }

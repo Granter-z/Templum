@@ -183,9 +183,9 @@ impl Priority {
 
     pub fn title(self) -> &'static str {
         match self {
-            Priority::Low => "Low",
-            Priority::Medium => "Medium",
-            Priority::High => "High",
+            Priority::Low => "低",
+            Priority::Medium => "中",
+            Priority::High => "高",
         }
     }
 }

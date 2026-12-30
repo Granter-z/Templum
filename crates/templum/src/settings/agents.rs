@@ -55,7 +55,7 @@ pub(super) fn agent_row(ws: &Workspace, entity: &Entity<Workspace>, agent: &Agen
             .cursor_pointer()
             .hover(move |s| s.bg(ui.hover))
             .active(move |s| s.bg(ui.pressed))
-            .child("Edit")
+            .child("编辑")
             .on_click(move |_: &ClickEvent, window, cx| {
                 let agent = agent.clone();
                 e.update(cx, |ws, cx| agent_dialog(ws, Some(agent), window, cx))
@@ -84,10 +84,10 @@ pub(super) fn agent_row(ws: &Workspace, entity: &Entity<Workspace>, agent: &Agen
 /// that shell is among the ones found here.
 pub(super) fn description(agent: &AgentEntry, installed: bool, found: bool) -> String {
     let text = match agent.install {
-        Some(install) if !installed => format!("Not installed · {install}"),
+        Some(install) if !installed => format!("未安装 · {install}"),
         _ if agent.builtin.is_some() => agent.command.clone(),
-        _ if !installed => format!("Yours · not found · {}", agent.command),
-        _ => format!("Yours · {}", agent.command),
+        _ if !installed => format!("自定义 · 未找到 · {}", agent.command),
+        _ => format!("自定义 · {}", agent.command),
     };
     with_shell(text, agent.shell.as_deref(), found)
 }
@@ -96,8 +96,8 @@ pub(super) fn description(agent: &AgentEntry, installed: bool, found: bool) -> S
 /// shell of that label is found here.
 pub(super) fn with_shell(text: String, shell: Option<&str>, found: bool) -> String {
     match shell {
-        Some(label) if found => format!("{text} · in {label}"),
-        Some(label) => format!("{text} · in {label} (not available)"),
+        Some(label) if found => format!("{text} · 使用 {label}"),
+        Some(label) => format!("{text} · 使用 {label}（不可用）"),
         None => text,
     }
 }
@@ -117,13 +117,13 @@ pub(super) fn shell_choices(
         .filter(|s| !account || !is_shell(&s.program, "wsl"))
         .collect();
     let gone = current.filter(|c| !listed.iter().any(|s| s.label == *c));
-    std::iter::once(("".into(), format!("Default ({default})").into()))
+    std::iter::once(("".into(), format!("默认 ({default})").into()))
         .chain(
             listed
                 .iter()
                 .map(|s| (s.label.clone().into(), s.label.clone().into())),
         )
-        .chain(gone.map(|c| (c.to_string().into(), format!("{c} (not available)").into())))
+        .chain(gone.map(|c| (c.to_string().into(), format!("{c}（不可用）").into())))
         .collect()
 }
 
@@ -144,7 +144,7 @@ pub(super) fn add_agent(ui: Ui, cx: &mut Context<Workspace>) -> AnyElement {
         .hover(move |s| s.bg(ui.hover))
         .active(move |s| s.bg(ui.pressed))
         .child(Icon::new(IconName::Plus).size(px(14.0)))
-        .child("Add an agent")
+        .child("添加智能体")
         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| agent_dialog(ws, None, window, cx)))
         .test_support()
         .into_any_element()
@@ -189,22 +189,12 @@ pub(crate) fn agent_dialog(
         .is_some_and(|p| is_shell(p, "wsl"));
     // The Shell list's choice, redrawn with the dialog as it changes.
     let shell = cx.new(|_| draft.shell.clone());
-    let name = field(&draft.name, "What the menu shows", window, cx);
-    let command = field(
-        &draft.command,
-        "What starts it, like my-agent --tui",
-        window,
-        cx,
-    );
-    let resume = field(
-        &draft.resume,
-        "Empty: a new session when the canvas comes back",
-        window,
-        cx,
-    );
+    let name = field(&draft.name, "菜单中显示的名称", window, cx);
+    let command = field(&draft.command, "启动命令，例如 my-agent --tui", window, cx);
+    let resume = field(&draft.resume, "留空：画布恢复时启动新会话", window, cx);
     let generate = field(
         &draft.generate,
-        "Writes a commit message, like my-agent ask -m {model}",
+        "生成提交信息的命令，例如 my-agent ask -m {model}",
         window,
         cx,
     );
@@ -212,7 +202,7 @@ pub(crate) fn agent_dialog(
     let models = cx.new(|cx| {
         TextareaState::new(window, cx)
             .rows(3)
-            .placeholder("One per line, the recommended one first")
+            .placeholder("每行一个模型，推荐模型放在第一行")
             .default_value(models_text)
     });
     let builtin = agent.as_ref().and_then(|a| a.builtin);
@@ -220,15 +210,15 @@ pub(crate) fn agent_dialog(
     let preset = builtin.map(|agent| crate::agents::preset(agent, &codex));
     let generate_default = preset
         .as_ref()
-        .map(|(generate, _)| format!("Templum's: {}", generate.unwrap_or("none")));
+        .map(|(generate, _)| format!("Templum 默认：{}", generate.unwrap_or("无")));
     let models_default = preset.map(|(_, models)| match models.as_slice() {
-        [] => "Templum's: none".to_string(),
-        list => format!("Templum's: {}", list.join(", ")),
+        [] => "Templum 默认：无".to_string(),
+        list => format!("Templum 默认：{}", list.join(", ")),
     });
     let id = agent.as_ref().map(|a| a.id.clone());
     let title = match &agent {
-        Some(agent) => format!("Edit {}", agent.title),
-        None => "Add an agent".to_string(),
+        Some(agent) => format!("编辑 {}", agent.title),
+        None => "添加智能体".to_string(),
     };
     let save = {
         let (entity, name, command, resume, generate, models, shell, id) = (
@@ -307,7 +297,7 @@ pub(crate) fn agent_dialog(
                 .text_color(red)
                 .cursor_pointer()
                 .hover(move |s| s.bg(ui.hover))
-                .child("Delete this agent")
+                .child("删除此智能体")
                 .on_click(move |_: &ClickEvent, window, cx| {
                     entity.update(cx, |ws, cx| ws.remove_agent(&id, cx));
                     window.close_dialog(cx);
@@ -319,26 +309,27 @@ pub(crate) fn agent_dialog(
             .confirm()
             .title(title.clone())
             .w(px(480.0))
-            .button_props(DialogButtonProps::default().ok_text("Save"))
+            .button_props(DialogButtonProps::default().ok_text("保存"))
             .child(
                 div()
                     .flex()
                     .flex_col()
                     .gap(px(6.0))
-                    .child(label("Name"))
+                    .child(label("名称"))
                     .child(Input::new(&name))
-                    .child(label("Command"))
+                    .child(label("命令"))
                     .child(Input::new(&command))
                     .when_some(builtin, |el, agent| {
-                        el.child(default(format!("Templum's: {}", agent.command())))
+                        el.child(default(format!("Templum 默认：{}", agent.command())))
                     })
-                    .child(label("Resume command"))
+                    .child(label("恢复命令"))
                     .child(Input::new(&resume))
                     .when_some(builtin, |el, agent| {
                         el.child(default(match agent.spec().resume {
-                            Some(resume) => format!("Templum's: {resume}"),
-                            None => "Templum's: a new session (this agent can't resume by folder)"
-                                .to_string(),
+                            Some(resume) => format!("Templum 默认：{resume}"),
+                            None => {
+                                "Templum 默认：新建会话（此智能体不支持按文件夹恢复）".to_string()
+                            }
                         }))
                     })
                     .child(label("Shell"))
@@ -354,8 +345,8 @@ pub(crate) fn agent_dialog(
                             div()
                                 .id("agent-shell-wsl")
                                 .child(default(
-                                    "In WSL the agent gets none of Templum's tools, hooks or \
-                                     status line, and isn't resumed after a restart."
+                                    "在 WSL 中运行时，智能体无法使用 Templum 的工具、钩子或状态栏，\
+                                     且重启后不会自动恢复会话。"
                                         .to_string(),
                                 ))
                                 .test_support(),
@@ -366,15 +357,15 @@ pub(crate) fn agent_dialog(
                             .mt(px(10.0))
                             .text_size(px(13.0))
                             .font_weight(FontWeight::MEDIUM)
-                            .child("Commit messages"),
+                            .child("提交信息"),
                     )
                     .child(default(
-                        "For Generate ✨ in a Git block. {model} is the model; the request goes to \
-                         the standard input, or to the file {prompt_file} names; the answer is the \
-                         standard output, or what it writes to the file {output_file} names."
+                        "用于 Git 区块中的「生成 ✨」。{model} 为模型名称；提示词通过标准输入或 \
+                         {prompt_file} 指定的文件传入；输出结果通过标准输出或写入 {output_file} \
+                         指定的文件返回。"
                             .to_string(),
                     ))
-                    .child(label("Generate command"))
+                    .child(label("生成命令"))
                     .child(
                         div()
                             .id("agent-generate")
@@ -382,7 +373,7 @@ pub(crate) fn agent_dialog(
                             .test_support(),
                     )
                     .when_some(generate_default.clone(), |el, line| el.child(default(line)))
-                    .child(label("Models"))
+                    .child(label("模型列表"))
                     .child(
                         div()
                             .id("agent-models")

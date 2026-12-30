@@ -76,7 +76,7 @@ pub(crate) fn groups(
         list.sort_by_key(|b| !named(b));
         list
     };
-    let mut sets = vec![("Local", listed(false)), ("Remote", listed(true))];
+    let mut sets = vec![("本地", listed(false)), ("远程", listed(true))];
     let first_is_named = |list: &[&Branch]| list.first().is_some_and(|b| named(b));
     if !first_is_named(&sets[0].1) && first_is_named(&sets[1].1) {
         sets.reverse();
@@ -157,14 +157,14 @@ pub(crate) fn open(
     let palette = state.clone();
     let (title, placeholder, nothing) = match &from {
         Some(commit) => (
-            format!("New branch from {}", &commit[..commit.len().min(7)]),
-            "Name of the new branch",
-            "Type a name for the new branch",
+            format!("从 {} 新建分支", &commit[..commit.len().min(7)]),
+            "新分支名称",
+            "输入新分支的名称",
         ),
         None => (
-            "Switch or create branch".to_string(),
-            "Search branches, or type a new name",
-            "No branches yet: type a name to create one",
+            "切换或创建分支".to_string(),
+            "搜索分支，或输入新分支名称",
+            "暂无分支：输入名称以创建",
         ),
     };
     window.open_dialog(cx, move |dialog, _, cx| {
@@ -187,10 +187,10 @@ pub(crate) fn open(
                         .child(move |_, _| branch_lines(&b, None, 1.0, now))
                 }
                 Pick::Create(name) => CommandItem::new()
-                    .label(format!("Create branch “{name}”"))
+                    .label(format!("创建分支“{name}”"))
                     .icon(IconName::GitBranchPlus),
                 Pick::More(n) => CommandItem::new()
-                    .label(format!("{n} more: keep typing to narrow them"))
+                    .label(format!("还有 {n} 项：请继续输入以缩小范围"))
                     .disabled(true),
             });
             let group = if label.is_empty() {
@@ -250,7 +250,7 @@ pub(crate) fn pick(
         dialog.title(title).w(px(420.0)).child(
             Command::new(&palette)
                 .items(items)
-                .placeholder("Search branches")
+                .placeholder("搜索分支")
                 .on_confirm(move |at, window, cx| {
                     let Some(name) = names.get(at.row).cloned() else {
                         return;
@@ -303,14 +303,14 @@ mod tests {
             groups,
             vec![
                 (
-                    "Local",
+                    "本地",
                     vec![
                         switch("main", false, true),
                         switch("feature/one", false, false)
                     ]
                 ),
                 (
-                    "Remote",
+                    "远程",
                     vec![
                         switch("origin/main", true, false),
                         switch("origin/feature/two", true, false)
@@ -326,8 +326,8 @@ mod tests {
         assert_eq!(
             groups,
             vec![
-                ("Local", vec![switch("feature/one", false, false)]),
-                ("Remote", vec![switch("origin/feature/two", true, false)]),
+                ("本地", vec![switch("feature/one", false, false)]),
+                ("远程", vec![switch("origin/feature/two", true, false)]),
                 ("", vec![Pick::Create("FEATURE".to_string())]),
             ],
             "the matches come first, so Enter switches; the name, trimmed, is offered at the end"
@@ -463,13 +463,13 @@ mod tests {
             groups(&branches, "login", true),
             vec![
                 ("", vec![Pick::Create("login".to_string())]),
-                ("Local", vec![switch("feature/login", false, false)]),
+                ("本地", vec![switch("feature/login", false, false)]),
             ]
         );
         // From the header the same text keeps the matches first.
         assert_eq!(
             groups(&branches, "login", false)[0].0,
-            "Local",
+            "本地",
             "the matches first"
         );
         // Nothing typed, nothing to create.
@@ -502,7 +502,7 @@ mod tests {
         ];
         assert_eq!(
             groups(&branches, "login", false),
-            vec![("Remote", vec![switch("origin/login", true, false)])]
+            vec![("远程", vec![switch("origin/login", true, false)])]
         );
         // Another remote's name that only holds the text is still a new name.
         assert_eq!(

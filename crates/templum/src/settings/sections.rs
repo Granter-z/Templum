@@ -38,8 +38,7 @@ pub(super) fn rows(
                 .map(|e| SharedString::from(e.theme.name.clone()))
                 .collect();
             vec![
-                choice_row(ws, entity, &MODE, "Mode")
-                    .description("System follows the desktop's light or dark setting"),
+                choice_row(ws, entity, &MODE, "模式").description("跟随系统浅色或深色外观设置"),
                 theme_row(ws, entity, names.clone(), false),
                 theme_row(ws, entity, names, true),
             ]
@@ -48,10 +47,9 @@ pub(super) fn rows(
             let on = ws.config.canvas.focus_follows_pointer;
             let e = entity.clone();
             vec![
-                Row::new("canvas.focus_follows_pointer", "Focus follows the pointer")
+                Row::new("canvas.focus_follows_pointer", "焦点跟随指针")
                     .description(
-                        "The block under the pointer takes the keyboard, no click needed. Grid \
-                         mode's tiles always do",
+                        "指针悬停处的区块无需点击即可接收键盘输入。网格模式下的平铺区块始终如此",
                     )
                     .control(Switch::new("focus-follows-switch").checked(on).on_click(
                         move |on: &bool, _, cx| {
@@ -75,9 +73,9 @@ pub(super) fn rows(
         }
         Section::Font => vec![
             font_family_row(ws, entity),
-            number_row(ws, entity, &FONT_SIZE, "Size", window, cx)
-                .description("Points at 100% zoom"),
-            Row::new("font.preview", "Preview").below(preview(ws)),
+            number_row(ws, entity, &FONT_SIZE, "字号", window, cx)
+                .description("100% 缩放时的字号（pt）"),
+            Row::new("font.preview", "预览").below(preview(ws)),
         ],
         Section::Terminal => {
             let blink = ws.config.cursor.blink;
@@ -87,9 +85,9 @@ pub(super) fn rows(
             let n = entity.clone();
             let c = entity.clone();
             vec![
-                choice_row(ws, entity, &CURSOR, "Cursor").description("Block, bar or underline"),
-                Row::new("cursor.blink", "Blink")
-                    .description("The focused terminal's cursor blinks")
+                choice_row(ws, entity, &CURSOR, "光标").description("方块、竖线或下划线"),
+                Row::new("cursor.blink", "闪烁")
+                    .description("当前聚焦终端的光标闪烁")
                     .control(Switch::new("blink-switch").checked(blink).on_click(
                         move |on: &bool, _, cx| {
                             let on = *on;
@@ -106,13 +104,10 @@ pub(super) fn rows(
                         blink,
                         remove(entity, "cursor", "blink", |c| c.cursor.blink = false),
                     ),
-                number_row(ws, entity, &SCROLLBACK, "Scrollback", window, cx)
-                    .description("Lines of history per terminal"),
-                Row::new("terminal.notifications", "System notifications")
-                    .description(
-                        "When Templum is in the background and a long command ends or a terminal \
-                         asks for attention",
-                    )
+                number_row(ws, entity, &SCROLLBACK, "回滚行数", window, cx)
+                    .description("每个终端保留的历史输出行数"),
+                Row::new("terminal.notifications", "系统通知")
+                    .description("当 Templum 处于后台，且耗时命令结束或终端请求关注时发送通知")
                     .control(
                         Switch::new("notifications-switch")
                             .checked(notifications)
@@ -133,8 +128,8 @@ pub(super) fn rows(
                             c.terminal.notifications = true
                         }),
                     ),
-                Row::new("terminal.copy_on_select", "Copy selection automatically")
-                    .description("Text selected with the mouse goes to the clipboard as you let go")
+                Row::new("terminal.copy_on_select", "选中即自动复制")
+                    .description("鼠标拖选文本后，松开按键即自动复制到剪贴板")
                     .control(Switch::new("copy-on-select-switch").checked(copy).on_click(
                         move |on: &bool, _, cx| {
                             let on = *on;
@@ -161,8 +156,8 @@ pub(super) fn rows(
             let e = entity.clone();
             let mut rows = vec![
                 shell_row(ws, entity),
-                Row::new("shell.program", "Program")
-                    .description("Empty: the default shell, above. Set by the list, or typed")
+                Row::new("shell.program", "程序")
+                    .description("留空则使用上方的默认 Shell。可通过列表选择或手动输入")
                     .control(text_input(
                         entity,
                         "shell.program",
@@ -175,10 +170,10 @@ pub(super) fn rows(
                         shell.program.is_some(),
                         remove(entity, "shell", "program", |c| c.shell.program = None),
                     ),
-                Row::new("shell.args", "Arguments")
+                Row::new("shell.args", "参数")
                     .description(
                         args_error(ws)
-                            .unwrap_or("Separated by spaces; \"…\" or '…' keeps spaces inside one"),
+                            .unwrap_or("以空格分隔；使用 \"…\" 或 '…' 可在单个参数内保留空格"),
                     )
                     .control(text_input(
                         entity,
@@ -196,8 +191,8 @@ pub(super) fn rows(
             ];
             if matches!(shell.working_directory, WorkingDirectory::Path(_)) {
                 rows.push(
-                    Row::new("shell.folder", "Folder")
-                        .description(folder_hint(ws).unwrap_or("A path; ~/ is the home folder"))
+                    Row::new("shell.folder", "文件夹")
+                        .description(folder_hint(ws).unwrap_or("输入路径；~/ 表示主目录"))
                         .control(text_input(
                             entity,
                             "shell.folder",
@@ -209,10 +204,10 @@ pub(super) fn rows(
                 );
             }
             rows.push(
-                Row::new("shell.integration", "Shell integration")
+                Row::new("shell.integration", "Shell 集成")
                     .description(
-                        "bash, zsh, fish and PowerShell tell Templum their folder, and when \
-                         commands end and how",
+                        "bash、zsh、fish 和 PowerShell 会向 Templum 报告当前目录，以及命令的\
+                         结束时机与状态",
                     )
                     .control(
                         Switch::new("integration-switch")
@@ -242,8 +237,8 @@ pub(super) fn rows(
             let changed = ws.config.git.program() != "git";
             let version = match &ws.git_version {
                 Some(Ok(v)) => v.clone(),
-                Some(Err(e)) => format!("Not found: {e}"),
-                None => "Looking…".to_string(),
+                Some(Err(e)) => format!("未找到：{e}"),
+                None => "正在查找…".to_string(),
             };
             vec![
                 Row::new("git.program", "Git")
@@ -283,15 +278,15 @@ pub(super) fn rows(
             let on = ws.config.usage.claude_limits;
             let e = entity.clone();
             let mut rows = vec![
-                choice_row(ws, entity, &RESET, "Limit reset notifications")
-                    .description("When a 5-hour or weekly limit is back"),
-                choice_row(ws, entity, &WARN, "Warn near a limit")
-                    .description("Once per limit, with when it resets"),
-                Row::new("usage.claude_limits", "Claude Code limits")
+                choice_row(ws, entity, &RESET, "限额重置通知")
+                    .description("当 5 小时限额或每周限额恢复时通知"),
+                choice_row(ws, entity, &WARN, "接近限额警告")
+                    .description("每项限额提醒一次，并附带重置时间"),
+                Row::new("usage.claude_limits", "Claude Code 限额")
                     .description(
-                        "Templum asks Claude Code for them every 5 minutes (its /usage, which \
-                         costs nothing), and the Claude Code it opens hands them over as it \
-                         works. Your own status line still shows.",
+                        "Templum 每 5 分钟向 Claude Code 查询一次限额（调用其免费的 /usage），\
+                         且由 Templum 启动的 Claude Code 在运行时也会同步限额信息。你原有的状态\
+                         栏仍会正常显示。",
                     )
                     .control(Switch::new("claude-limits-switch").checked(on).on_click(
                         move |on: &bool, _, cx| {
@@ -330,9 +325,9 @@ pub(super) fn rows(
                 rows.push(
                     Row::new(
                         format!("usage.hide.{agent}"),
-                        format!("{} in the title bar", ws.agent_title(&agent)),
+                        format!("在标题栏显示 {}", ws.agent_title(&agent)),
                     )
-                    .description("Its limits take turns with the others' in the title bar")
+                    .description("其限额将在标题栏中与其他智能体轮流显示")
                     .control(
                         Switch::new(SharedString::from(format!("title-bar-{agent}-switch")))
                             .checked(shown)
@@ -410,12 +405,12 @@ fn theme_row(
     let e = entity.clone();
     Row::new(
         format!("theme.{key}"),
-        if dark { "Dark theme" } else { "Light theme" },
+        if dark { "深色主题" } else { "浅色主题" },
     )
     .description(if dark {
-        "Used in dark mode"
+        "深色模式下使用"
     } else {
-        "Used in light mode"
+        "浅色模式下使用"
     })
     .control(menu_button(
         ElementId::Name(format!("menu-theme.{key}").into()),
@@ -443,14 +438,14 @@ fn theme_row(
 fn font_family_row(ws: &Workspace, entity: &Entity<Workspace>) -> Row {
     let options = std::iter::once((
         SharedString::default(),
-        SharedString::from("Default (built-in list)"),
+        SharedString::from("默认（内置列表）"),
     ))
     .chain(ws.fonts.iter().map(|f| (f.clone(), f.clone())))
     .collect();
     let current = ws.config.font.family.clone().unwrap_or_default();
     let e = entity.clone();
-    Row::new("font.family", "Family")
-        .description("Installed monospaced fonts")
+    Row::new("font.family", "字体族")
+        .description("已安装的等宽字体")
         .control(menu_button(
             "menu-font.family",
             options,
@@ -471,14 +466,14 @@ fn folder_kind_row(ws: &Workspace, entity: &Entity<Workspace>) -> Row {
         WorkingDirectory::Path(_) => "folder",
     };
     let e = entity.clone();
-    Row::new("shell.working_directory", "Start folder")
-        .description("Where a new terminal starts")
+    Row::new("shell.working_directory", "启动文件夹")
+        .description("新建终端的初始工作目录")
         .control(menu_button(
             "menu-shell.working_directory",
             vec![
-                ("inherit".into(), "Inherit from the focused block".into()),
-                ("home".into(), "Home".into()),
-                ("folder".into(), "A folder…".into()),
+                ("inherit".into(), "继承当前聚焦区块的目录".into()),
+                ("home".into(), "主目录".into()),
+                ("folder".into(), "指定文件夹…".into()),
             ],
             current.into(),
             false,
@@ -552,9 +547,9 @@ fn shortcut_row(ws: &Workspace, entity: &Entity<Workspace>, command: Command) ->
         .hover(move |s| s.bg(ui.hover))
         .map(|el| {
             if recording {
-                el.child("Press a shortcut…")
+                el.child("请按下快捷键…")
             } else if strokes.is_empty() {
-                el.text_color(ui.title_dim).child("None")
+                el.text_color(ui.title_dim).child("无")
             } else {
                 el.children(strokes.iter().cloned().map(|s| chip(Kbd::new(s), ui)))
             }
@@ -565,7 +560,7 @@ fn shortcut_row(ws: &Workspace, entity: &Entity<Workspace>, command: Command) ->
         .test_support();
     let description = match &ws.key_note {
         Some(note) if recording => Some(SharedString::from(note.clone())),
-        _ if recording => Some("Esc cancels; Backspace leaves it without a shortcut".into()),
+        _ if recording => Some("按 Esc 取消；按 Backspace 清除快捷键".into()),
         _ => None,
     };
     let e = entity.clone();
@@ -624,7 +619,7 @@ fn shell_row(ws: &Workspace, entity: &Entity<Workspace>) -> Row {
     };
     let mut options: Vec<(SharedString, SharedString)> = vec![(
         "default".into(),
-        format!("Default ({})", ws.default_shell).into(),
+        format!("默认 ({})", ws.default_shell).into(),
     )];
     options.extend(
         ws.shells
@@ -633,12 +628,12 @@ fn shell_row(ws: &Workspace, entity: &Entity<Workspace>) -> Row {
             .map(|(i, s)| (i.to_string().into(), s.label.clone().into())),
     );
     if current == "custom" {
-        options.push(("custom".into(), "Custom".into()));
+        options.push(("custom".into(), "自定义".into()));
     }
     let (e, shells) = (entity.clone(), ws.shells.clone());
     let reset = entity.clone();
     Row::new("shell.shell", "Shell")
-        .description("What new terminals run")
+        .description("新建终端时运行的 Shell")
         .control(menu_button(
             "menu-shell.shell",
             options,

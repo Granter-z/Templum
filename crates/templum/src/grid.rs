@@ -88,7 +88,7 @@ fn pick_font(window: &Window, family: Option<&str>) -> (Font, Option<String>) {
         .unwrap_or_else(|| "monospace".to_string());
     let warning = match family {
         Some(f) if env.is_none() && !installed(f) => {
-            Some(format!("Font \"{f}\" isn't installed; using \"{chosen}\""))
+            Some(format!("未安装字体“{f}”，将使用“{chosen}”"))
         }
         _ => None,
     };

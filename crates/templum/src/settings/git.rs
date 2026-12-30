@@ -28,8 +28,8 @@ pub(super) fn rows(
     let mut rows = vec![
         agent_row(ws, entity),
         model_row(ws, entity),
-        Row::new("git.commit_message.other_model", "Another model")
-            .description("Typed: one the list doesn't have")
+        Row::new("git.commit_message.other_model", "其他模型")
+            .description("手动输入列表中未包含的模型")
             .control(text_input(
                 entity,
                 "git.commit_message.other_model",
@@ -38,15 +38,14 @@ pub(super) fn rows(
                 window,
                 cx,
             )),
-        number_row(ws, entity, &TIMEOUT, "Timeout", window, cx)
-            .description("Seconds the agent has to answer"),
-        number_row(ws, entity, &MAX_DIFF, "Max diff size", window, cx).description(
-            "KB of the diff sent; past it the diff is cut, the list of files stays whole",
-        ),
-        Row::new("git.commit_message.instructions", "Instructions")
+        number_row(ws, entity, &TIMEOUT, "超时时间", window, cx)
+            .description("等待智能体响应的最长秒数"),
+        number_row(ws, entity, &MAX_DIFF, "最大 diff 大小", window, cx)
+            .description("发送给智能体的 diff 上限（KB）；超出部分会被截断，但文件列表保持完整"),
+        Row::new("git.commit_message.instructions", "指令")
             .description(
-                "Your commit rules, like Conventional Commits, English, imperative. A \
-                 repository's own, from the ⚙ beside Generate, win there",
+                "你的提交规范，例如 Conventional Commits、使用中文、祈使句风格。通过「生成」旁的 \
+                 ⚙ 设置的仓库专属规范会优先于此处生效",
             )
             .below(text_area(
                 entity,
@@ -63,10 +62,10 @@ pub(super) fn rows(
                     c.git.commit_message.instructions.clear()
                 }),
             ),
-        Row::new("git.commit_message.prompt", "Prompt (advanced)")
+        Row::new("git.commit_message.prompt", "提示词（高级）")
             .description(
-                "What the agent is asked: {instructions}, {files}, {diff}, {recent_commits} and \
-                 {truncated} are filled in. ↺ resets it to the default",
+                "发送给智能体的完整提示词：将自动填充 {instructions}、{files}、{diff}、\
+                 {recent_commits} 和 {truncated}。点击 ↺ 可重置为默认",
             )
             .below(text_area(
                 entity,
@@ -107,19 +106,19 @@ fn agent_row(ws: &Workspace, entity: &Entity<Workspace>) -> Row {
         .as_ref()
         .map(|a| a.id.clone())
         .or_else(|| settings.agent.clone())
-        .unwrap_or_else(|| "None".to_string())
+        .unwrap_or_else(|| "无".to_string())
         .into();
     let about = match (&ws.commit_agent, &settings.agent) {
         (Some(a), _) if a.model.is_empty() && a.command.contains("{model}") => {
-            "No model: type one below".to_string()
+            "未设置模型：请在下方输入".to_string()
         }
-        (Some(a), _) if !a.ready => format!("Not installed: {}", a.program()),
-        (Some(_), _) => "Generate ✨, beside a Git block's summary, asks it".to_string(),
-        (None, Some(id)) => format!("{id} has no generate command: set one in Agents"),
-        (None, None) => "No agent has a generate command: set one in Agents".to_string(),
+        (Some(a), _) if !a.ready => format!("未安装：{}", a.program()),
+        (Some(_), _) => "点击 Git 区块摘要旁的「生成 ✨」时将调用此智能体".to_string(),
+        (None, Some(id)) => format!("{id} 未配置生成命令：请在「智能体」中设置"),
+        (None, None) => "尚未有智能体配置生成命令：请在「智能体」中设置".to_string(),
     };
     let (e, r) = (entity.clone(), entity.clone());
-    Row::new("git.commit_message.agent", "Agent")
+    Row::new("git.commit_message.agent", "智能体")
         .description(about)
         .control(menu_button(
             "menu-git.commit_message.agent",
@@ -157,7 +156,7 @@ fn model_row(ws: &Workspace, entity: &Entity<Workspace>) -> Row {
         .enumerate()
         .map(|(i, m)| {
             let label = if i == 0 {
-                format!("{m} (recommended)")
+                format!("{m}（推荐）")
             } else {
                 m.clone()
             };
@@ -165,8 +164,8 @@ fn model_row(ws: &Workspace, entity: &Entity<Workspace>) -> Row {
         })
         .collect();
     let e = entity.clone();
-    Row::new("git.commit_message.model", "Model")
-        .description("The agent's models; another can be typed below")
+    Row::new("git.commit_message.model", "模型")
+        .description("智能体支持的模型；也可以在下方手动输入其他模型")
         .control(menu_button(
             "menu-git.commit_message.model",
             options,
@@ -264,7 +263,7 @@ fn try_row(ws: &Workspace, entity: &Entity<Workspace>) -> Row {
         .when(running, |el| {
             el.child(Spinner::new().with_size(UiSize::Size(px(12.0))))
         })
-        .child(if running { "Stop" } else { "Try it" })
+        .child(if running { "停止" } else { "试一下" })
         .on_click(move |_: &ClickEvent, _, cx| e.update(cx, |ws, cx| ws.try_message(cx)))
         .test_support();
     let shown = match &ws.message_try {
@@ -272,8 +271,8 @@ fn try_row(ws: &Workspace, entity: &Entity<Workspace>) -> Row {
         Some(TryIt::Failed(text)) => Some((text.clone(), hsla(ws.theme.palette.ansi[1], 1.0))),
         _ => None,
     };
-    let row = Row::new("git.commit_message.try", "Try it")
-        .description("Runs the agent on a small sample change, not yours, and shows its answer")
+    let row = Row::new("git.commit_message.try", "试一下")
+        .description("使用一小段示例变更（非你的代码）测试智能体，并展示其生成结果")
         .control(button);
     match shown {
         Some((text, color)) => row.below(

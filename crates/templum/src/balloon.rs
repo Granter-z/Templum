@@ -20,7 +20,7 @@ use crate::theme::Ui;
 use crate::workspace::{Wait, Waiting, Workspace};
 
 /// What a question whose client stopped waiting says under the header.
-const STOPPED: &str = "The agent stopped waiting: your answer will be typed into its terminal.";
+const STOPPED: &str = "智能体已停止等待：你的回复将直接输入到它的终端中。";
 /// Its text's size, world units: the questions.
 const TEXT: f32 = 14.5;
 /// An option's label.
@@ -192,7 +192,7 @@ fn question(
                             .size(px(13.0 * z))
                             .text_color(ui.title_dim),
                     )
-                    .child("Pick any"),
+                    .child("可多选"),
             )
         });
     let mut block = div().flex().flex_col().gap(px(10.0 * z)).child(title);
@@ -242,7 +242,7 @@ fn question(
                     .gap(px(10.0 * z))
                     .cursor_pointer()
                     .child(mark(question.multi, form.other_picked(q), ui, z))
-                    .child(div().text_size(px(LABEL * z)).child("Other"))
+                    .child(div().text_size(px(LABEL * z)).child("其他"))
                     .on_click(move |_, window, cx| {
                         focus.update(cx, |input, cx| input.focus(window, cx))
                     }),
@@ -295,7 +295,7 @@ fn question(
                 .flex()
                 .flex_col()
                 .gap(px(8.0 * z))
-                .child(section(ui, IconName::StickyNote, "Note", "optional", z))
+                .child(section(ui, IconName::StickyNote, "备注", "可选", z))
                 .child(
                     div()
                         .id(part(n, "note"))
@@ -313,7 +313,7 @@ fn question(
     let total = ask.questions.len();
     let foot = foot_row(z)
         .child(
-            ghost(part(n, "dismiss"), "Dismiss", ui, z)
+            ghost(part(n, "dismiss"), "忽略", ui, z)
                 .on_click(cx.listener(once(move |ws, window, cx| {
                     ws.dismiss_question(key, window, cx)
                 })))
@@ -332,7 +332,7 @@ fn question(
                             .truncate()
                             .text_size(px(SMALL * z))
                             .text_color(ui.title_dim)
-                            .child(format!("{answered} of {total} answered"))
+                            .child(format!("已回答 {answered}/{total}"))
                             .test_support(),
                     )
                 }),
@@ -461,7 +461,7 @@ fn plan(
         .flex()
         .items_center()
         .gap(px(8.0 * z))
-        .child(chip("Plan", ui, z))
+        .child(chip("计划", ui, z))
         .child(
             div()
                 .flex_1()
@@ -515,7 +515,7 @@ fn plan(
             )
         });
     let row = |i: usize| Row::Option(0, i);
-    let reject = ghost(part(n, "plan-reject"), "Reject", ui, z)
+    let reject = ghost(part(n, "plan-reject"), "拒绝", ui, z)
         .when(form.highlight == Some(row(1)), |el| el.bg(ui.hover))
         .on_hover(hover(key, row(1), cx))
         .on_click(cx.listener(once(move |ws, window, cx| {
@@ -524,7 +524,7 @@ fn plan(
         .test_support();
     let approve = solid(
         part(n, "plan-approve"),
-        "Approve",
+        "批准",
         Some(IconName::Check),
         ui,
         z,
@@ -632,7 +632,7 @@ fn preview(
                         .size(px(12.0 * z))
                         .text_color(ui.title_dim),
                 )
-                .child("Preview"),
+                .child("预览"),
         )
         .child(
             div()
@@ -654,7 +654,7 @@ fn preview(
                 .whitespace_normal()
                 .child(match shown {
                     Some(text) => div().child(clean_preview(text)),
-                    None => div().text_color(ui.title_dim).child("No preview"),
+                    None => div().text_color(ui.title_dim).child("无预览"),
                 })
                 .test_support(),
         )
@@ -665,7 +665,7 @@ fn preview(
                     .text_size(px(11.0 * z))
                     .text_color(ui.accent)
                     .cursor_pointer()
-                    .child(if more { "Show less" } else { "Show more" })
+                    .child(if more { "收起" } else { "展开更多" })
                     .on_click(
                         cx.listener(move |ws, _: &ClickEvent, _, cx| ws.toggle_previews(key, cx)),
                     )
@@ -838,7 +838,7 @@ pub(crate) fn solid(
 /// kanban's Comment; `lit` while the keys' highlight is on it.
 fn send_button(id: ElementId, ready: bool, lit: bool, ui: Ui, z: f32) -> Stateful<Div> {
     if ready {
-        solid(id, "Send", Some(IconName::ArrowUp), ui, z)
+        solid(id, "发送", Some(IconName::ArrowUp), ui, z)
             .when(lit, |el| el.bg(ui.accent.opacity(0.85)))
     } else {
         div()
@@ -859,7 +859,7 @@ fn send_button(id: ElementId, ready: bool, lit: bool, ui: Ui, z: f32) -> Statefu
                     .size(px(14.0 * z))
                     .text_color(ui.title_dim),
             )
-            .child("Send")
+            .child("发送")
     }
 }
 

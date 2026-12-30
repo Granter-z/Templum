@@ -45,8 +45,8 @@ impl Workspace {
         let asked = self.asked_on();
         let from = name.clone();
         prompt::ask_text(
-            "Rename branch",
-            "Rename",
+            "重命名分支",
+            "重命名",
             name,
             move |to, window, cx| {
                 let to = to.trim().to_string();
@@ -86,9 +86,9 @@ impl Workspace {
         let ws = cx.entity();
         let asked = self.asked_on();
         prompt::confirm(
-            format!("Merge {name} into {current}?"),
-            "Conflicts, if any, show in the Changes tab.",
-            "Merge",
+            format!("将 {name} 合并到 {current}？"),
+            "如有冲突，将在“更改”标签页中显示。",
+            "合并",
             move |window, cx| {
                 let name = name.clone();
                 ws.update(cx, |ws, cx| {
@@ -125,9 +125,9 @@ impl Workspace {
         let ws = cx.entity();
         let asked = self.asked_on();
         prompt::confirm(
-            format!("Delete {name}?"),
-            "Its commits stay in the history while something points at them.",
-            "Delete",
+            format!("删除 {name}？"),
+            "只要仍有引用指向，其提交就会保留在历史记录中。",
+            "删除",
             move |window, cx| {
                 let name = name.clone();
                 ws.update(cx, |ws, cx| {
@@ -197,9 +197,9 @@ impl Workspace {
             move |_, at, count, window, cx| {
                 let entity = cx.entity();
                 prompt::confirm(
-                    format!("Delete {name} anyway?"),
+                    format!("仍要删除 {name}？"),
                     words::unmerged(count.ok()),
-                    "Delete",
+                    "删除",
                     move |window, cx| {
                         let (name, at) = (name.clone(), at.clone());
                         entity.update(cx, |ws, cx| {
@@ -329,12 +329,12 @@ impl Workspace {
                 if how == Pull::FastForward && templum_git::not_fast_forward(&e.stderr) {
                     extra.push((
                         "git-pull-merge",
-                        "Merge".into(),
+                        "合并".into(),
                         Rc::new(move |ws, window, cx| ws.pull(Pull::Merge, window, cx)),
                     ));
                     extra.push((
                         "git-pull-rebase",
-                        "Rebase".into(),
+                        "变基".into(),
                         Rc::new(move |ws, window, cx| ws.pull(Pull::Rebase, window, cx)),
                     ));
                 }

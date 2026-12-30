@@ -34,13 +34,13 @@ pub fn latest(agent: &Agent) -> Result<Release, String> {
         .header("X-GitHub-Api-Version", "2022-11-28")
         .call()
         .map_err(|e| match e {
-            ureq::Error::StatusCode(404) => "No release is published yet".to_string(),
+            ureq::Error::StatusCode(404) => "尚未发布任何版本".to_string(),
             e => github_error(e),
         })?;
     let text = answer
         .body_mut()
         .read_to_string()
-        .map_err(|e| format!("Couldn't read GitHub's answer: {e}"))?;
+        .map_err(|e| format!("无法读取 GitHub 的响应：{e}"))?;
     parse(&text)
 }
 
@@ -54,16 +54,14 @@ pub fn get(agent: &Agent, url: &str) -> Result<String, String> {
         .map_err(github_error)?
         .body_mut()
         .read_to_string()
-        .map_err(|e| format!("Couldn't read GitHub's answer: {e}"))
+        .map_err(|e| format!("无法读取 GitHub 的响应：{e}"))
 }
 
 /// What a failed request to GitHub says.
 fn github_error(e: ureq::Error) -> String {
     match e {
-        ureq::Error::StatusCode(403 | 429) => {
-            "GitHub's hourly limit for this network was reached".to_string()
-        }
-        e => format!("Couldn't reach GitHub: {e}"),
+        ureq::Error::StatusCode(403 | 429) => "当前网络已达到 GitHub 每小时请求上限".to_string(),
+        e => format!("无法连接 GitHub：{e}"),
     }
 }
 
@@ -76,7 +74,7 @@ pub fn download(
     progress: &mut dyn FnMut(u64),
 ) -> Result<(), String> {
     let Some(want) = asset.sha256.as_deref() else {
-        return Err(format!("GitHub lists no checksum for {}", asset.name));
+        return Err(format!("GitHub 未提供 {} 的校验和", asset.name));
     };
     if sha256(to).is_ok_and(|have| have == want) {
         progress(asset.size);
@@ -86,10 +84,7 @@ pub fn download(
     let got = receive(agent, asset, &part, progress);
     let checked = match got {
         Ok(have) if have == want => fs::rename(&part, to).map_err(|e| cant_write(to, &e)),
-        Ok(_) => Err(format!(
-            "{} was damaged on the way (its checksum doesn't match)",
-            asset.name
-        )),
+        Ok(_) => Err(format!("{} 在传输过程中已损坏（校验和不匹配）", asset.name)),
         Err(e) => Err(e),
     };
     if checked.is_err() {
@@ -108,7 +103,7 @@ fn receive(
     let mut answer = agent
         .get(&asset.url)
         .call()
-        .map_err(|e| format!("Couldn't download {}: {e}", asset.name))?;
+        .map_err(|e| format!("无法下载 {}：{e}", asset.name))?;
     let mut body = answer.body_mut().as_reader();
     let mut file = File::create(part).map_err(|e| cant_write(part, &e))?;
     let mut hash = Sha256::new();
@@ -119,7 +114,7 @@ fn receive(
             Ok(0) => break,
             Ok(n) => n,
             Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
-            Err(e) => return Err(format!("Couldn't download {}: {e}", asset.name)),
+            Err(e) => return Err(format!("无法下载 {}：{e}", asset.name)),
         };
         file.write_all(&buf[..n])
             .map_err(|e| cant_write(part, &e))?;
@@ -152,7 +147,7 @@ pub(crate) fn suffixed(path: &Path, suffix: &str) -> PathBuf {
 }
 
 pub(crate) fn cant_write(path: &Path, e: &io::Error) -> String {
-    format!("Couldn't write {}: {e}", path.display())
+    format!("无法写入 {}：{e}", path.display())
 }
 
 #[cfg(test)]
@@ -227,10 +222,7 @@ pub(crate) mod tests {
         let to = dir.path().join("templum.AppImage");
         let asset = asset("templum.AppImage", format!("{address}/file"), b"original");
         let error = download(&agent(), &asset, &to, &mut |_| {}).unwrap_err();
-        assert_eq!(
-            error,
-            "templum.AppImage was damaged on the way (its checksum doesn't match)"
-        );
+        assert_eq!(error, "templum.AppImage 在传输过程中已损坏（校验和不匹配）");
         assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0, "nothing left");
     }
 
@@ -242,6 +234,6 @@ pub(crate) mod tests {
         };
         let dir = tempfile::tempdir().unwrap();
         let error = download(&agent(), &asset, &dir.path().join("x"), &mut |_| {}).unwrap_err();
-        assert_eq!(error, "GitHub lists no checksum for x");
+        assert_eq!(error, "GitHub 未提供 x 的校验和");
     }
 }

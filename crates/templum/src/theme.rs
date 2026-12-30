@@ -244,8 +244,8 @@ pub(crate) enum ThemeError {
 impl std::fmt::Display for ThemeError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Toml(message) => write!(f, "not valid TOML: {message}"),
-            Self::Missing(key) => write!(f, "missing {key}"),
+            Self::Toml(message) => write!(f, "不是有效的 TOML：{message}"),
+            Self::Missing(key) => write!(f, "缺少 {key}"),
         }
     }
 }
@@ -369,7 +369,7 @@ fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb {
 pub(crate) const DEFAULT_LIGHT: &str = "Catppuccin Latte";
 pub(crate) const DEFAULT_DARK: &str = "Catppuccin Mocha";
 /// The picker's group for themes from the user's folder.
-pub(crate) const MY_THEMES: &str = "My themes";
+pub(crate) const MY_THEMES: &str = "我的主题";
 
 pub(crate) struct Builtin {
     pub group: &'static str,
@@ -498,31 +498,28 @@ fn read_folder(folder: &Path) -> Vec<(Theme, PathBuf)> {
 pub(crate) fn template(name: &str, theme: &Theme) -> String {
     let colors = theme.colors();
     let mut out = format!(
-        "# {name}: a Templum theme, made from {from}.\n\
-         # The format is Alacritty's (https://alacritty.org/config-alacritty.html#colors): it works there\n\
-         # too. Change a color here, or in Templum's Settings > Appearance; saving this file shows it at once.\n\
-         # Colors are \"#rrggbb\".\n",
+        "# {name}：基于 {from} 创建的 Templum 主题。\n\
+         # 采用 Alacritty 配色格式（https://alacritty.org/config-alacritty.html#colors），也可用于 Alacritty。\n\
+         # 可在此处或 Templum 的「设置 > 外观」中修改颜色；保存此文件后会立即生效。\n\
+         # 颜色格式为 \"#rrggbb\"。\n",
         name = name.trim(),
         from = theme.name,
     );
     let notes: [(usize, &str); 6] = [
         (
             0,
-            "\n[colors.primary]\n# Behind the text: terminals, editors, notes, the blocks' cards.\n",
+            "\n[colors.primary]\n# 文本背景色：用于终端、编辑器、笔记和区块卡片。\n",
         ),
-        (
-            1,
-            "# The text, and the base of titles, borders and the dot grid.\n",
-        ),
+        (1, "# 文本前景色，也是标题、边框与点状网格的基准色。\n"),
         (2, "\n[colors.cursor]\n"),
         (
             3,
-            "\n[colors.selection]\n# Drawn at 35% over selected text.\n",
+            "\n[colors.selection]\n# 以 35% 不透明度覆盖在选中文本上。\n",
         ),
         (
             4,
-            "\n# The 16 colors programs print with. Blue is the accent unless [templum] sets one, and\n\
-             # the others tint colored notes and labels.\n[colors.normal]\n",
+            "\n# 程序输出的 16 种颜色。除非 [templum] 另行指定，蓝色将作为强调色，\n\
+             # 其他颜色用于为彩色笔记和标签着色。\n[colors.normal]\n",
         ),
         (12, "\n[colors.bright]\n"),
     ];
@@ -533,13 +530,13 @@ pub(crate) fn template(name: &str, theme: &Theme) -> String {
         out.push_str(&format!("{} = \"{}\"\n", key(i).1, hex(*color)));
     }
     out.push_str(
-        "\n# Templum's own colors. Left commented out, each is worked out from the colors above: take\n\
-         # out the # before one to set it.\n[templum]\n",
+        "\n# Templum 专属界面颜色。保留注释时将根据上方配色自动计算；\n\
+         # 去掉行首的 # 即可手动指定。\n[templum]\n",
     );
     let about = [
-        "The focused block's border and ring, the picker's selection.",
-        "Behind the blocks.",
-        "The dot grid.",
+        "聚焦区块的边框与光环，以及选择器的高亮项。",
+        "区块后方的画布背景。",
+        "点状网格。",
     ];
     for (k, about) in about.iter().enumerate() {
         let off = if theme.interface[k].is_some() {
@@ -560,16 +557,16 @@ pub(crate) fn template(name: &str, theme: &Theme) -> String {
 pub(crate) fn file_name(name: &str) -> Result<String, &'static str> {
     let name = name.trim();
     if name.is_empty() {
-        return Err("Type a name");
+        return Err("请输入名称");
     }
     if name.starts_with('.') {
-        return Err("A name can't start with a dot");
+        return Err("名称不能以点号开头");
     }
     if name
         .chars()
         .any(|c| c.is_control() || r#"/\:*?"<>|"#.contains(c))
     {
-        return Err(r#"A name can't have / \ : * ? " < > |"#);
+        return Err(r#"名称不能包含 / \ : * ? " < > |"#);
     }
     // Windows opens a device for these, with any extension.
     let upper = name.to_uppercase();
@@ -580,7 +577,7 @@ pub(crate) fn file_name(name: &str) -> Result<String, &'static str> {
                 .is_some_and(|n| n.len() == 1 && n.as_bytes()[0].is_ascii_digit() && n != "0")
         });
     if device {
-        return Err("Windows keeps that name for a device");
+        return Err("该名称为 Windows 系统设备保留名");
     }
     Ok(format!("{name}.toml"))
 }
@@ -589,8 +586,7 @@ pub(crate) fn file_name(name: &str) -> Result<String, &'static str> {
 pub(crate) fn create(config_dir: &Path, name: &str, text: &str) -> Result<PathBuf, String> {
     let file = file_name(name)?;
     let folder = config_dir.join("themes");
-    std::fs::create_dir_all(&folder)
-        .map_err(|e| format!("Couldn't create {}: {e}", folder.display()))?;
+    std::fs::create_dir_all(&folder).map_err(|e| format!("无法创建 {}：{e}", folder.display()))?;
     let path = folder.join(file);
     let written = std::fs::OpenOptions::new()
         .write(true)
@@ -600,9 +596,9 @@ pub(crate) fn create(config_dir: &Path, name: &str, text: &str) -> Result<PathBu
     match written {
         Ok(()) => Ok(path),
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-            Err(format!("A theme named \"{}\" already exists", name.trim()))
+            Err(format!("名为“{}”的主题已存在", name.trim()))
         }
-        Err(e) => Err(format!("Couldn't write {}: {e}", path.display())),
+        Err(e) => Err(format!("无法写入 {}：{e}", path.display())),
     }
 }
 
@@ -734,7 +730,7 @@ white = "#aaaaaa"
         );
         assert_eq!(
             parse("x", &text).unwrap_err().to_string(),
-            "missing colors.normal.red"
+            "缺少 colors.normal.red"
         );
     }
 
@@ -799,7 +795,7 @@ white = "#aaaaaa"
         for builtin in BUILTIN {
             let theme = parse(builtin.name, builtin.toml).unwrap();
             let text = template("Mine", &theme);
-            assert!(text.starts_with("# Mine: a Templum theme, made from "));
+            assert!(text.starts_with("# Mine：基于 "));
             let back = parse(builtin.name, &text).unwrap();
             assert_eq!(back.palette, theme.palette, "{}", builtin.name);
             assert_eq!(back.ui, theme.ui, "{}", builtin.name);
@@ -864,7 +860,7 @@ white = "#aaaaaa"
         assert_eq!(path, dir.path().join("themes").join("Mine.toml"));
         assert_eq!(
             create(dir.path(), " Mine ", "two"),
-            Err("A theme named \"Mine\" already exists".into())
+            Err("名为“Mine”的主题已存在".into())
         );
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "one");
         assert!(create(dir.path(), "a/b", "x").is_err());

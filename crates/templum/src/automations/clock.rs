@@ -13,22 +13,14 @@ pub(crate) const EVERY_MOST: u32 = 7 * 24 * 60;
 /// A calendar time further off than this many days is never.
 pub(crate) const HORIZON_DAYS: u64 = 5 * 366;
 
-const FIVE_FIELDS: &str = "Use five fields: minute hour day month weekday.";
+const FIVE_FIELDS: &str = "请使用 5 个字段：分 时 日 月 星期。";
 const MONTHS: [&str; 12] = [
     "jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
 ];
 /// Sunday first, as cron numbers them.
 const CRON_DAYS: [&str; 7] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 /// Monday first, as the weekdays of a `When` are numbered.
-const DAYS: [&str; 7] = [
-    "Monday",
-    "Tuesday",
-    "Wednesday",
-    "Thursday",
-    "Friday",
-    "Saturday",
-    "Sunday",
-];
+const DAYS: [&str; 7] = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"];
 
 /// A cron expression's five fields, each as the set of values it accepts.
 #[derive(Clone, Debug, PartialEq)]
@@ -52,12 +44,12 @@ impl Cron {
         let [minute, hour, day, month, weekday] = fields[..] else {
             return Err(FIVE_FIELDS.to_string());
         };
-        let weekdays = field(weekday, "Weekday", 0, 7, &CRON_DAYS, 0)?;
+        let weekdays = field(weekday, "星期", 0, 7, &CRON_DAYS, 0)?;
         Ok(Cron {
-            minutes: field(minute, "Minute", 0, 59, &[], 0)?,
-            hours: field(hour, "Hour", 0, 23, &[], 0)? as u32,
-            days: field(day, "Day", 1, 31, &[], 0)? as u32,
-            months: field(month, "Month", 1, 12, &MONTHS, 1)? as u16,
+            minutes: field(minute, "分钟", 0, 59, &[], 0)?,
+            hours: field(hour, "小时", 0, 23, &[], 0)? as u32,
+            days: field(day, "日期", 1, 31, &[], 0)? as u32,
+            months: field(month, "月份", 1, 12, &MONTHS, 1)? as u16,
             // 7 is a second name for Sunday.
             weekdays: ((weekdays | weekdays >> 7) & 0x7f) as u8,
             days_any: day.starts_with('*'),
@@ -115,13 +107,13 @@ fn field(
             None if !word.is_empty() && word.bytes().all(|b| b.is_ascii_digit()) => {
                 word.parse::<u32>().unwrap_or(u32::MAX)
             }
-            None => return Err(format!("{name}: \"{word}\" isn't a number or a name.")),
+            None => return Err(format!("{name}：“{word}”不是有效的数字或名称。")),
         };
         if value < lo {
-            return Err(format!("{name}: {value} is before {lo}."));
+            return Err(format!("{name}：{value} 小于最小值 {lo}。"));
         }
         if value > hi {
-            return Err(format!("{name}: {value} is past {hi}."));
+            return Err(format!("{name}：{value} 大于最大值 {hi}。"));
         }
         Ok(value)
     };
@@ -134,12 +126,12 @@ fn field(
         let step = match step {
             None => 1,
             Some(step) => match step.parse::<u32>() {
-                Ok(0) => return Err(format!("{name}: a step of 0 never moves.")),
+                Ok(0) => return Err(format!("{name}：步长不能为 0。")),
                 Ok(step) if step > hi => {
-                    return Err(format!("{name}: a step of {step} is past {hi}."));
+                    return Err(format!("{name}：步长 {step} 大于最大值 {hi}。"));
                 }
                 Ok(step) => step,
-                Err(_) => return Err(format!("{name}: \"{step}\" isn't a number or a name.")),
+                Err(_) => return Err(format!("{name}：“{step}”不是有效的数字或名称。")),
             },
         };
         let (from, to) = if range == "*" {
@@ -147,7 +139,7 @@ fn field(
         } else if let Some((a, b)) = range.split_once('-') {
             let (a, b) = (number(a)?, number(b)?);
             if a > b {
-                return Err(format!("{name}: {range} runs backwards."));
+                return Err(format!("{name}：范围 {range} 的起始值大于结束值。"));
             }
             (a, b)
         } else {
@@ -254,39 +246,32 @@ pub(crate) fn when_problem(when: &When, now: NaiveDateTime) -> Option<String> {
     }
     match when {
         When::Weekly { days, .. } if days.is_empty() => {
-            return Some("Choose at least one weekday.".into());
+            return Some("请至少选择一个星期。".into());
         }
         When::Monthly { days, .. } if days.is_empty() => {
-            return Some("Choose at least one day.".into());
+            return Some("请至少选择一天。".into());
         }
         When::Every { minutes } if !(1..=EVERY_MOST).contains(minutes) => {
-            return Some("Every runs from 1 minute to 7 days.".into());
+            return Some("间隔范围须在 1 分钟到 7 天之间。".into());
         }
         When::Cron { expr } => {
             if let Err(why) = Cron::parse(expr) {
                 return Some(why);
             }
         }
-        When::Once { at } if *at <= now => return Some("That time has passed.".into()),
+        When::Once { at } if *at <= now => return Some("该时间已过去。".into()),
         _ => {}
     }
     // Only the calendar kinds can find nothing; a zone with no daylight saving suffices to ask.
     let now = chrono::Utc.from_utc_datetime(&now);
     next_after(when, &now, &now)
         .is_none()
-        .then(|| "It would never run.".into())
+        .then(|| "该计划永远不会触发。".into())
 }
 
 /// "1st", "2nd", "3rd", "4th", "11th", "21st".
 fn ordinal(n: u8) -> String {
-    let suffix = match (n % 100, n % 10) {
-        (11..=13, _) => "th",
-        (_, 1) => "st",
-        (_, 2) => "nd",
-        (_, 3) => "rd",
-        _ => "th",
-    };
-    format!("{n}{suffix}")
+    format!("{n} 日")
 }
 
 /// "a", "a and b", "a, b and c" (`and` is the last joiner: "or" for "a, b or c").
@@ -294,7 +279,7 @@ pub(super) fn list(items: &[String], and: &str) -> String {
     match items {
         [] => String::new(),
         [only] => only.clone(),
-        [init @ .., last] => format!("{} {and} {last}", init.join(", ")),
+        [init @ .., last] => format!("{}{and}{last}", init.join("、")),
     }
 }
 
@@ -304,52 +289,46 @@ pub(crate) fn when_words(when: &When, today: NaiveDate) -> String {
     match when {
         When::Once { at } => {
             let day = if at.year() == today.year() {
-                "%-d %b"
+                "%-m月%-d日"
             } else {
-                "%-d %b %Y"
+                "%Y年%-m月%-d日"
             };
-            format!("On {} at {}", at.format(day), at.format("%H:%M"))
+            format!("{} {}", at.format(day), at.format("%H:%M"))
         }
-        When::Every { minutes: 1 } => "Every minute".into(),
-        When::Every { minutes: 60 } => "Every hour".into(),
-        When::Every { minutes } if minutes % 60 == 0 => format!("Every {} hours", minutes / 60),
-        When::Every { minutes } => format!("Every {minutes} minutes"),
-        When::Daily { at } => format!("Every day at {}", at.format("%H:%M")),
+        When::Every { minutes: 1 } => "每分钟".into(),
+        When::Every { minutes: 60 } => "每小时".into(),
+        When::Every { minutes } if minutes % 60 == 0 => format!("每 {} 小时", minutes / 60),
+        When::Every { minutes } => format!("每 {minutes} 分钟"),
+        When::Daily { at } => format!("每天 {}", at.format("%H:%M")),
         When::Weekly { days, at } => {
             let mut days = days.clone();
             days.sort_unstable();
             days.dedup();
-            let which = match days[..] {
-                [1, 2, 3, 4, 5] => "weekday".to_string(),
-                [1, 2, 3, 4, 5, 6, 7] => "day".to_string(),
+            match days[..] {
+                [1, 2, 3, 4, 5] => format!("每个工作日 {}", at.format("%H:%M")),
+                [1, 2, 3, 4, 5, 6, 7] => format!("每天 {}", at.format("%H:%M")),
                 _ => {
-                    let names: Vec<&str> = (days.iter())
+                    let names: Vec<String> = days
+                        .iter()
                         .filter_map(|d| DAYS.get(usize::from(*d).wrapping_sub(1)).copied())
+                        .map(str::to_string)
                         .collect();
-                    match names[..] {
-                        [] => "no weekday".to_string(),
-                        [one] => one.to_string(),
-                        _ => list(
-                            &names.iter().map(|n| n[..3].to_string()).collect::<Vec<_>>(),
-                            "and",
-                        ),
+                    if names.is_empty() {
+                        format!("未选星期 {}", at.format("%H:%M"))
+                    } else {
+                        format!("每{} {}", list(&names, "和"), at.format("%H:%M"))
                     }
                 }
-            };
-            format!("Every {which} at {}", at.format("%H:%M"))
+            }
         }
         When::Monthly { days, at } => {
             let mut days = days.clone();
             days.sort_unstable();
             days.dedup();
             let days: Vec<String> = days.into_iter().map(ordinal).collect();
-            format!(
-                "On the {} of each month at {}",
-                list(&days, "and"),
-                at.format("%H:%M")
-            )
+            format!("每月 {} {}", list(&days, "和"), at.format("%H:%M"))
         }
-        When::Cron { expr } => format!("At cron \"{expr}\""),
+        When::Cron { expr } => format!("按 cron “{expr}”"),
         When::Agent { .. } | When::Command { .. } => {
             super::event_words(when, &|u| u.to_string(), &|k| k.to_string(), None)
                 .unwrap_or_default()
@@ -364,11 +343,14 @@ pub(crate) fn time_words(t: NaiveDateTime, now: NaiveDateTime) -> String {
     let clock = t.format("%H:%M");
     match apart {
         0 => clock.to_string(),
-        1 => format!("Tomorrow {clock}"),
-        -1 => format!("Yesterday {clock}"),
-        -6..=6 => format!("{} {clock}", t.format("%a")),
-        _ if t.year() == now.year() => format!("{} {clock}", t.format("%-d %b")),
-        _ => format!("{} {clock}", t.format("%-d %b %Y")),
+        1 => format!("明天 {clock}"),
+        -1 => format!("昨天 {clock}"),
+        -6..=6 => {
+            let day = DAYS[t.weekday().num_days_from_monday() as usize];
+            format!("{day} {clock}")
+        }
+        _ if t.year() == now.year() => format!("{} {clock}", t.format("%-m月%-d日")),
+        _ => format!("{} {clock}", t.format("%Y年%-m月%-d日")),
     }
 }
 
@@ -483,27 +465,18 @@ mod tests {
     #[test]
     fn cron_says_what_is_wrong() {
         let wrong = |expr| Cron::parse(expr).err().unwrap();
-        assert_eq!(
-            wrong("* * *"),
-            "Use five fields: minute hour day month weekday."
-        );
-        assert_eq!(
-            wrong("@daily"),
-            "Use five fields: minute hour day month weekday."
-        );
-        assert_eq!(wrong("0 25 * * *"), "Hour: 25 is past 23.");
-        assert_eq!(wrong("0 0 0 * *"), "Day: 0 is before 1.");
-        assert_eq!(
-            wrong("x * * * *"),
-            "Minute: \"x\" isn't a number or a name."
-        );
-        assert_eq!(wrong("*/0 * * * *"), "Minute: a step of 0 never moves.");
-        assert_eq!(wrong("0 9 * * 5-1"), "Weekday: 5-1 runs backwards.");
+        assert_eq!(wrong("* * *"), "请使用 5 个字段：分 时 日 月 星期。");
+        assert_eq!(wrong("@daily"), "请使用 5 个字段：分 时 日 月 星期。");
+        assert_eq!(wrong("0 25 * * *"), "小时：25 大于最大值 23。");
+        assert_eq!(wrong("0 0 0 * *"), "日期：0 小于最小值 1。");
+        assert_eq!(wrong("x * * * *"), "分钟：“x”不是有效的数字或名称。");
+        assert_eq!(wrong("*/0 * * * *"), "分钟：步长不能为 0。");
+        assert_eq!(wrong("0 9 * * 5-1"), "星期：范围 5-1 的起始值大于结束值。");
         assert_eq!(
             wrong("1/4294967295 * * * *"),
-            "Minute: a step of 4294967295 is past 59."
+            "分钟：步长 4294967295 大于最大值 59。"
         );
-        assert_eq!(wrong("* */24 * * *"), "Hour: a step of 24 is past 23.");
+        assert_eq!(wrong("* */24 * * *"), "小时：步长 24 大于最大值 23。");
     }
 
     #[test]
@@ -644,7 +617,7 @@ mod tests {
                 at: at("09:00")
             })
             .unwrap(),
-            "Choose at least one weekday."
+            "请至少选择一个星期。"
         );
         assert_eq!(
             problem(When::Monthly {
@@ -652,12 +625,12 @@ mod tests {
                 at: at("09:00")
             })
             .unwrap(),
-            "Choose at least one day."
+            "请至少选择一天。"
         );
         for minutes in [0, 10081] {
             assert_eq!(
                 problem(When::Every { minutes }).unwrap(),
-                "Every runs from 1 minute to 7 days."
+                "间隔范围须在 1 分钟到 7 天之间。"
             );
         }
         assert_eq!(
@@ -665,21 +638,21 @@ mod tests {
                 at: dt("2026-10-24T11:00")
             })
             .unwrap(),
-            "That time has passed."
+            "该时间已过去。"
         );
         assert_eq!(
             problem(When::Cron {
                 expr: "0 25 * * *".into()
             })
             .unwrap(),
-            "Hour: 25 is past 23."
+            "小时：25 大于最大值 23。"
         );
         assert_eq!(
             problem(When::Cron {
                 expr: "0 0 30 2 *".into()
             })
             .unwrap(),
-            "It would never run."
+            "该计划永远不会触发。"
         );
         assert_eq!(problem(When::Daily { at: at("09:00") }), None);
         assert_eq!(
@@ -713,7 +686,7 @@ mod tests {
         assert_eq!(when_problem(&idle, dt("2027-01-04T08:00")), None);
         assert_eq!(
             when_words(&idle, dt("2027-01-04T08:00").date()),
-            "When abc12 finishes its turn"
+            "当 abc12 完成当前轮次时"
         );
     }
 
@@ -725,33 +698,30 @@ mod tests {
             days: days.to_vec(),
             at: at("09:00"),
         };
-        assert_eq!(words(When::Daily { at: at("17:00") }), "Every day at 17:00");
-        assert_eq!(words(weekly(&[1, 2, 3, 4, 5])), "Every weekday at 09:00");
-        assert_eq!(words(weekly(&[1])), "Every Monday at 09:00");
-        assert_eq!(words(weekly(&[5, 1, 3])), "Every Mon, Wed and Fri at 09:00");
-        assert_eq!(words(weekly(&[1, 2, 3, 4, 5, 6, 7])), "Every day at 09:00");
+        assert_eq!(words(When::Daily { at: at("17:00") }), "每天 17:00");
+        assert_eq!(words(weekly(&[1, 2, 3, 4, 5])), "每个工作日 09:00");
+        assert_eq!(words(weekly(&[1])), "每周一 09:00");
+        assert_eq!(words(weekly(&[5, 1, 3])), "每周一、周三和周五 09:00");
+        assert_eq!(words(weekly(&[1, 2, 3, 4, 5, 6, 7])), "每天 09:00");
         let monthly = |days: &[u8]| When::Monthly {
             days: days.to_vec(),
             at: at("09:00"),
         };
-        assert_eq!(
-            words(monthly(&[1, 15])),
-            "On the 1st and 15th of each month at 09:00"
-        );
+        assert_eq!(words(monthly(&[1, 15])), "每月 1 日和 15 日 09:00");
         assert_eq!(
             words(monthly(&[2, 3, 22, 31])),
-            "On the 2nd, 3rd, 22nd and 31st of each month at 09:00"
+            "每月 2 日、3 日、22 日和 31 日 09:00"
         );
         assert_eq!(
             words(monthly(&[11, 12, 13, 21])),
-            "On the 11th, 12th, 13th and 21st of each month at 09:00"
+            "每月 11 日、12 日、13 日和 21 日 09:00"
         );
         for (minutes, said) in [
-            (1, "Every minute"),
-            (10, "Every 10 minutes"),
-            (60, "Every hour"),
-            (120, "Every 2 hours"),
-            (90, "Every 90 minutes"),
+            (1, "每分钟"),
+            (10, "每 10 分钟"),
+            (60, "每小时"),
+            (120, "每 2 小时"),
+            (90, "每 90 分钟"),
         ] {
             assert_eq!(words(When::Every { minutes }), said);
         }
@@ -759,19 +729,19 @@ mod tests {
             words(When::Once {
                 at: dt("2026-10-24T17:00")
             }),
-            "On 24 Oct at 17:00"
+            "10月24日 17:00"
         );
         assert_eq!(
             words(When::Once {
                 at: dt("2027-01-03T09:00")
             }),
-            "On 3 Jan 2027 at 09:00"
+            "2027年1月3日 09:00"
         );
         assert_eq!(
             words(When::Cron {
                 expr: "0 9 * * 1-5".into()
             }),
-            "At cron \"0 9 * * 1-5\""
+            "按 cron “0 9 * * 1-5”"
         );
     }
 
@@ -781,12 +751,12 @@ mod tests {
         let now = dt("2026-10-24T12:00");
         for (time, said) in [
             ("2026-10-24T17:00", "17:00"),
-            ("2026-10-25T09:00", "Tomorrow 09:00"),
-            ("2026-10-23T16:00", "Yesterday 16:00"),
-            ("2026-10-26T09:00", "Mon 09:00"),
-            ("2026-10-21T16:00", "Wed 16:00"),
-            ("2026-11-03T09:00", "3 Nov 09:00"),
-            ("2027-01-03T09:00", "3 Jan 2027 09:00"),
+            ("2026-10-25T09:00", "明天 09:00"),
+            ("2026-10-23T16:00", "昨天 16:00"),
+            ("2026-10-26T09:00", "周一 09:00"),
+            ("2026-10-21T16:00", "周三 16:00"),
+            ("2026-11-03T09:00", "11月3日 09:00"),
+            ("2027-01-03T09:00", "2027年1月3日 09:00"),
         ] {
             assert_eq!(time_words(dt(time), now), said, "{time}");
         }

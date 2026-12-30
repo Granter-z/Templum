@@ -32,24 +32,24 @@ pub(crate) fn dir(data: &Path, card: u64) -> PathBuf {
 /// Copies `from` into the card's folder under its own name (a free one when taken). Why it
 /// can't, in a few words, when it can't.
 pub(crate) fn copy_in(data: &Path, card: u64, from: &Path) -> Result<Attachment, String> {
-    let meta = fs::metadata(from).map_err(|e| format!("couldn't read it: {e}"))?;
+    let meta = fs::metadata(from).map_err(|e| format!("无法读取：{e}"))?;
     if meta.is_dir() {
-        return Err("a folder".into());
+        return Err("是文件夹".into());
     }
     if meta.len() > MAX {
-        return Err("over 50 MB".into());
+        return Err("超过 50 MB".into());
     }
     let name = from
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .filter(|n| plain_name(n))
-        .ok_or("couldn't read it: it has no name")?;
-    let mut source = File::open(from).map_err(|e| format!("couldn't read it: {e}"))?;
+        .ok_or("无法读取：没有文件名")?;
+    let mut source = File::open(from).map_err(|e| format!("无法读取：{e}"))?;
     create(data, card, &name, |out| {
         // One byte past the limit tells a file that grew since its size was read.
         let copied = io::copy(&mut (&mut source).take(MAX + 1), out)?;
         if copied > MAX {
-            return Ok(Err("over 50 MB".to_string()));
+            return Ok(Err("超过 50 MB".to_string()));
         }
         Ok(Ok(copied))
     })
@@ -63,10 +63,10 @@ pub(crate) fn write_in(
     bytes: &[u8],
 ) -> Result<Attachment, String> {
     if !plain_name(name) {
-        return Err(format!("{name:?} is not a file name"));
+        return Err(format!("{name:?} 不是有效的文件名"));
     }
     if bytes.len() as u64 > MAX {
-        return Err("over 50 MB".into());
+        return Err("超过 50 MB".into());
     }
     create(data, card, name, |out| {
         out.write_all(bytes)?;
@@ -83,7 +83,7 @@ fn create(
     fill: impl FnOnce(&mut File) -> io::Result<Result<u64, String>>,
 ) -> Result<Attachment, String> {
     let folder = dir(data, card);
-    fs::create_dir_all(&folder).map_err(|e| format!("couldn't keep it: {e}"))?;
+    fs::create_dir_all(&folder).map_err(|e| format!("无法保存：{e}"))?;
     let (stem, ext) = {
         let path = Path::new(name);
         let stem = path
@@ -102,7 +102,7 @@ fn create(
         let mut out = match OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(out) => out,
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
-            Err(e) => return Err(format!("couldn't keep it: {e}")),
+            Err(e) => return Err(format!("无法保存：{e}")),
         };
         let done = fill(&mut out).and_then(|r| out.flush().map(|_| r));
         return match done {
@@ -112,13 +112,13 @@ fn create(
                 fs::remove_file(&path).ok();
                 Err(match failed {
                     Ok(Err(why)) => why,
-                    Err(e) => format!("couldn't keep it: {e}"),
+                    Err(e) => format!("无法保存：{e}"),
                     Ok(Ok(_)) => unreachable!(),
                 })
             }
         };
     }
-    Err("couldn't find a free name".into())
+    Err("找不到可用的文件名".into())
 }
 
 /// A size as the card shows it: bytes, KB or MB, a KB being 1024 bytes.
@@ -302,13 +302,13 @@ mod tests {
             .unwrap()
             .set_len(MAX + 1)
             .unwrap();
-        assert_eq!(copy_in(data.path(), 5, &big), Err("over 50 MB".to_string()));
+        assert_eq!(copy_in(data.path(), 5, &big), Err("超过 50 MB".to_string()));
         let sub = src.path().join("build");
         std::fs::create_dir(&sub).unwrap();
-        assert_eq!(copy_in(data.path(), 5, &sub), Err("a folder".to_string()));
+        assert_eq!(copy_in(data.path(), 5, &sub), Err("是文件夹".to_string()));
         let gone = src.path().join("gone.txt");
         let why = copy_in(data.path(), 5, &gone).unwrap_err();
-        assert!(why.starts_with("couldn't read it"), "{why}");
+        assert!(why.starts_with("无法读取"), "{why}");
         let left = std::fs::read_dir(dir(data.path(), 5))
             .map(|d| d.count())
             .unwrap_or(0);

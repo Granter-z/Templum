@@ -25,21 +25,29 @@ pub(super) fn rows(
     let label = if templum_terminal::installed("claude") {
         "Claude Code".to_string()
     } else {
-        "Claude Code (not installed)".to_string()
+        "Claude Code（未安装）".to_string()
     };
-    let efforts = std::iter::once((SharedString::default(), SharedString::from("Default")))
+    let effort_label = |effort: &'static str| match effort {
+        "low" => "低",
+        "medium" => "中",
+        "high" => "高",
+        "max" => "最高",
+        "xhigh" => "极高",
+        other => other,
+    };
+    let efforts = std::iter::once((SharedString::default(), SharedString::from("默认")))
         .chain(
             claude()
                 .efforts()
                 .iter()
-                .map(|e| (SharedString::from(*e), SharedString::from(*e))),
+                .map(|e| (SharedString::from(*e), SharedString::from(effort_label(e)))),
         )
         .collect();
     let (e, p) = (entity.clone(), entity.clone());
     let pill = config.pill;
     let mut rows = vec![
-        Row::new("templum_agent.agent", "Agent")
-            .description("The CLI agent the chat runs on, with your login and plan")
+        Row::new("templum_agent.agent", "智能体")
+            .description("对话栏底层使用的 CLI 智能体，使用你现有的登录与套餐")
             .control(menu_button(
                 ElementId::Name("menu-templum_agent.agent".into()),
                 vec![(SharedString::from("claude"), SharedString::from(label))],
@@ -50,8 +58,8 @@ pub(super) fn rows(
     ];
     rows.extend(model_rows(ws, entity, window, cx));
     rows.extend([
-        Row::new("templum_agent.effort", "Effort")
-            .description("How hard it thinks")
+        Row::new("templum_agent.effort", "思考强度")
+            .description("决定其推理投入的程度")
             .control(menu_button(
                 ElementId::Name("menu-templum_agent.effort".into()),
                 efforts,
@@ -65,8 +73,8 @@ pub(super) fn rows(
                     c.templum_agent.effort.clear()
                 }),
             ),
-        Row::new("templum_agent.pill", "Prompt pill")
-            .description("Its input at the bottom of the canvas; off, the shortcut still opens it")
+        Row::new("templum_agent.pill", "输入框胶囊")
+            .description("位于画布底部的输入框；关闭后仍可通过快捷键打开")
             .control(Switch::new("templum-agent-pill").checked(pill).on_click(
                 move |on: &bool, _, cx| {
                     let on = *on;
@@ -85,8 +93,8 @@ pub(super) fn rows(
                     c.templum_agent.pill = true
                 }),
             ),
-        number_row(ws, entity, &MAX_AGENTS, "Agents at once", window, cx)
-            .description("How many of its tasks may run together; a new one waits for one to end"),
+        number_row(ws, entity, &MAX_AGENTS, "同时运行的智能体数量", window, cx)
+            .description("最多可并行运行的任务数；新任务会等待现有任务结束"),
     ]);
     rows
 }
@@ -120,16 +128,15 @@ fn model_rows(
         )
     };
     if models.is_empty() {
-        let row = Row::new("templum_agent.model", "Model").description(
-            "Empty is the agent's own default: 1 to 64 letters, digits, ., -, _, : and /",
-        );
+        let row = Row::new("templum_agent.model", "模型")
+            .description("留空则使用智能体默认模型：1 到 64 个字母、数字、.、-、_、: 或 /");
         return vec![reset(typed(row, "templum_agent.model", window, cx))];
     }
     let options = std::iter::once(SharedString::default())
         .chain(models.into_iter().map(SharedString::from))
         .map(|m| {
             let label = if m.is_empty() {
-                "Default".into()
+                "默认".into()
             } else {
                 m.clone()
             };
@@ -137,8 +144,8 @@ fn model_rows(
         })
         .collect();
     let e = entity.clone();
-    let picker = Row::new("templum_agent.model", "Model")
-        .description("Default is the agent's own; another can be typed below")
+    let picker = Row::new("templum_agent.model", "模型")
+        .description("默认使用智能体自带设置；也可以在下方手动输入其他模型")
         .control(menu_button(
             ElementId::Name("menu-templum_agent.model".into()),
             options,
@@ -146,8 +153,8 @@ fn model_rows(
             false,
             move |m, cx| e.update(cx, |ws, cx| set_model(ws, &m, cx)),
         ));
-    let other = Row::new("templum_agent.other_model", "Another model")
-        .description("Typed: one the list doesn't have");
+    let other =
+        Row::new("templum_agent.other_model", "其他模型").description("手动输入列表中未包含的模型");
     vec![
         reset(picker),
         typed(other, "templum_agent.other_model", window, cx),

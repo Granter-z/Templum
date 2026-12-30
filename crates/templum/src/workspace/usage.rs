@@ -374,12 +374,12 @@ impl Workspace {
             Event::Warn { agent, window } => (
                 agent,
                 format!(
-                    "{}: {:.0}% of the {} limit used",
+                    "{}：已使用 {} 限额的 {:.0}%",
                     self.agent_title(agent),
-                    window.used_percent,
-                    limit_name(window.minutes, window.scope.as_deref())
+                    limit_name(window.minutes, window.scope.as_deref()),
+                    window.used_percent
                 ),
-                format!("Resets {}", resets(window.resets_at, now, false)),
+                format!("重置时间：{}", resets(window.resets_at, now, false)),
                 NotificationType::Warning,
             ),
             Event::Reset {
@@ -390,11 +390,11 @@ impl Workspace {
             } => (
                 agent,
                 format!(
-                    "{}'s {} limit has reset",
+                    "{} 的 {} 限额已重置",
                     self.agent_title(agent),
                     limit_name(*minutes, scope.as_deref())
                 ),
-                "It can work again".to_string(),
+                "可以继续工作了".to_string(),
                 NotificationType::Success,
             ),
         };
@@ -697,10 +697,8 @@ impl Workspace {
         let ws = cx.entity().downgrade();
         let notification = Notification::new()
             .with_type(NotificationType::Warning)
-            .title("Gemini CLI has no Templum tools or status dot")
-            .message(
-                "Click to install Templum's extension: every Gemini CLI you open after gets them.",
-            )
+            .title("Gemini CLI 缺少 Templum 工具和状态指示点")
+            .message("点击安装 Templum 扩展：此后打开的每个 Gemini CLI 都将自动获得这些功能。")
             .delivery(self.delivery(window))
             .on_click(move |_, window, cx| {
                 let (ws, account) = (ws.clone(), account.clone());
@@ -769,12 +767,10 @@ pub(super) fn gemini_run(
     env: Option<(String, String)>,
 ) -> Result<(), String> {
     use templum_usage::gemini;
-    let program = gemini.ok_or("Templum didn't find Gemini CLI (gemini) on this computer.")?;
+    let program = gemini.ok_or("Templum 未在此电脑上找到 Gemini CLI（gemini）。")?;
     let args: Vec<OsString> = if install {
-        let folder = gemini::extension(data, cfg!(windows)).ok_or(
-            "Templum couldn't write its extension: its folder's path holds a ' or a line break, \
-             or can't be written.",
-        )?;
+        let folder = gemini::extension(data, cfg!(windows))
+            .ok_or("Templum 无法写入其扩展：其文件夹路径包含单引号或换行符，或无法写入。")?;
         gemini::link_args(&folder)
     } else {
         gemini::UNLINK.iter().map(OsString::from).collect()
@@ -791,7 +787,7 @@ pub(super) fn gemini_run(
     }
     let out = command
         .output()
-        .map_err(|e| format!("Couldn't run Gemini CLI: {e}"))?;
+        .map_err(|e| format!("无法运行 Gemini CLI：{e}"))?;
     if out.status.success() {
         return Ok(());
     }
@@ -801,7 +797,7 @@ pub(super) fn gemini_run(
         String::from_utf8_lossy(&out.stderr)
     );
     Err(format!(
-        "Gemini CLI failed ({}):\n{}",
+        "Gemini CLI 执行失败（{}）：\n{}",
         out.status,
         said.trim()
     ))

@@ -71,7 +71,7 @@ pub(super) fn commit_form(
         .cursor_pointer()
         .hover(move |st| st.bg(hover))
         .child(Icon::new(IconName::ChevronDown).size(px(14.0 * z)))
-        .tooltip(|window, cx| Tooltip::new("Commit & Push, Amend").build(window, cx))
+        .tooltip(|window, cx| Tooltip::new("提交并推送、修补提交").build(window, cx))
         .on_click(cx.listener(move |ws, e: &ClickEvent, window, cx| {
             ws.open_menu(Target::GitCommitMenu, e.position(), window, cx)
         }))
@@ -136,7 +136,7 @@ pub(super) fn commit_form(
                             .size(px(12.0 * z))
                             .text_color(yellow),
                     )
-                    .child(div().flex_1().child("Amending the last commit"))
+                    .child(div().flex_1().child("正在修补上一次提交"))
                     .child(
                         div()
                             .id("git-amend-off")
@@ -144,9 +144,7 @@ pub(super) fn commit_form(
                             .text_color(ui.title_dim)
                             .hover(|st| st.text_color(yellow))
                             .child(Icon::new(IconName::Close).size(px(12.0 * z)))
-                            .tooltip(|window, cx| {
-                                Tooltip::new("Commit a new one instead").build(window, cx)
-                            })
+                            .tooltip(|window, cx| Tooltip::new("改为创建新提交").build(window, cx))
                             .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                                 ws.set_amend(false, window, cx)
                             }))
@@ -175,9 +173,9 @@ pub(super) fn commit_form(
                     .items_center()
                     .gap(px(8.0 * z))
                     .text_color(ui.title_dim)
-                    .child("Set user.name and user.email to commit")
+                    .child("请先设置 user.name 和 user.email 才能提交")
                     .child(
-                        button("git-set-author", "Set…", ui, z)
+                        button("git-set-author", "设置…", ui, z)
                             .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                                 ws.set_git_author(window, cx)
                             }))
@@ -214,16 +212,10 @@ fn generate_button(
     }
     let ui = ws.ui;
     let tip: SharedString = match (&home, running, agent) {
-        (Some(computer), true, _) => {
-            format!("Running on {computer}: it can't be stopped from here.").into()
-        }
-        (Some(computer), false, _) => {
-            format!("Generate: {computer}'s agent writes the message").into()
-        }
-        (None, true, _) => "Stop the agent".into(),
-        (None, false, Some(agent)) => {
-            format!("Generate: {} writes the message", agent.title).into()
-        }
+        (Some(computer), true, _) => format!("正在 {computer} 上运行：无法从此处停止。").into(),
+        (Some(computer), false, _) => format!("生成：由 {computer} 的智能体撰写提交信息").into(),
+        (None, true, _) => "停止智能体".into(),
+        (None, false, Some(agent)) => format!("生成：由 {} 撰写提交信息", agent.title).into(),
         (None, false, None) => return None,
     };
     let generate = div()
@@ -264,13 +256,11 @@ fn generate_button(
             .tooltip(|window, cx| Tooltip::new(NOT_YET).build(window, cx))
             .test_support()
     } else {
-        menu.tooltip(|window, cx| {
-            Tooltip::new("The model, and this repository's instructions").build(window, cx)
-        })
-        .on_click(cx.listener(move |ws, e: &ClickEvent, window, cx| {
-            ws.open_menu(Target::GitGenerateMenu, e.position(), window, cx)
-        }))
-        .test_support()
+        menu.tooltip(|window, cx| Tooltip::new("模型及此仓库的指令").build(window, cx))
+            .on_click(cx.listener(move |ws, e: &ClickEvent, window, cx| {
+                ws.open_menu(Target::GitGenerateMenu, e.position(), window, cx)
+            }))
+            .test_support()
     };
     Some(
         div()

@@ -389,9 +389,9 @@ impl Workspace {
                     .collect();
                 Some(RuleGroup {
                     space: space.id.clone(),
-                    title: format!("On {computer} · {}", clean_title(&space.name)),
+                    title: format!("位于 {computer} · {}", clean_title(&space.name)),
                     keys,
-                    foot: format!("Rules for all of {computer}'s workspaces aren't shown here."),
+                    foot: format!("适用于 {computer} 所有工作区的规则不会在此显示。"),
                     dim: remote.dim(),
                     schedules: self.home_schedule_rows(space, remote, cx),
                 })
@@ -418,14 +418,14 @@ impl Workspace {
                             Some(title) => format!("{title} ({by})"),
                             None => by.clone(),
                         };
-                        let to = if *by == s.to { "itself" } else { s.to.as_str() };
-                        format!("{} from {who} to {to}", s.id)
+                        let to = if *by == s.to { "自身" } else { s.to.as_str() };
+                        format!("{} 由 {who} 发往 {to}", s.id)
                     }
-                    None => format!("{} to {}", s.id, s.to),
+                    None => format!("{} 发往 {}", s.id, s.to),
                 };
                 let when = match s.every {
-                    Some(every) => format!("every {} min · next {}", every / 60, clock(s.next)),
-                    None => format!("once · {}", clock(s.next)),
+                    Some(every) => format!("每 {} 分钟 · 下次 {}", every / 60, clock(s.next)),
+                    None => format!("单次 · {}", clock(s.next)),
                 };
                 (s.id.clone(), first, format!("{when} · {}", s.text))
             })
@@ -753,7 +753,7 @@ impl Workspace {
     /// time, else "Never".
     pub(super) fn home_next_words(&self, key: u64, now: SystemTime) -> String {
         let Some((space, rule)) = self.home_rule(key).filter(|(_, r)| r.rule.on) else {
-            return "Off".into();
+            return "关闭".into();
         };
         let kind = |id: &str| self.home_kind_title(&space.id, id);
         if let Some(event) = event_short(&rule.rule.when, &kind) {
@@ -764,7 +764,7 @@ impl Workspace {
                 let (next, now) = (local(next), DateTime::<Local>::from(now));
                 time_words(next.naive_local(), now.naive_local())
             }
-            None => "Never".into(),
+            None => "从不".into(),
         }
     }
 
@@ -785,8 +785,11 @@ impl Workspace {
         key: u64,
         cx: &mut Context<Self>,
     ) -> Result<u64, String> {
-        let (space, id) = key_home(key).ok_or("It is gone.")?;
-        let draft = self.automation_draft(key).cloned().ok_or("It is gone.")?;
+        let (space, id) = key_home(key).ok_or("该规则已不存在。")?;
+        let draft = self
+            .automation_draft(key)
+            .cloned()
+            .ok_or("该规则已不存在。")?;
         if let Some((space, rule)) = self.home_rule(key)
             && rule.cut
         {
@@ -796,7 +799,7 @@ impl Workspace {
                 .map(crate::mirror::computer_of)
                 .unwrap_or_default();
             return Err(format!(
-                "This rule is longer than a mirror shows: edit it on {computer}."
+                "此规则超出镜像可显示的长度：请在 {computer} 上编辑。"
             ));
         }
         if let Some(problem) = self.form_problem(&draft, Local::now().naive_local()) {

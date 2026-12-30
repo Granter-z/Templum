@@ -60,7 +60,7 @@ fn no_comparison(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>)
     centered(ui, z)
         .flex_1()
         .child(format!(
-            "Right-click a branch and choose Compare with {base} to see what it has that {base} doesn't."
+            "右键点击分支并选择“与 {base} 对比”，即可查看该分支相比 {base} 的新增更改。"
         ))
         .when_some(
             current.filter(|c| git.default_branch.is_some() && *c != base),
@@ -68,7 +68,7 @@ fn no_comparison(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>)
                 el.child(
                     button(
                         "git-compare-current",
-                        format!("Compare {current} with {base}"),
+                        format!("将 {current} 与 {base} 对比"),
                         ui,
                         z,
                     )
@@ -137,7 +137,7 @@ fn compare_column(
             .p(px(10.0 * z))
             .text_size(px(FONT * z))
             .text_color(ui.title_dim)
-            .child(format!("{} has nothing {} doesn't", c.branch, c.base))
+            .child(format!("{} 相比 {} 没有新增提交", c.branch, c.base))
     });
     div()
         .w(px(LISTS_W * z))
@@ -157,9 +157,7 @@ fn compare_column(
                 .border_color(ui.hairline)
                 .child(
                     icon_button("git-compare-close", IconName::ArrowLeft, ui, z)
-                        .tooltip(|window, cx| {
-                            Tooltip::new("Back to the branches").build(window, cx)
-                        })
+                        .tooltip(|window, cx| Tooltip::new("返回分支列表").build(window, cx))
                         .on_click(
                             cx.listener(move |ws, _: &ClickEvent, _, cx| ws.close_compare(cx)),
                         )
@@ -174,14 +172,14 @@ fn compare_column(
                         .text_size(px(FONT * z))
                         .text_color(ui.title)
                         .cursor_pointer()
-                        .child(format!("{} vs {}", c.branch, c.base))
+                        .child(format!("{} 对比 {}", c.branch, c.base))
                         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                             ws.narrow_compare(None, window, cx)
                         }))
                         .test_support(),
                 )
                 .child(
-                    small("git-compare-base", "Base ▾", ui, z)
+                    small("git-compare-base", "基准 ▾", ui, z)
                         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                             ws.choose_compare_base(window, cx)
                         }))
@@ -295,7 +293,7 @@ fn branch_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>)
                 .border_color(ui.hairline)
                 .child(field(&git.filter, z).flex_1())
                 .child(
-                    button("git-new-branch", "New branch…", ui, z)
+                    button("git-new-branch", "新建分支…", ui, z)
                         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                             ws.open_branch_dialog(Opened::Create, window, cx)
                         }))
@@ -308,10 +306,10 @@ fn branch_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>)
                 .flex_1()
                 .min_h(px(0.0))
                 .overflow_y_scroll()
-                .child(heading("Local".to_string()))
+                .child(heading("本地".to_string()))
                 .children(local_rows)
                 .when(no_other, |el| {
-                    el.child(heading("No other branches".to_string()).pl(px(30.0 * z)))
+                    el.child(heading("没有其他分支".to_string()).pl(px(30.0 * z)))
                 })
                 .child(
                     div()
@@ -331,7 +329,7 @@ fn branch_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>)
                             .size(px(12.0 * z))
                             .text_color(ui.title_dim),
                         )
-                        .child(heading(format!("Remote · {remote_count}")).px(px(0.0)))
+                        .child(heading(format!("远程 · {remote_count}")).px(px(0.0)))
                         .on_click(cx.listener(move |ws, _: &ClickEvent, _, cx| {
                             ws.toggle_remote_branches(cx)
                         }))
@@ -350,7 +348,7 @@ fn branch_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>)
 /// weight set it apart).
 pub(crate) fn branch_lines(b: &Branch, ui: Option<Ui>, z: f32, now: i64) -> Div {
     let sync = match (&b.upstream, b.gone, b.ahead, b.behind) {
-        (Some(_), true, _, _) => "gone".to_string(),
+        (Some(_), true, _, _) => "已删除".to_string(),
         (Some(_), false, 0, 0) | (None, ..) => String::new(),
         (Some(_), false, a, z) => format!("↑{a} ↓{z}"),
     };

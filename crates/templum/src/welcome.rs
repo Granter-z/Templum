@@ -48,11 +48,11 @@ impl Page {
 
     fn title(self) -> &'static str {
         match self {
-            Page::Hello => "Welcome",
-            Page::Look => "Look",
+            Page::Hello => "欢迎",
+            Page::Look => "外观",
             Page::Shell => "Shell",
-            Page::Agents => "Agents",
-            Page::Ready => "Ready",
+            Page::Agents => "AI 智能体",
+            Page::Ready => "准备就绪",
         }
     }
 
@@ -262,27 +262,26 @@ pub(crate) fn render(
         Page::Look => heading(
             ui,
             fg,
-            "Make it yours",
-            "A theme and a font. They apply right away: look behind this window.",
+            "打造专属风格",
+            "选择主题和字体。更改会立即生效：你可以直接看到窗口背后的效果。",
         ),
         Page::Shell => heading(
             ui,
             fg,
-            "Your shell",
-            "What new terminals run, and where they start.",
+            "你的 Shell",
+            "设置新终端运行的 Shell 及其启动目录。",
         ),
         Page::Agents => heading(
             ui,
             fg,
-            "AI agents",
-            "Templum is a cockpit for terminal agents like Claude Code and Codex: open one from \
-             the canvas, see when it waits for you, and keep an eye on your plan's limits.",
+            "AI 智能体",
+            "Templum 是面向 Claude Code、Codex 等终端 AI 智能体的驾驶舱：在画布上随时打开它们，一目了然地查看谁在等待你，并随时关注订阅计划的用量限制。",
         ),
         Page::Ready => heading(
             ui,
             fg,
-            "You're all set",
-            "Two last choices, and the keys worth knowing.",
+            "准备就绪",
+            "最后两项设置，以及值得了解的常用快捷键。",
         ),
     };
     let entity = cx.entity();
@@ -329,7 +328,7 @@ pub(crate) fn render(
                 pill("welcome-back", ui, false)
                     .gap(px(6.0))
                     .child(Icon::new(IconName::ArrowLeft).size(px(14.0)))
-                    .child("Back")
+                    .child("返回")
                     .on_click(
                         cx.listener(move |ws, _: &ClickEvent, _, cx| ws.welcome_page(previous, cx)),
                     )
@@ -341,7 +340,7 @@ pub(crate) fn render(
             el.child(
                 pill("welcome-skip", ui, false)
                     .text_color(ui.title)
-                    .child("Skip")
+                    .child("跳过")
                     .on_click(
                         cx.listener(|ws, _: &ClickEvent, window, cx| ws.close_welcome(window, cx)),
                     )
@@ -353,9 +352,9 @@ pub(crate) fn render(
                 .gap(px(6.0))
                 .text_color(hsla(ws.theme.palette.background, 1.0))
                 .child(match page {
-                    Page::Hello => "Get started",
-                    Page::Ready => "Start using Templum",
-                    _ => "Next",
+                    Page::Hello => "开始设置",
+                    Page::Ready => "开始使用 Templum",
+                    _ => "下一步",
                 })
                 .when(!last, |el| {
                     el.child(Icon::new(IconName::ArrowRight).size(px(14.0)))
@@ -611,13 +610,13 @@ fn hello(ws: &Workspace) -> AnyElement {
                         .text_size(px(28.0))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(fg)
-                        .child("Welcome to Templum"),
+                        .child("欢迎使用 Templum"),
                 )
                 .child(
                     div()
                         .text_size(px(14.0))
                         .text_color(ui.title)
-                        .child("An infinite canvas for your terminals and your AI agents."),
+                        .child("专为终端与 AI 智能体打造的无限画布。"),
                 ),
         )
         .child(
@@ -627,19 +626,18 @@ fn hello(ws: &Workspace) -> AnyElement {
                 .gap(px(12.0))
                 .child(feature(
                     IconName::SquareTerminal,
-                    "Terminals on a canvas",
-                    "Place them anywhere, pan and zoom around them, or tile them full screen.",
+                    "画布上的终端",
+                    "自由摆放终端，随心平移和缩放，或一键全屏平铺。",
                 ))
                 .child(feature(
                     IconName::Bot,
-                    "A cockpit for agents",
-                    "Claude Code, Codex and more: see which one waits for you, and your plan's \
-                     limits.",
+                    "AI 智能体驾驶舱",
+                    "支持 Claude Code、Codex 等：随时掌握哪些智能体在等待你，以及订阅计划的用量上限。",
                 ))
                 .child(feature(
                     IconName::LayoutDashboard,
-                    "Notes, kanban, Git",
-                    "Notes, boards, editors and your repository's changes beside your terminals.",
+                    "笔记、看板与 Git",
+                    "笔记、看板、编辑器以及仓库更改，与终端并肩工作。",
                 )),
         )
         .child(
@@ -649,7 +647,7 @@ fn hello(ws: &Workspace) -> AnyElement {
                 .gap(px(6.0))
                 .text_size(px(12.0))
                 .text_color(ui.title_dim)
-                .child("A minute to set up. Everything here is also in Settings")
+                .child("只需一分钟即可完成设置。所有选项之后都可以在「设置」中修改")
                 .children(settings_key.map(|k| settings::chip(Kbd::new(k), ui))),
         )
         .into_any_element()
@@ -661,30 +659,27 @@ fn good_to_know(ws: &Workspace) -> AnyElement {
     let pill = move |text: &'static str| settings::chip(div(), ui).child(text).into_any_element();
     let key = |command: Command| match ws.keymap.keystrokes(command).into_iter().next() {
         Some(k) => settings::chip(Kbd::new(k), ui).into_any_element(),
-        None => pill("No shortcut"),
+        None => pill("无快捷键"),
     };
     let rows: Vec<(AnyElement, &'static str)> = vec![
-        (key(Command::NewTerminal), "A new terminal"),
+        (key(Command::NewTerminal), "新建终端"),
         (
             pill(if cfg!(target_os = "macos") {
-                "Hold Option"
+                "按住 Option"
             } else {
-                "Hold Alt"
+                "按住 Alt"
             }),
-            "Move the canvas over blocks",
+            "拖动画布（越过区块）",
         ),
         (
-            pill("Right-click"),
-            "On the canvas: terminals, AI agents, notes, kanban",
+            pill("右键点击"),
+            "在画布上：新建终端、AI 智能体、笔记、看板",
         ),
-        (key(Command::GoToWaiting), "The terminal waiting for you"),
-        (key(Command::Workspaces), "Home: your workspaces"),
-        (
-            key(Command::ToggleGrid),
-            "Grid mode: terminals tiled full screen",
-        ),
-        (key(Command::FitAll), "Every block in view"),
-        (key(Command::Settings), "Settings"),
+        (key(Command::GoToWaiting), "跳转到等待你处理的终端"),
+        (key(Command::Workspaces), "主页：查看所有工作区"),
+        (key(Command::ToggleGrid), "网格模式：全屏平铺终端"),
+        (key(Command::FitAll), "缩放以显示全部区块"),
+        (key(Command::Settings), "设置"),
     ];
     div()
         .flex()
@@ -694,7 +689,7 @@ fn good_to_know(ws: &Workspace) -> AnyElement {
             div()
                 .text_size(px(13.0))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child("Good to know"),
+                .child("实用技巧"),
         )
         .child(
             div()

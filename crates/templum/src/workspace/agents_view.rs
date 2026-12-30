@@ -36,15 +36,13 @@ impl Doing {
     /// The row's words.
     pub(crate) fn label(&self) -> String {
         match self {
-            Doing::NeedsYou(_) => "Needs you".into(),
-            Doing::AwaitsSubagents(1) => "Waiting for 1 subagent".into(),
-            Doing::AwaitsSubagents(n) => format!("Waiting for {n} subagents"),
-            Doing::Working(0) => "Working".into(),
-            Doing::Working(1) => "Working · 1 subagent".into(),
-            Doing::Working(n) => format!("Working · {n} subagents"),
-            Doing::Done => "Done".into(),
-            Doing::Idle => "Idle".into(),
-            Doing::Starting => "Starting".into(),
+            Doing::NeedsYou(_) => "需要你处理".into(),
+            Doing::AwaitsSubagents(n) => format!("等待 {n} 个子智能体"),
+            Doing::Working(0) => "工作中".into(),
+            Doing::Working(n) => format!("工作中 · {n} 个子智能体"),
+            Doing::Done => "完成".into(),
+            Doing::Idle => "空闲".into(),
+            Doing::Starting => "启动中".into(),
         }
     }
 
@@ -87,11 +85,11 @@ impl Show {
 
     pub(crate) fn name(self) -> &'static str {
         match self {
-            Show::All => "All",
-            Show::NeedsYou => "Needs you",
-            Show::Working => "Working",
-            Show::Done => "Done",
-            Show::Idle => "Idle",
+            Show::All => "全部",
+            Show::NeedsYou => "需要你处理",
+            Show::Working => "工作中",
+            Show::Done => "完成",
+            Show::Idle => "空闲",
         }
     }
 
@@ -566,7 +564,7 @@ impl Workspace {
         let search = match self.agents_search.clone() {
             Some(search) => search,
             None => {
-                let search = cx.new(|cx| InputState::new(window, cx).placeholder("Find an agent"));
+                let search = cx.new(|cx| InputState::new(window, cx).placeholder("查找智能体"));
                 self._agents_search_sub =
                     Some(cx.subscribe(&search, |ws, field, event: &InputEvent, cx| {
                         if let InputEvent::Change = event {

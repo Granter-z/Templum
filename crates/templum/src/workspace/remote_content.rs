@@ -56,7 +56,7 @@ fn note_cut_of(view: &NoteView, computer: &str) -> (Entry, bool) {
     let mut text: String = chars.by_ref().take(NOTE_CHARS).collect();
     let cut = view.cut || chars.next().is_some();
     if cut {
-        text.push_str(&format!("\n\n… The rest is on {computer}."));
+        text.push_str(&format!("\n\n… 其余内容位于 {computer} 上。"));
     }
     let entry = Entry {
         id: view.id,
@@ -413,7 +413,7 @@ impl Workspace {
         let tools = remote.tools.as_ref()?;
         (!tools.has("edit_item")).then(|| {
             format!(
-                "{}'s Templum is older: update it to see this here.",
+                "{} 上的 Templum 版本较旧：请更新后在此查看。",
                 crate::mirror::computer_of(remote)
             )
         })
@@ -784,7 +784,7 @@ mod tests {
         assert!(!note.name.contains(['\n', '\x1b']) && note.name.chars().count() <= 60);
         assert!(!note.text.contains(['\r', '\x07']));
         assert!(note.text.starts_with("x\n\tyttt"));
-        let tail = "\n\n… The rest is on winx-desktop.";
+        let tail = "\n\n… 其余内容位于 winx-desktop 上。";
         assert!(note.text.ends_with(tail));
         assert_eq!(note.text.chars().count(), NOTE_CHARS + tail.chars().count());
         assert_eq!(note.color, None);

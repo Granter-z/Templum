@@ -147,48 +147,48 @@ impl Command {
     /// As the settings panel and its messages name it.
     pub fn title(self) -> &'static str {
         match self {
-            Command::NewTerminal => "New terminal",
-            Command::NewKanban => "New kanban board",
-            Command::NewNote => "New note",
-            Command::NewEditor => "New editor",
+            Command::NewTerminal => "新建终端",
+            Command::NewKanban => "新建看板",
+            Command::NewNote => "新建笔记",
+            Command::NewEditor => "新建编辑器",
             Command::NewGit => "Git",
-            Command::CloseTerminal => "Close terminal",
-            Command::CloseTab => "Close the file's tab (in an editor)",
-            Command::Save => "Save the file (in an editor)",
-            Command::GoToLine => "Go to line (in an editor)",
-            Command::Copy => "Copy",
-            Command::Paste => "Paste",
-            Command::PreviousPrompt => "Previous prompt",
-            Command::NextPrompt => "Next prompt",
-            Command::ZoomIn => "Zoom in",
-            Command::ZoomOut => "Zoom out",
-            Command::ZoomReset => "Zoom 100%",
-            Command::FitAll => "Fit all blocks",
-            Command::ToggleGrid => "Fill the workspace with the block, or go back to the canvas",
-            Command::FocusLeft => "Focus the tile on the left (grid mode)",
-            Command::FocusRight => "Focus the tile on the right (grid mode)",
-            Command::FocusUp => "Focus the tile above (grid mode)",
-            Command::FocusDown => "Focus the tile below (grid mode)",
-            Command::SwapLeft => "Swap with the tile on the left (grid mode)",
-            Command::SwapRight => "Swap with the tile on the right (grid mode)",
-            Command::SwapUp => "Swap with the tile above (grid mode)",
-            Command::SwapDown => "Swap with the tile below (grid mode)",
-            Command::ThemePicker => "Theme picker",
-            Command::OpenConfig => "Edit config.toml",
-            Command::Settings => "Settings",
-            Command::Agent => "Templum Agent",
-            Command::NextWorkspace => "Next workspace",
-            Command::PreviousWorkspace => "Previous workspace",
-            Command::NewWorkspace => "New workspace",
-            Command::ConnectTemplum => "Connect to a Templum…",
-            Command::ToggleSidebar => "Show or hide the sidebar",
-            Command::Workspaces => "Home: your workspaces and what waits for you",
-            Command::GoToWaiting => "Go to the terminal waiting for you",
-            Command::AllAgents => "Show all agents",
-            Command::Automations => "Show automations",
-            Command::Find => "Find in the terminal",
-            Command::OpenFile => "Open a file by name (in an editor)",
-            Command::Quit => "Quit Templum",
+            Command::CloseTerminal => "关闭终端",
+            Command::CloseTab => "关闭文件标签页（编辑器中）",
+            Command::Save => "保存文件（编辑器中）",
+            Command::GoToLine => "跳转到行（编辑器中）",
+            Command::Copy => "复制",
+            Command::Paste => "粘贴",
+            Command::PreviousPrompt => "上一个提示符",
+            Command::NextPrompt => "下一个提示符",
+            Command::ZoomIn => "放大",
+            Command::ZoomOut => "缩小",
+            Command::ZoomReset => "缩放至 100%",
+            Command::FitAll => "适配所有区块",
+            Command::ToggleGrid => "将区块全屏平铺，或返回画布",
+            Command::FocusLeft => "聚焦左侧平铺区块（网格模式）",
+            Command::FocusRight => "聚焦右侧平铺区块（网格模式）",
+            Command::FocusUp => "聚焦上方平铺区块（网格模式）",
+            Command::FocusDown => "聚焦下方平铺区块（网格模式）",
+            Command::SwapLeft => "与左侧平铺区块交换（网格模式）",
+            Command::SwapRight => "与右侧平铺区块交换（网格模式）",
+            Command::SwapUp => "与上方平铺区块交换（网格模式）",
+            Command::SwapDown => "与下方平铺区块交换（网格模式）",
+            Command::ThemePicker => "主题选择器",
+            Command::OpenConfig => "编辑 config.toml",
+            Command::Settings => "设置",
+            Command::Agent => "Templum 智能体",
+            Command::NextWorkspace => "下一个工作区",
+            Command::PreviousWorkspace => "上一个工作区",
+            Command::NewWorkspace => "新建工作区",
+            Command::ConnectTemplum => "连接到 Templum…",
+            Command::ToggleSidebar => "显示或隐藏侧边栏",
+            Command::Workspaces => "主页：工作区与待处理事项",
+            Command::GoToWaiting => "跳转到等待你处理的终端",
+            Command::AllAgents => "显示所有 AI 智能体",
+            Command::Automations => "显示自动化",
+            Command::Find => "在终端中查找",
+            Command::OpenFile => "按名称打开文件（编辑器中）",
+            Command::Quit => "退出 Templum",
         }
     }
 
@@ -492,13 +492,13 @@ impl Keymap {
             for text in texts {
                 let keystroke = Keystroke::parse(text).map_err(|_| {
                     format!(
-                        "config.toml: keys.{} has an invalid shortcut \"{text}\"",
+                        "config.toml：keys.{} 包含无效快捷键“{text}”",
                         command.name()
                     )
                 })?;
                 if let Some(taken) = bindings.iter().find(|b| b.keystroke == keystroke) {
                     warnings.push(format!(
-                        "\"{text}\" is set for both {} and {}; {} keeps it",
+                        "“{text}”同时绑定给了 {} 和 {}；保留给 {}",
                         taken.command.name(),
                         command.name(),
                         taken.command.name()
@@ -591,7 +591,7 @@ mod tests {
         assert_eq!(Command::AllAgents.defaults(false), ["ctrl-shift-l"]);
         assert_eq!(Command::AllAgents.defaults(true), ["cmd-shift-l"]);
         assert_eq!(Command::AllAgents.name(), "all_agents");
-        assert_eq!(Command::AllAgents.title(), "Show all agents");
+        assert_eq!(Command::AllAgents.title(), "显示所有 AI 智能体");
         assert_eq!(
             defaults(false).command(&typed("ctrl-shift-l")),
             Some(Command::AllAgents)
@@ -607,7 +607,7 @@ mod tests {
         assert_eq!(Command::Automations.defaults(false), ["ctrl-shift-j"]);
         assert_eq!(Command::Automations.defaults(true), ["cmd-shift-j"]);
         assert_eq!(Command::Automations.name(), "automations");
-        assert_eq!(Command::Automations.title(), "Show automations");
+        assert_eq!(Command::Automations.title(), "显示自动化");
         assert_eq!(
             defaults(false).command(&typed("ctrl-shift-j")),
             Some(Command::Automations)
@@ -674,7 +674,7 @@ mod tests {
     fn connect_templum_is_a_command_without_a_default_key() {
         let command = Command::ConnectTemplum;
         assert_eq!(command.name(), "connect_templum");
-        assert_eq!(command.title(), "Connect to a Templum…");
+        assert_eq!(command.title(), "连接到 Templum…");
         assert!(command.defaults(false).is_empty() && command.defaults(true).is_empty());
         assert_eq!(defaults(false).first(command), None);
     }

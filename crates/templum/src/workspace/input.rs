@@ -843,11 +843,11 @@ impl Workspace {
             .keymap
             .first(Command::Quit)
             .map(keys::display)
-            .unwrap_or_else(|| "the quit shortcut".to_string());
+            .unwrap_or_else(|| "退出快捷键".to_string());
         show_notification(
             window,
             cx,
-            Notification::info(format!("Press {shortcut} again to quit")),
+            Notification::info(format!("再按一次 {shortcut} 退出")),
         );
     }
 

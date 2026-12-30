@@ -42,9 +42,9 @@ const CHIP_MAX: f32 = 220.0;
 /// What the pill says at rest.
 pub(crate) fn rest(ws: &Workspace) -> &'static str {
     if ws.templum_agent.installed() {
-        "Ask Templum"
+        "向 Templum 提问"
     } else {
-        "Claude Code isn't installed"
+        "未安装 Claude Code"
     }
 }
 
@@ -222,7 +222,7 @@ pub(crate) fn render(
                         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                             ws.submit_to_agent(window, cx)
                         }))
-                        .tooltip(|window, cx| Tooltip::new("Send").build(window, cx))
+                        .tooltip(|window, cx| Tooltip::new("发送").build(window, cx))
                 } else {
                     el.bg(ui.hover)
                 }
@@ -234,7 +234,7 @@ pub(crate) fn render(
                     .cursor_pointer()
                     .on_click(cx.listener(|ws, _: &ClickEvent, _, cx| ws.stop_engine(cx)))
                     .child(div().size(px(10.0)).rounded(px(2.0)).bg(on_accent))
-                    .tooltip(|window, cx| Tooltip::new("Stop").build(window, cx))
+                    .tooltip(|window, cx| Tooltip::new("停止").build(window, cx))
                     .test_support()
             });
             let bar = div()
@@ -275,7 +275,7 @@ pub(crate) fn render(
         }
         _ if asks.is_some() => {
             let said = asks.map(|a| a.said.clone()).unwrap_or_default();
-            let asked: SharedString = format!("Templum Agent asks you: {said}").into();
+            let asked: SharedString = format!("Templum 智能体请求确认：{said}").into();
             let tip = asked.clone();
             // A click on it is for its field; Review is for the approval.
             one_line(pill)
@@ -304,7 +304,7 @@ pub(crate) fn render(
                             cx.stop_propagation();
                             ws.review_agent(window, cx)
                         }))
-                        .child("Review")
+                        .child("查看")
                         .test_support(),
                 )
         }
@@ -312,9 +312,9 @@ pub(crate) fn render(
             let shortcut = ws.keymap.first(Command::Agent);
             let under_way = working.then(|| doing(ws));
             let tip = if installed {
-                "Ask the Templum Agent"
+                "向 Templum 智能体提问"
             } else {
-                "Set up the Templum Agent"
+                "设置 Templum 智能体"
             };
             one_line(pill)
                 .cursor_pointer()
@@ -387,7 +387,7 @@ pub(crate) fn doing(ws: &Workspace) -> String {
             } => Some(format!("{}…", templum_mcp::control::title(tool))),
             _ => None,
         })
-        .unwrap_or_else(|| "Working…".to_string())
+        .unwrap_or_else(|| "处理中…".to_string())
 }
 
 /// The composer's chip: the agent and its model; a click opens, upward, the models Settings
@@ -409,7 +409,7 @@ fn model_chip(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
         .label(engine(ws))
         .dropdown_menu_with_anchor(Anchor::BottomLeft, move |menu, _, _| {
             let other = !current.is_empty() && !models.contains(&current);
-            let choices = std::iter::once((String::new(), "Default".to_string()))
+            let choices = std::iter::once((String::new(), "默认".to_string()))
                 .chain(models.iter().map(|m| (m.clone(), m.clone())));
             let menu = choices.fold(menu, |menu, (model, label)| {
                 let ws = ws_entity.clone();
@@ -427,13 +427,9 @@ fn model_chip(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
                 )
             });
             let ws = ws_entity.clone();
-            menu.item(
-                PopupMenuItem::new("Another model…")
-                    .checked(other)
-                    .on_click(move |_, window, cx| {
-                        ws.update(cx, |ws, cx| ws.open_agent_settings(window, cx))
-                    }),
-            )
+            menu.item(PopupMenuItem::new("其他模型…").checked(other).on_click(
+                move |_, window, cx| ws.update(cx, |ws, cx| ws.open_agent_settings(window, cx)),
+            ))
         })
         // The menu takes the keyboard from the field: the composer stays while it is open.
         .on_open_change(move |open, _, cx| {

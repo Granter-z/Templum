@@ -110,7 +110,7 @@ pub(crate) fn render(ws: &Workspace, picker: &Picker, cx: &mut Context<Workspace
                     .text_size(px(13.0))
                     .cursor_pointer()
                     .hover(move |s| s.bg(ui.hover))
-                    .child("Get more themes…")
+                    .child("获取更多主题…")
                     .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                         ws.cancel_theme(cx);
                         gallery::open(ws, window, cx);

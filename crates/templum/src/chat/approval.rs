@@ -88,14 +88,14 @@ pub(crate) fn render(
                 .flex_1()
                 .text_size(px(12.0))
                 .text_color(ui.title_dim)
-                .child("Templum Agent wants to"),
+                .child("Templum 智能体请求执行"),
         )
         .when(of > 1, |el| {
             el.child(
                 div()
                     .text_size(px(12.0))
                     .text_color(ui.title_dim)
-                    .child(format!("{n} of {of}")),
+                    .child(format!("{n} / {of}")),
             )
         });
     let more = (!read).then(|| {
@@ -103,7 +103,7 @@ pub(crate) fn render(
             .id("approval-more")
             .text_size(px(12.0))
             .text_color(yellow)
-            .child("Scroll to its end to allow it.")
+            .child("请滚动到底部后再允许。")
             .test_support()
     });
     // Asked again with words that may read the same: the click wasn't lost.
@@ -120,7 +120,7 @@ pub(crate) fn render(
                     .size(px(12.0))
                     .text_color(yellow),
             )
-            .child("It changed since you looked.")
+            .child("内容自上次查看后已发生变化。")
             .test_support()
     });
     // The box scrolls past DETAILS_MAX; its scrollbar is a sibling over it.
@@ -154,7 +154,7 @@ pub(crate) fn render(
             .gap(px(6.0))
             .text_size(px(12.0))
             .text_color(ui.title_dim)
-            .child("Its reason:")
+            .child("原因：")
             .child(reason)
     });
     let buttons = div()
@@ -164,7 +164,7 @@ pub(crate) fn render(
         .child(
             allow(button(
                 "approval-once",
-                "Allow once".into(),
+                "仅允许这一次".into(),
                 "1",
                 each.then_some(red),
             ))
@@ -177,7 +177,7 @@ pub(crate) fn render(
             el.child(
                 allow(button(
                     "approval-conversation",
-                    "Allow for this conversation".into(),
+                    "本次对话均允许".into(),
                     "2",
                     None,
                 ))
@@ -188,7 +188,7 @@ pub(crate) fn render(
             )
         })
         .child(
-            button("approval-deny", "Deny".into(), "3", None)
+            button("approval-deny", "拒绝".into(), "3", None)
                 .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                     ws.answer_front(Answer::Deny(None), window, cx)
                 }))

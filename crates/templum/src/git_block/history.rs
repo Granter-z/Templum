@@ -59,7 +59,7 @@ fn list_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -
             .map(|ix| {
                 if ix == commits.len() {
                     let entity = entity.clone();
-                    return button("git-load-more", "Load more", ui, z)
+                    return button("git-load-more", "加载更多", ui, z)
                         .m(px(6.0 * z))
                         .on_click(move |_: &ClickEvent, window, cx| {
                             entity.update(cx, |ws, cx| {
@@ -127,7 +127,7 @@ fn list_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -
                                         div().flex_shrink_0().child(templum_git::ago(now, c.time)),
                                     )
                                     .when(not_pushed, |el| {
-                                        el.child(div().flex_shrink_0().child("not pushed"))
+                                        el.child(div().flex_shrink_0().child("未推送"))
                                     }),
                             ),
                     )
@@ -180,10 +180,10 @@ fn list_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -
                     .flex_1()
                     .min_w(px(0.0))
                     .truncate()
-                    .child(format!("History of {path}")),
+                    .child(format!("{path} 的历史记录")),
             )
             .child(
-                small("git-blame-toggle", "Blame", ui, z)
+                small("git-blame-toggle", "追溯", ui, z)
                     .when(git.blame, |el| el.bg(ui.card))
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.toggle_blame(window, cx)
@@ -192,7 +192,7 @@ fn list_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -
             )
             .child(
                 icon_button("git-file-clear", IconName::Close, ui, z)
-                    .tooltip(|window, cx| Tooltip::new("The whole history").build(window, cx))
+                    .tooltip(|window, cx| Tooltip::new("查看全部历史记录").build(window, cx))
                     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.clear_file_history(window, cx)
                     }))
@@ -209,9 +209,9 @@ fn list_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -
         .border_color(ui.hairline)
         .children(
             [
-                (Search::Message, "git-search-message", "Message"),
-                (Search::Author, "git-search-author", "Author"),
-                (Search::Code, "git-search-code", "Code"),
+                (Search::Message, "git-search-message", "信息"),
+                (Search::Author, "git-search-author", "作者"),
+                (Search::Code, "git-search-code", "代码"),
             ]
             .map(|(mode, name, label)| {
                 small(name, label, ui, z)
@@ -224,7 +224,7 @@ fn list_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -
         )
         .child(div().flex_1())
         .child(
-            small("git-all-branches", "All branches", ui, z)
+            small("git-all-branches", "所有分支", ui, z)
                 .when(git.all_branches, |el| el.bg(ui.card))
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.toggle_all_branches(window, cx)
@@ -232,7 +232,7 @@ fn list_column(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspace>) -
                 .test_support(),
         );
     let body = if git.commits.is_empty() && !git.searched.is_empty() && git.file.is_none() {
-        centered(ui, z).child("No commits match").into_any_element()
+        centered(ui, z).child("没有匹配的提交").into_any_element()
     } else {
         list.into_any_element()
     };
@@ -300,7 +300,7 @@ fn commit_column(
     let top = bar(ui, z)
         .child(
             icon_button("git-commit-back", IconName::ArrowLeft, ui, z)
-                .tooltip(|window, cx| Tooltip::new("Back to the commits").build(window, cx))
+                .tooltip(|window, cx| Tooltip::new("返回提交列表").build(window, cx))
                 .on_click(
                     cx.listener(move |ws, _: &ClickEvent, window, cx| ws.hide_commit(window, cx)),
                 )
@@ -312,7 +312,7 @@ fn commit_column(
                 .min_w(px(0.0))
                 .truncate()
                 .text_color(ui.title)
-                .child(format!("Commit {}", c.short)),
+                .child(format!("提交 {}", c.short)),
         );
     let details = div()
         .flex()

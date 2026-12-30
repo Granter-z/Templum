@@ -75,12 +75,11 @@ impl Workspace {
         }
         let entity = cx.entity();
         prompt::confirm(
-            format!("Send your changes to {title}?"),
+            format!("将你的更改发送给 {title}？"),
             format!(
-                "Generate sends the diff of what you commit to {title}, which sends it to its \
-                 provider and uses your account. Templum asks this once."
+                "“生成”会将待提交的 diff 发送给 {title}，再由其发送至服务提供商并使用你的账户。Templum 仅询问这一次。"
             ),
-            "Generate",
+            "生成",
             move |window, cx| {
                 entity.update(cx, |ws, cx| {
                     ws.edit(
@@ -294,13 +293,9 @@ impl Workspace {
             }
             Ok((s, d)) => {
                 let left_out = if committed {
-                    Some(format!(
-                        "Left out {agent}'s message: a commit was made while it was writing"
-                    ))
+                    Some(format!("已忽略 {agent} 生成的提交信息：生成期间已有新提交"))
                 } else if (summary.read(cx).value(), description.read(cx).value()) != before {
-                    Some(format!(
-                        "Kept your message: it changed while {agent} was writing one"
-                    ))
+                    Some(format!("已保留你的提交信息：{agent} 生成期间你修改了内容"))
                 } else {
                     None
                 };
@@ -327,7 +322,7 @@ impl Workspace {
         eprintln!("templum: {agent}: {sentence}");
         #[cfg(test)]
         super::told(&sentence);
-        let title = SharedString::from(format!("{agent}: commit message"));
+        let title = SharedString::from(format!("{agent}：提交信息"));
         let (text, mono) = (details, self.cell.font.family.clone());
         let notification = Notification::error(sentence)
             .title(title.clone())
@@ -338,7 +333,7 @@ impl Workspace {
                     .mt(px(6.0))
                     .child(
                         Button::new("generate-details")
-                            .label("Details")
+                            .label("详情")
                             .small()
                             .on_click(move |_, window, cx| {
                                 prompt::details(
@@ -429,8 +424,8 @@ impl Workspace {
             .unwrap_or_default();
         let entity = cx.entity();
         prompt::ask_text(
-            "Instructions for this repository",
-            "Save",
+            "此仓库的提交信息说明",
+            "保存",
             current,
             move |text, _, cx| {
                 entity.update(cx, |ws, cx| ws.set_repo_instructions(&root, &text, cx));

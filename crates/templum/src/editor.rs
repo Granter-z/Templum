@@ -95,28 +95,23 @@ pub(crate) fn read_file(path: &Path) -> Result<(Content, String), String> {
         || path.display().to_string(),
         |n| n.to_string_lossy().into_owned(),
     );
-    let meta = std::fs::metadata(path).map_err(|e| format!("Couldn't open {name}: {e}"))?;
+    let meta = std::fs::metadata(path).map_err(|e| format!("无法打开 {name}：{e}"))?;
     if !meta.is_file() {
-        return Err(format!(
-            "{name} isn't a regular file, so Templum doesn't open it"
-        ));
+        return Err(format!("{name} 不是常规文件，Templum 无法打开它"));
     }
     let size = meta.len();
     if size > TOO_BIG_OVER {
-        return Err(format!("{name} is over 32 MB, so Templum doesn't open it"));
+        return Err(format!("{name} 超过 32 MB，Templum 无法打开它"));
     }
-    let bytes = std::fs::read(path).map_err(|e| format!("Couldn't read {name}: {e}"))?;
+    let bytes = std::fs::read(path).map_err(|e| format!("无法读取 {name}：{e}"))?;
     if is_binary(&bytes) {
         return Ok((Content::Binary { size }, String::new()));
     }
     let (raw, read_only) = match String::from_utf8(bytes) {
-        Ok(text) => (
-            text,
-            (size > READ_ONLY_OVER).then_some("Over 4 MB: read-only"),
-        ),
+        Ok(text) => (text, (size > READ_ONLY_OVER).then_some("超过 4 MB：只读")),
         Err(e) => (
             String::from_utf8_lossy(e.as_bytes()).into_owned(),
-            Some("Not UTF-8: read-only, so its bytes stay as they are"),
+            Some("非 UTF-8 编码：只读，以保持原始字节不变"),
         ),
     };
     let content = Content::Text {
@@ -404,7 +399,7 @@ impl Editor {
                 // else a placeholder that can't be clicked.
                 let children = match self.dirs.get(&e.path) {
                     Some(read) if !read.is_empty() => self.items(&e.path),
-                    Some(_) => vec![TreeItem::new(format!("{id}/"), "empty").disabled(true)],
+                    Some(_) => vec![TreeItem::new(format!("{id}/"), "空").disabled(true)],
                     None => vec![TreeItem::new(format!("{id}/"), "…").disabled(true)],
                 };
                 item.children(children)
@@ -696,9 +691,9 @@ fn gone(id: BlockId, folder: &Path, ui: Ui, z: f32, cx: &mut Context<Workspace>)
         .gap(px(10.0 * z))
         .text_size(px(13.0 * z))
         .text_color(ui.title_dim)
-        .child(format!("{} is gone", folder.display()))
+        .child(format!("{} 已不存在", folder.display()))
         .child(
-            button(("choose-folder", n), "Choose another folder…", ui, z)
+            button(("choose-folder", n), "选择其他文件夹…", ui, z)
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.choose_editor_folder(id, window, cx)
                 }))
@@ -932,7 +927,7 @@ fn files(
             .justify_center()
             .text_size(px(13.0 * z))
             .text_color(ui.title_dim)
-            .child("Click a file to open it")
+            .child("点击文件以打开")
             .into_any_element(),
         Some(tab) => match tab.content {
             Content::Binary { size } => {
@@ -947,9 +942,9 @@ fn files(
                     .gap(px(8.0 * z))
                     .text_size(px(13.0 * z))
                     .text_color(ui.title_dim)
-                    .child(format!("Binary file · {}", human(size)))
+                    .child(format!("二进制文件 · {}", human(size)))
                     .child(
-                        button(("reveal", n), "Reveal in file manager", ui, z)
+                        button(("reveal", n), "在文件管理器中显示", ui, z)
                             .on_click(move |_: &ClickEvent, _, cx| cx.reveal_path(&path))
                             .test_support(),
                     )
@@ -1023,10 +1018,10 @@ fn files(
                                         .size(px(12.0 * z))
                                         .text_color(ui.accent),
                                 )
-                                .child("Changed on disk")
+                                .child("磁盘上的文件已更改")
                                 .child(div().flex_1())
                                 .child(
-                                    button(("reload", n), "Reload", ui, z)
+                                    button(("reload", n), "重新加载", ui, z)
                                         .on_click(cx.listener(
                                             move |ws, _: &ClickEvent, window, cx| {
                                                 ws.reload_tab(id, i, window, cx)
@@ -1035,7 +1030,7 @@ fn files(
                                         .test_support(),
                                 )
                                 .child(
-                                    button(("keep", n), "Keep mine", ui, z)
+                                    button(("keep", n), "保留我的修改", ui, z)
                                         .on_click(cx.listener(move |ws, _: &ClickEvent, _, cx| {
                                             ws.keep_mine(id, i, cx)
                                         }))

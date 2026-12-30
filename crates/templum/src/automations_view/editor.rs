@@ -257,7 +257,7 @@ impl Workspace {
         match field {
             Field::Name => edit = Box::new(move |a| a.name = trimmed.to_string()),
             Field::Time => match NaiveTime::parse_from_str(trimmed, "%H:%M") {
-                Err(_) => bad("Write the time as HH:MM."),
+                Err(_) => bad("请按 HH:MM 格式填写时间。"),
                 Ok(t) => {
                     edit = Box::new(move |a| match &mut a.when {
                         When::Once { at } => *at = at.date().and_time(t),
@@ -269,7 +269,7 @@ impl Workspace {
                 }
             },
             Field::Date => match NaiveDate::parse_from_str(trimmed, "%Y-%m-%d") {
-                Err(_) => bad("Write the date as YYYY-MM-DD."),
+                Err(_) => bad("请按 YYYY-MM-DD 格式填写日期。"),
                 Ok(d) => {
                     edit = Box::new(move |a| {
                         if let When::Once { at } = &mut a.when {
@@ -281,7 +281,7 @@ impl Workspace {
             Field::Minutes => {
                 let hours = self.automation_form.as_ref().is_some_and(|f| f.hours);
                 match trimmed.parse::<u32>() {
-                    Err(_) => bad("Every runs from 1 minute to 7 days."),
+                    Err(_) => bad("间隔范围须在 1 分钟到 7 天之间。"),
                     Ok(n) => {
                         let minutes = n.saturating_mul(if hours { 60 } else { 1 });
                         edit = Box::new(move |a| {
@@ -328,7 +328,7 @@ impl Workspace {
                     edit = Box::new(|a| a.max_runs = None);
                 } else {
                     match trimmed.parse::<u32>() {
-                        Err(_) => bad("Write a number, or leave it empty."),
+                        Err(_) => bad("请填写数字，或留空。"),
                         Ok(n) => edit = Box::new(move |a| a.max_runs = Some(n).filter(|n| *n > 0)),
                     }
                 }
@@ -338,7 +338,7 @@ impl Workspace {
                     edit = Box::new(|a| a.cooldown = COOLDOWN);
                 } else {
                     match trimmed.parse::<u32>() {
-                        Err(_) => bad("Write the cooldown in minutes."),
+                        Err(_) => bad("请填写冷却时间（分钟）。"),
                         Ok(n) => edit = Box::new(move |a| a.cooldown = n),
                     }
                 }
@@ -637,18 +637,18 @@ impl Form {
             );
             state
         };
-        let name = input("What the list shows", Field::Name, window, cx);
+        let name = input("列表中显示的名称", Field::Name, window, cx);
         let time = input("HH:MM", Field::Time, window, cx);
         let date = input("YYYY-MM-DD", Field::Date, window, cx);
         let minutes = input("10", Field::Minutes, window, cx);
-        let cron = input("minute hour day month weekday", Field::Cron, window, cx);
-        let folder = input("The workspace's folder", Field::Folder, window, cx);
-        let model = input("The agent's own", Field::Model, window, cx);
-        let effort = input("The agent's own", Field::Effort, window, cx);
-        let stop = input("No limit", Field::Stop, window, cx);
+        let cron = input("分 时 日 月 星期", Field::Cron, window, cx);
+        let folder = input("工作区所在文件夹", Field::Folder, window, cx);
+        let model = input("使用智能体默认设置", Field::Model, window, cx);
+        let effort = input("使用智能体默认设置", Field::Effort, window, cx);
+        let stop = input("无限制", Field::Stop, window, cx);
         let cooldown = input("5", Field::Cooldown, window, cx);
         let command = input("make test", Field::Command, window, cx);
-        let notify = input("Stand-up in 5 minutes", Field::Notify, window, cx);
+        let notify = input("5 分钟后站会", Field::Notify, window, cx);
         let mut areas = Vec::new();
         let mut area_of = |placeholder: &'static str,
                            field: Field,
@@ -669,13 +669,8 @@ impl Form {
             );
             state
         };
-        let prompt = area_of("What to type into the agent", Field::Prompt, window, cx);
-        let agent_prompt = area_of(
-            "Its first prompt (optional)",
-            Field::AgentPrompt,
-            window,
-            cx,
-        );
+        let prompt = area_of("要发送给智能体的提示词", Field::Prompt, window, cx);
+        let agent_prompt = area_of("初始提示词（可选）", Field::AgentPrompt, window, cx);
         subs.extend(areas);
         Form {
             for_id: None,
@@ -880,8 +875,8 @@ pub(crate) fn kept_label(ws: &Workspace, uid: &str) -> String {
         .find_block(uid)
         .and_then(|(space, _)| ws.spaces().find(|s| s.id == space))
     {
-        Some(space) => format!("{uid} (in {})", cut(&space.name, SPACE_CHARS)),
-        None => format!("{uid} (not open)"),
+        Some(space) => format!("{uid}（位于 {}）", cut(&space.name, SPACE_CHARS)),
+        None => format!("{uid}（未打开）"),
     }
 }
 
@@ -955,8 +950,8 @@ fn cron_preview(expr: &str) -> Result<String, String> {
         after = next;
     }
     match times.is_empty() {
-        true => Err("It would never run.".into()),
-        false => Ok(format!("Next: {}", times.join(", "))),
+        true => Err("该计划永远不会触发。".into()),
+        false => Ok(format!("下次运行：{}", times.join("、"))),
     }
 }
 
@@ -1001,7 +996,7 @@ pub(crate) fn where_choices(ws: &Workspace, a: &Automation) -> Vec<(SharedString
         let words = ws.space_named(&space).and_then(|s| {
             let remote = s.remote.as_deref()?;
             Some(format!(
-                "{} on {}",
+                "{}（位于 {}）",
                 s.name,
                 crate::mirror::computer_of(remote)
             ))
@@ -1016,7 +1011,7 @@ pub(crate) fn where_choices(ws: &Workspace, a: &Automation) -> Vec<(SharedString
         .map(|s| (s.id.clone().into(), s.name.clone().into()))
         .collect();
     if !opens {
-        places.insert(0, ("".into(), "All workspaces".into()));
+        places.insert(0, ("".into(), "所有工作区".into()));
     }
     if let Some(current) = a
         .workspace
@@ -1028,7 +1023,7 @@ pub(crate) fn where_choices(ws: &Workspace, a: &Automation) -> Vec<(SharedString
             .iter()
             .find(|s| s.id == *current)
             .and_then(|s| s.mirror_title())
-            .unwrap_or_else(|| "A deleted workspace".into());
+            .unwrap_or_else(|| "已删除的工作区".into());
         places.push((current.clone().into(), label.into()));
     }
     places
@@ -1049,7 +1044,7 @@ fn block_menu(
         choices.push((current.to_string().into(), kept.into()));
     }
     if choices.is_empty() {
-        choices.push(("".into(), "None".into()));
+        choices.push(("".into(), "无".into()));
     }
     let entity = entity.clone();
     menu_button(
@@ -1082,21 +1077,19 @@ pub(crate) fn preview_next(
     {
         return match rule.next {
             Some(next) => format!(
-                "Next: {}",
+                "下次运行：{}",
                 time_words(
                     crate::workspace::automations::local(next).naive_local(),
                     DateTime::<Local>::from(now).naive_local()
                 )
             ),
-            None => "Next: never".to_string(),
+            None => "下次运行：从不".to_string(),
         };
     }
     // An event has no time to name: it says what it waits for.
     if a.when.is_event() {
         let said = ws.when_said(a, cx);
-        let mut letters = said.chars();
-        let first = letters.next().map(|c| c.to_lowercase().to_string());
-        return format!("Runs {}{}", first.unwrap_or_default(), letters.as_str());
+        return format!("触发条件：{said}");
     }
     let now = DateTime::<Local>::from(now);
     let since = match ws
@@ -1109,10 +1102,10 @@ pub(crate) fn preview_next(
     };
     match next_after(&a.when, &since, &now) {
         Some(next) => format!(
-            "Next: {}",
+            "下次运行：{}",
             time_words(next.naive_local(), now.naive_local())
         ),
-        None => "Next: never".to_string(),
+        None => "下次运行：从不".to_string(),
     }
 }
 
@@ -1154,15 +1147,14 @@ fn actions(
                 true => button(
                     "run",
                     IconName::Play,
-                    "It acts on the agent that fires it",
+                    "将作用于触发它的智能体",
                     Deed::RunRule(command),
                 )
                 .opacity(0.4),
-                false => button("run", IconName::Play, "Run now", Deed::RunRule(command)).on_click(
-                    cx.listener(move |ws, _: &ClickEvent, window, cx| {
+                false => button("run", IconName::Play, "立即运行", Deed::RunRule(command))
+                    .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                         ws.run_automation_now(id, window, cx)
-                    }),
-                ),
+                    })),
             }
             .test_support(),
         )
@@ -1170,7 +1162,7 @@ fn actions(
             button(
                 "duplicate",
                 IconName::CopyPlus,
-                "Duplicate",
+                "创建副本",
                 Deed::SaveRule(command),
             )
             .on_click(cx.listener(move |ws, _: &ClickEvent, _, cx| {
@@ -1179,7 +1171,7 @@ fn actions(
             .test_support(),
         )
         .child(
-            button("delete", IconName::Trash, "Delete", Deed::DeleteRule)
+            button("delete", IconName::Trash, "删除", Deed::DeleteRule)
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.ask_delete_automation(id, window, cx)
                 }))
@@ -1201,7 +1193,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
     let home = key_home(id).map(|(space, _)| space);
     // Home's blocks and agents have no title here but home's: a block it lacks is "not open".
     let kept_label = |ws: &Workspace, uid: &str| match &home {
-        Some(_) => format!("{uid} (not open)"),
+        Some(_) => format!("{uid}（未打开）"),
         None => kept_label(ws, uid),
     };
 
@@ -1212,15 +1204,15 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
         menu_button(
             "automation-when",
             options(&[
-                ("once", "Once"),
-                ("every", "Every"),
-                ("daily", "Every day"),
-                ("weekly", "On weekdays"),
-                ("monthly", "On days of the month"),
-                ("cron", "Advanced (cron)"),
-                ("idle", "When an agent finishes its turn"),
-                ("needs_you", "When an agent needs you"),
-                ("command", "When a command ends"),
+                ("once", "单次"),
+                ("every", "每隔"),
+                ("daily", "每天"),
+                ("weekly", "按星期"),
+                ("monthly", "按每月日期"),
+                ("cron", "高级（cron）"),
+                ("idle", "当智能体完成当前轮次时"),
+                ("needs_you", "当智能体需要你处理时"),
+                ("command", "当命令结束时"),
             ]),
             kind.into(),
             false,
@@ -1246,7 +1238,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                 let entity = entity.clone();
                 menu_button(
                     "automation-unit",
-                    options(&[("minutes", "minutes"), ("hours", "hours")]),
+                    options(&[("minutes", "分钟"), ("hours", "小时")]),
                     (if form.hours { "hours" } else { "minutes" }).into(),
                     false,
                     move |value, cx| {
@@ -1274,7 +1266,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                 let entity = entity.clone();
                 menu_button(
                     "automation-who",
-                    options(&[("blocks", "Chosen agents"), ("kind", "Any agent of a kind")]),
+                    options(&[("blocks", "指定智能体"), ("kind", "某类任意智能体")]),
                     who_kind.into(),
                     false,
                     move |value, cx| entity.update(cx, |ws, cx| ws.set_who_kind(&value, cx)),
@@ -1337,7 +1329,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                         let entity = entity.clone();
                         menu_button(
                             "automation-who-all",
-                            options(&[("any", "Any of them"), ("all", "All of them")]),
+                            options(&[("any", "其中任意一个"), ("all", "全部")]),
                             (if *all { "all" } else { "any" }).into(),
                             false,
                             move |value, cx| {
@@ -1366,7 +1358,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                     });
                     popup::row(
                         ws,
-                        "Agents",
+                        "智能体",
                         div()
                             .flex()
                             .flex_col()
@@ -1389,7 +1381,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                         "automation-kind",
                         choices,
                         kind,
-                        format!("{kind} (removed)"),
+                        format!("{kind}（已移除）"),
                         &entity,
                         |a, value| {
                             if let When::Agent {
@@ -1402,13 +1394,13 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                         },
                         id,
                     );
-                    popup::row(ws, "Kind", menu).into_any_element()
+                    popup::row(ws, "类型", menu).into_any_element()
                 }
             };
             (
                 None,
                 vec![
-                    popup::row(ws, "Who", popup::line().child(who_menu)).into_any_element(),
+                    popup::row(ws, "对象", popup::line().child(who_menu)).into_any_element(),
                     choose,
                 ],
             )
@@ -1433,7 +1425,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                     toggle(
                         ws,
                         ElementId::Name("automation-failures".into()),
-                        "Failures only".into(),
+                        "仅限失败时".into(),
                         on,
                         cx,
                         move |ws, cx| {
@@ -1454,13 +1446,10 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                     )
                     .test_support(),
                 );
-            (
-                None,
-                vec![popup::row(ws, "Terminal", line).into_any_element()],
-            )
+            (None, vec![popup::row(ws, "终端", line).into_any_element()])
         }
         When::Weekly { days, .. } => {
-            let chips = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+            let chips = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"]
                 .into_iter()
                 .enumerate()
                 .map(|(i, name)| {
@@ -1499,7 +1488,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                 vec![
                     popup::row(
                         ws,
-                        "Days",
+                        "星期",
                         div().flex().flex_wrap().gap(px(4.0)).children(chips),
                     )
                     .into_any_element(),
@@ -1547,11 +1536,11 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                 div()
                     .text_size(px(SMALL))
                     .text_color(ui.title_dim)
-                    .child("29, 30 and 31 run on the last day of shorter months."),
+                    .child("29、30 和 31 日在较短的月份中会在月末最后一天运行。"),
             );
             (
                 Some(fixed(&form.time, 90.0).into_any_element()),
-                vec![popup::row(ws, "Days", days).into_any_element()],
+                vec![popup::row(ws, "日期", days).into_any_element()],
             )
         }
         When::Cron { expr } => {
@@ -1570,7 +1559,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                 .child(under.id("automation-cron-next").test_support());
             (
                 None,
-                vec![popup::row(ws, "Expression", field).into_any_element()],
+                vec![popup::row(ws, "表达式", field).into_any_element()],
             )
         }
     };
@@ -1581,10 +1570,10 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
         menu_button(
             "automation-do",
             options(&[
-                ("prompt", "Send a prompt to an agent"),
-                ("command", "Run a command"),
-                ("agent", "Start an agent"),
-                ("notify", "Notify me"),
+                ("prompt", "向智能体发送提示词"),
+                ("command", "运行命令"),
+                ("agent", "启动智能体"),
+                ("notify", "发送通知"),
             ]),
             do_kind(&a.act).into(),
             false,
@@ -1597,14 +1586,14 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
         Do::Prompt { block, .. } => vec![
             popup::row(
                 ws,
-                "Agent",
+                "智能体",
                 block_menu(
                     "automation-block",
                     {
                         // An agent event can type into the agent that fired it.
                         let mut choices = blocks(ws, a, true, cx);
                         if matches!(a.when, When::Agent { .. }) {
-                            choices.insert(0, (FIRED.into(), "The agent that fired it".into()));
+                            choices.insert(0, (FIRED.into(), "触发它的智能体".into()));
                         }
                         choices
                     },
@@ -1622,7 +1611,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
             .into_any_element(),
             popup::row(
                 ws,
-                "Prompt",
+                "提示词",
                 div()
                     .id("automation-prompt")
                     .child(Textarea::new(&form.prompt).w_full())
@@ -1636,7 +1625,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                 let entity = entity.clone();
                 menu_button(
                     "automation-command-in",
-                    options(&[("new", "A new terminal"), ("terminal", "A terminal")]),
+                    options(&[("new", "新终端"), ("terminal", "已有终端")]),
                     (if in_terminal { "terminal" } else { "new" }).into(),
                     false,
                     move |value, cx| {
@@ -1662,7 +1651,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
             let target = match terminal {
                 Some(current) => popup::row(
                     ws,
-                    "Terminal",
+                    "终端",
                     block_menu(
                         "automation-terminal",
                         blocks(ws, a, false, cx),
@@ -1677,12 +1666,12 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                         draft,
                     ),
                 ),
-                None => popup::row(ws, "Folder", Input::new(&form.folder).small()),
+                None => popup::row(ws, "文件夹", Input::new(&form.folder).small()),
             };
             vec![
-                popup::row(ws, "In", popup::line().child(place)).into_any_element(),
+                popup::row(ws, "位置", popup::line().child(place)).into_any_element(),
                 target.into_any_element(),
-                popup::row(ws, "Command", Input::new(&form.command).small()).into_any_element(),
+                popup::row(ws, "命令", Input::new(&form.command).small()).into_any_element(),
             ]
         }
         Do::Agent { agent, .. } => {
@@ -1690,12 +1679,12 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
             vec![
                 popup::row(
                     ws,
-                    "Agent",
+                    "智能体",
                     block_menu(
                         "automation-agent",
                         choices,
                         agent,
-                        format!("{agent} (removed)"),
+                        format!("{agent}（已移除）"),
                         &entity,
                         |a, value| {
                             if let Do::Agent { agent, .. } = &mut a.act {
@@ -1706,13 +1695,13 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                     ),
                 )
                 .into_any_element(),
-                popup::row(ws, "Folder", Input::new(&form.folder).small()).into_any_element(),
+                popup::row(ws, "文件夹", Input::new(&form.folder).small()).into_any_element(),
                 popup::row(
                     ws,
-                    "Model",
+                    "模型",
                     popup::line().child(fixed(&form.model, 140.0)).child(pair(
                         ws,
-                        "Effort",
+                        "推理强度",
                         fixed(&form.effort, 110.0),
                         None,
                     )),
@@ -1720,7 +1709,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                 .into_any_element(),
                 popup::row(
                     ws,
-                    "Prompt",
+                    "提示词",
                     div()
                         .id("automation-agent-prompt")
                         .child(Textarea::new(&form.agent_prompt).w_full())
@@ -1730,7 +1719,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
             ]
         }
         Do::Notify { .. } => {
-            vec![popup::row(ws, "Text", Input::new(&form.notify).small()).into_any_element()]
+            vec![popup::row(ws, "内容", Input::new(&form.notify).small()).into_any_element()]
         }
     };
 
@@ -1764,7 +1753,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
         let missing = ws.automation_target(a).err();
         let words = match (&missing, saved.is_some_and(|s| !s.on)) {
             (Some(why), _) => why.clone(),
-            (None, true) => "Next: never, it is off".to_string(),
+            (None, true) => "下次运行：从不（已关闭）".to_string(),
             (None, false) => preview_next(ws, id, a, now, cx),
         };
         Some((words, missing.is_some()))
@@ -1830,14 +1819,14 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
         .child(where_menu)
         .child(pair(
             ws,
-            "Stop after",
+            "运行满",
             fixed(&form.stop, 80.0),
-            Some("runs"),
+            Some("次后停止"),
         ))
         .children(
             a.when
                 .is_event()
-                .then(|| pair(ws, "Cooldown", fixed(&form.cooldown, 80.0), Some("minutes"))),
+                .then(|| pair(ws, "冷却时间", fixed(&form.cooldown, 80.0), Some("分钟"))),
         );
     let body = div()
         .id("automation-editor")
@@ -1850,19 +1839,19 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                 .px(px(16.0))
                 .gap(px(18.0))
                 .child(summary)
-                .child(popup::row(ws, "Name", Input::new(&form.name).small()))
+                .child(popup::row(ws, "名称", Input::new(&form.name).small()))
                 .child(
-                    popup::section(ws, "Trigger")
+                    popup::section(ws, "触发条件")
                         .child(popup::row(
                             ws,
-                            "When",
+                            "时机",
                             popup::line().child(when_menu).children(when_inline),
                         ))
                         .children(when_rows),
                 )
                 .child(
-                    popup::section(ws, "Action")
-                        .child(popup::row(ws, "Do", popup::line().child(do_menu)))
+                    popup::section(ws, "执行动作")
+                        .child(popup::row(ws, "动作", popup::line().child(do_menu)))
                         .children(do_rows)
                         .children(ws.automation_loop(a).map(|words| {
                             div()
@@ -1874,7 +1863,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
                                 .test_support()
                         })),
                 )
-                .child(popup::section(ws, "Options").child(popup::row(ws, "Where", numbers))),
+                .child(popup::section(ws, "选项").child(popup::row(ws, "位置", numbers))),
         );
 
     // Home's rule is saved at home: from another computer it turns off when the share ends, and
@@ -1884,7 +1873,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
     });
     let from_elsewhere = home.as_deref().map(|space| {
         format!(
-            "Saved from another computer, it turns off when this share ends. Save it on {} to keep it.",
+            "从其他电脑保存的规则会在本次共享结束时关闭。如需长期保留，请在 {} 上保存。",
             ws.space_named(space)
                 .and_then(|s| s.remote.as_deref())
                 .map(crate::mirror::computer_of)
@@ -1894,7 +1883,11 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
     let saving = ws.home_saving(id);
     let save = balloon::solid(
         ElementId::Name("automation-save".into()),
-        if saving { "Saving at home…" } else { "Save" },
+        if saving {
+            "正在主机上保存…"
+        } else {
+            "保存"
+        },
         None,
         ui,
         1.0,
@@ -1906,7 +1899,7 @@ pub(crate) fn editor(ws: &Workspace, id: u64, cx: &mut Context<Workspace>) -> An
     .when(saving, |el| el.opacity(0.4))
     .on_click(cx.listener(move |ws, _: &ClickEvent, _, cx| ws.save_form(id, cx)))
     .test_support();
-    let revert = balloon::ghost("automation-revert", "Revert", ui, 1.0)
+    let revert = balloon::ghost("automation-revert", "还原", ui, 1.0)
         .on_click(cx.listener(move |ws, _: &ClickEvent, _, cx| {
             ws.revert_automation(id, cx);
             ws.reload_automation_form();

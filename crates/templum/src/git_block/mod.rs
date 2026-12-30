@@ -71,7 +71,7 @@ pub(crate) const MAX_LANES: usize = 6;
 /// A lane's width, world units.
 pub(crate) const LANE_W: f32 = 12.0;
 /// The summary field's placeholder while no message is generated.
-const COMMIT_MESSAGE: &str = "Commit message";
+const COMMIT_MESSAGE: &str = "提交信息";
 /// Past this many characters a summary is longer than `git log --oneline` shows well.
 pub(crate) const SUMMARY_MAX: usize = 72;
 
@@ -121,10 +121,10 @@ impl Tab {
 
     pub fn title(self) -> &'static str {
         match self {
-            Tab::Changes => "Changes",
-            Tab::History => "History",
-            Tab::Branches => "Branches",
-            Tab::Stashes => "Stashes",
+            Tab::Changes => "更改",
+            Tab::History => "历史记录",
+            Tab::Branches => "分支",
+            Tab::Stashes => "贮藏",
         }
     }
 
@@ -327,11 +327,7 @@ pub(crate) struct Git {
 impl Git {
     pub fn new(folder: PathBuf, tab: Tab, window: &mut Window, cx: &mut Context<Workspace>) -> Git {
         let summary = cx.new(|cx| InputState::new(window, cx).placeholder(COMMIT_MESSAGE));
-        let description = cx.new(|cx| {
-            TextareaState::new(window, cx)
-                .rows(3)
-                .placeholder("Description")
-        });
+        let description = cx.new(|cx| TextareaState::new(window, cx).rows(3).placeholder("描述"));
         let (from_summary, from_description) = (summary.entity_id(), description.entity_id());
         let _enter = vec![
             cx.subscribe_in(
@@ -359,7 +355,7 @@ impl Git {
                 },
             ),
         ];
-        let search = cx.new(|cx| InputState::new(window, cx).placeholder("Search, then Enter"));
+        let search = cx.new(|cx| InputState::new(window, cx).placeholder("输入搜索内容后按 Enter"));
         let from_search = search.entity_id();
         let _search = cx.subscribe_in(
             &search,
@@ -373,13 +369,13 @@ impl Git {
                 _ => {}
             },
         );
-        let filter = cx.new(|cx| InputState::new(window, cx).placeholder("Filter branches"));
+        let filter = cx.new(|cx| InputState::new(window, cx).placeholder("筛选分支"));
         let _filter = cx.subscribe(&filter, |_, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
                 cx.notify()
             }
         });
-        let files_filter = cx.new(|cx| InputState::new(window, cx).placeholder("Filter files"));
+        let files_filter = cx.new(|cx| InputState::new(window, cx).placeholder("筛选文件"));
         let _files_filter = cx.subscribe(&files_filter, |_, _, event: &InputEvent, cx| {
             if matches!(event, InputEvent::Change) {
                 cx.notify()
@@ -409,9 +405,9 @@ impl Git {
             panel: diff_view::DiffPanel::new(),
             compare: None,
             history_panel: diff_view::DiffPanel::range(String::new())
-                .with_hint("Click a commit to see its changes"),
+                .with_hint("点击提交以查看其更改"),
             stash_panel: diff_view::DiffPanel::range(String::new())
-                .with_hint("Click a stash to see its changes"),
+                .with_hint("点击贮藏以查看其更改"),
             selected: None,
             summary,
             placeholder: COMMIT_MESSAGE.into(),
@@ -540,14 +536,13 @@ impl Git {
     /// (5 files)"; "Commit" with nothing to count (an Amend of the message alone).
     pub fn commit_label(&self) -> String {
         let (label, n) = if self.commit_all() {
-            ("Commit all changes", self.status.unstaged().len())
+            ("提交全部更改", self.status.unstaged().len())
         } else {
-            ("Commit", self.status.staged().len())
+            ("提交", self.status.staged().len())
         };
         match n {
             0 => label.to_string(),
-            1 => format!("{label} (1 file)"),
-            n => format!("{label} ({n} files)"),
+            n => format!("{label} ({n} 个文件)"),
         }
     }
 
@@ -644,7 +639,7 @@ impl Git {
     pub fn conflict_labels(&self, path: &str) -> (String, String) {
         match self.conflict_file(path).map(|d| &d.hunks[..]) {
             Some([first, second, ..]) => (first.context.clone(), second.context.clone()),
-            _ => ("HEAD".to_string(), "the other side".to_string()),
+            _ => ("HEAD".to_string(), "另一侧".to_string()),
         }
     }
 

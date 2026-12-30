@@ -21,8 +21,8 @@ const ROWS: u16 = 22;
 /// How often its transcript is read again.
 const EVERY: Duration = Duration::from_millis(250);
 /// Its first line, dim.
-const INTRO: &str = "\x1b[2mA subagent of Claude Code, read-only: what it asks is answered in its \
-                     Claude Code's block.\x1b[0m\r\n";
+const INTRO: &str =
+    "\x1b[2mClaude Code 的子智能体（只读）：它的询问请在对应的 Claude Code 区块中回答。\x1b[0m\r\n";
 /// How long a finished subagent's block stays once the person no longer reads it.
 pub(super) const CLOSES_AFTER: Duration = Duration::from_secs(60);
 /// How often a finished subagent's block is looked at.
@@ -121,7 +121,11 @@ impl Workspace {
             let center = ws.space.camera().to_world(ws.center(window));
             let rect = ws.space.spot(&Place::Near(me), size, center)?;
             let grid = chrome::grid_size(chrome::content_rect(rect).size(), ws.cell.size);
-            let name = if kind.is_empty() { "Subagent" } else { kind };
+            let name = if kind.is_empty() {
+                "子智能体"
+            } else {
+                kind
+            };
             let term = Terminal::viewer(
                 name,
                 grid,

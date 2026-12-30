@@ -421,9 +421,9 @@ impl Workspace {
                         ],
                     ),
                     close: if body.terminal().is_some() {
-                        "Close terminal"
+                        "关闭终端"
                     } else {
-                        "Close"
+                        "关闭"
                     },
                 }
             }

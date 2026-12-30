@@ -64,7 +64,7 @@ pub(crate) fn ask_folder(
     let open: Rc<Open> = Rc::new(move |folder, window, cx| {
         entity.update(cx, |ws, cx| ws.launch_agent(&id, folder, at, window, cx))
     });
-    ask_folder_for(ws, format!("Open {}", agent.title), open, window, cx);
+    ask_folder_for(ws, format!("打开 {}", agent.title), open, window, cx);
 }
 
 /// Asks for a folder: this workspace's own, the home one, the recent ones, the system's picker,
@@ -88,7 +88,7 @@ pub(crate) fn ask_folder_for(
         .cloned()
         .collect();
     let input =
-        cx.new(|cx| InputState::new(window, cx).placeholder("Or type a path, like ~/projects/app"));
+        cx.new(|cx| InputState::new(window, cx).placeholder("或输入路径，例如 ~/projects/app"));
     let typed = {
         let (open, input) = (open.clone(), input.clone());
         move |window: &mut Window, cx: &mut App| -> bool {
@@ -102,20 +102,14 @@ pub(crate) fn ask_folder_for(
             row(
                 "workspace-folder",
                 f,
-                Some("Workspace folder"),
+                Some("工作区文件夹"),
                 open.clone(),
                 ui,
             )
         });
-        let home = home.as_ref().map(|h| {
-            row(
-                "personal-space",
-                h,
-                Some("Personal space"),
-                open.clone(),
-                ui,
-            )
-        });
+        let home = home
+            .as_ref()
+            .map(|h| row("personal-space", h, Some("主目录"), open.clone(), ui));
         let rows = recent
             .iter()
             .enumerate()
@@ -136,7 +130,7 @@ pub(crate) fn ask_folder_for(
                 .hover(move |s| s.bg(ui.hover))
                 .active(move |s| s.bg(ui.pressed))
                 .child(Icon::new(IconName::FolderOpen).size(px(16.0)))
-                .child(div().text_size(px(13.0)).child("Choose a folder…"))
+                .child(div().text_size(px(13.0)).child("选择文件夹…"))
                 .on_click(move |_: &ClickEvent, window, cx| {
                     window.close_dialog(cx);
                     pick_folder(open.clone(), window, cx);
@@ -148,7 +142,7 @@ pub(crate) fn ask_folder_for(
             .confirm()
             .title(title.clone())
             .w(px(480.0))
-            .button_props(DialogButtonProps::default().ok_text("Open"))
+            .button_props(DialogButtonProps::default().ok_text("打开"))
             .child(
                 div()
                     .flex()
@@ -161,7 +155,7 @@ pub(crate) fn ask_folder_for(
                             div()
                                 .text_size(px(12.0))
                                 .text_color(ui.title_dim)
-                                .child("Recent in this workspace"),
+                                .child("此工作区最近使用"),
                         )
                         .children(rows)
                     })
@@ -291,7 +285,7 @@ pub(crate) fn ask_home_folder(
             let answered = state.clone();
             let sent = entity.update(cx, |ws, cx| {
                 if ws.space.id != space {
-                    return Err("Another workspace is shown now: nothing was done.".into());
+                    return Err("当前已切换到其他工作区，未执行操作。".into());
                 }
                 ws.remote_open_agent(
                     &agent.id,
@@ -326,7 +320,7 @@ pub(crate) fn ask_home_folder(
     };
     let input = cx.new(|cx| {
         InputState::new(window, cx).placeholder(format!(
-            "A folder on {computer}: inside the workspace's folder, or whole"
+            "{computer} 上的文件夹：工作区文件夹内的子路径或完整路径"
         ))
     });
     let typed = {
@@ -341,7 +335,7 @@ pub(crate) fn ask_home_folder(
         }
     };
     let field = input.clone();
-    let title = format!("Open {} on {computer}", agent_title);
+    let title = format!("在 {computer} 上打开 {}", agent_title);
     window.open_alert_dialog(cx, move |alert, _, _| {
         let rows: Vec<_> = folders
             .iter()
@@ -363,7 +357,7 @@ pub(crate) fn ask_home_folder(
         let status = {
             let state = state.borrow();
             if state.asking {
-                Some(format!("Asking {computer}…"))
+                Some(format!("正在向 {computer} 查询…"))
             } else {
                 state.refused.clone()
             }
@@ -373,7 +367,7 @@ pub(crate) fn ask_home_folder(
             .confirm()
             .title(title.clone())
             .w(px(480.0))
-            .button_props(DialogButtonProps::default().ok_text("Open"))
+            .button_props(DialogButtonProps::default().ok_text("打开"))
             .child(
                 div()
                     .flex()
@@ -408,7 +402,7 @@ pub(crate) fn pick_folder(open: Rc<Open>, window: &mut Window, cx: &mut App) {
         files: false,
         directories: true,
         multiple: false,
-        prompt: Some("Open".into()),
+        prompt: Some("打开".into()),
     });
     window
         .spawn(cx, async move |cx| {
@@ -421,7 +415,7 @@ pub(crate) fn pick_folder(open: Rc<Open>, window: &mut Window, cx: &mut App) {
                 Ok(Ok(None)) | Err(_) => {}
                 // No portal on Linux, for one: typing a path still works.
                 Ok(Err(err)) => {
-                    let message = format!("Couldn't open the folder picker ({err}); type a path");
+                    let message = format!("无法打开文件夹选择器（{err}）；请直接输入路径");
                     eprintln!("templum: {message}");
                     cx.update(|window, cx| {
                         show_notification(window, cx, Notification::warning(message))

@@ -32,16 +32,13 @@ const SMALL: f32 = 11.5;
 /// What a request is, as a row says it.
 fn kind(wait: &Wait) -> String {
     match &wait.what {
-        Waiting::Question { ask, .. } if ask.plan.is_some() => "a plan".into(),
-        Waiting::Question { ask, .. } => match ask.questions.len() {
-            1 => "a question".into(),
-            n => format!("{n} questions"),
-        },
+        Waiting::Question { ask, .. } if ask.plan.is_some() => "一项计划".into(),
+        Waiting::Question { ask, .. } => format!("{} 个问题", ask.questions.len()),
         Waiting::Allow { then } => match then {
-            Approved::Connect { .. } => "a request to connect".into(),
-            Approved::RemoveWorktree { .. } => "a request to delete a worktree".into(),
-            Approved::MergeWorktree { .. } => "a request to merge a worktree".into(),
-            Approved::Remote { .. } => "a request".into(),
+            Approved::Connect { .. } => "连接请求".into(),
+            Approved::RemoveWorktree { .. } => "删除 worktree 请求".into(),
+            Approved::MergeWorktree { .. } => "合并 worktree 请求".into(),
+            Approved::Remote { .. } => "一项请求".into(),
         },
         Waiting::Turn { .. } | Waiting::Event { .. } => String::new(),
     }
@@ -50,10 +47,10 @@ fn kind(wait: &Wait) -> String {
 /// How long a request has waited: "now", "2m", "1h", "3d".
 pub(crate) fn age(waited: Duration) -> String {
     match waited.as_secs() {
-        0..60 => "now".into(),
-        s @ 60..3600 => format!("{}m", s / 60),
-        s @ 3600..86_400 => format!("{}h", s / 3600),
-        s => format!("{}d", s / 86_400),
+        0..60 => "刚刚".into(),
+        s @ 60..3600 => format!("{}分钟", s / 60),
+        s @ 3600..86_400 => format!("{}小时", s / 3600),
+        s => format!("{}天", s / 86_400),
     }
 }
 
@@ -79,9 +76,8 @@ fn asker(ws: &Workspace, wait: &Wait) -> String {
 /// What the header says under "Requests": how many wait.
 pub(crate) fn waiting_words(count: usize) -> String {
     match count {
-        0 => "Nothing waits for you".to_string(),
-        1 => "1 request waits for your answer".to_string(),
-        n => format!("{n} requests wait for your answer"),
+        0 => "暂无待处理请求".to_string(),
+        n => format!("{n} 项请求等待回复"),
     }
 }
 
@@ -108,7 +104,7 @@ pub(crate) fn popup(
             ws,
             "inbox",
             popup::tile(IconName::CircleQuestionMark, yellow),
-            "Requests",
+            "请求",
             Some(popup::subtitle(ws, waiting_words(ws.inbox().len()))),
             Vec::new(),
             cx,
@@ -129,7 +125,7 @@ pub(crate) fn popup(
                         .items_center()
                         .justify_center()
                         .text_color(ui.title_dim)
-                        .child("Nothing waits for you")
+                        .child("暂无待处理请求")
                         .test_support()
                         .into_any_element(),
                 }),
@@ -268,7 +264,7 @@ fn detail(ws: &Workspace, wait: &Wait, w: f32, h: f32, cx: &mut Context<Workspac
                 .child(asker(ws, wait)),
         )
         .children(ws.asker(wait).is_some().then(|| {
-            balloon::ghost("inbox-go", "Go to terminal", ui, 1.0)
+            balloon::ghost("inbox-go", "前往终端", ui, 1.0)
                 .flex_shrink_0()
                 .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
                     ws.go_to_request(key, window, cx)
@@ -283,13 +279,13 @@ fn detail(ws: &Workspace, wait: &Wait, w: f32, h: f32, cx: &mut Context<Workspac
             .flex_col()
             .gap(px(6.0))
             .when_some(why.card, |el, (id, title)| {
-                el.child(popup::row(ws, "Working on", text(format!("#{id} {title}"))))
+                el.child(popup::row(ws, "正在处理", text(format!("#{id} {title}"))))
             })
             .when_some(why.task, |el, task| {
-                el.child(popup::row(ws, "Handed", text(task)))
+                el.child(popup::row(ws, "委派任务", text(task)))
             })
             .when_some(why.agent, |el, said| {
-                el.child(popup::row(ws, "The agent says", text(said)))
+                el.child(popup::row(ws, "智能体说明", text(said)))
             })
             .test_support()
     });
@@ -300,10 +296,10 @@ fn detail(ws: &Workspace, wait: &Wait, w: f32, h: f32, cx: &mut Context<Workspac
         .p(px(12.0))
         .rounded(px(8.0))
         .bg(ui.card)
-        .child(popup::row(ws, "From", from))
+        .child(popup::row(ws, "来源", from))
         .child(popup::row(
             ws,
-            "Where",
+            "位置",
             one_line(where_words(folder.as_deref(), &ws.space.name)).text_color(ui.title_dim),
         ))
         .children(why);
@@ -408,8 +404,8 @@ pub(crate) fn dim(ws: &Workspace, text: String) -> Div {
 /// What the notice says: that its agent waits, and how many requests when several.
 pub(crate) fn notice_text(count: usize) -> String {
     match count {
-        1 => "Waiting for your answer".to_string(),
-        count => format!("Waiting for your answer · {count}"),
+        1 => "等待你的回复".to_string(),
+        count => format!("等待你的回复 · {count}"),
     }
 }
 
@@ -546,7 +542,7 @@ pub(crate) fn button(ws: &Workspace, pulse: f32, size: f32, cx: &mut Context<Wor
                         .size(px(16.0))
                         .text_color(if pulse > 0.0 { waiting } else { ui.title }),
                 )
-                .tooltip(|window, cx| Tooltip::new("Requests").build(window, cx))
+                .tooltip(|window, cx| Tooltip::new("请求").build(window, cx))
                 .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| ws.toggle_inbox(window, cx)))
                 .test_support(),
         )

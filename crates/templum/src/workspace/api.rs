@@ -834,12 +834,7 @@ impl Workspace {
         let inside = dunce::canonicalize(place)
             .ok()
             .is_some_and(|real| roots.iter().any(|root| real.starts_with(root)));
-        (!inside).then(|| {
-            format!(
-                "{} is outside the workspaces it was saved for",
-                place.display()
-            )
-        })
+        (!inside).then(|| format!("{} 超出其保存时所属的工作区范围", place.display()))
     }
 
     /// Whether the automation `a` was saved through the API by a token that is revoked or expired
@@ -1085,7 +1080,7 @@ impl Workspace {
             }
         })?;
         let (Some(store), Some(data)) = (self.api.store.as_ref(), self.data_dir.clone()) else {
-            return Err("There is no data folder.".into());
+            return Err("没有数据文件夹。".into());
         };
         if let Some(problem) = store::share_problem(&store.settings, way, &address) {
             return Err(problem.into());
@@ -1095,7 +1090,7 @@ impl Workspace {
             Way::Pinned => {
                 let host = address.trim();
                 if host.is_empty() || host.contains("://") {
-                    return Err("Give Directly's address as host:port.".into());
+                    return Err("请以 主机:端口 的格式填写直连地址。".into());
                 }
                 let cert = templum_api::tls::own(&data)?;
                 (
@@ -1111,8 +1106,8 @@ impl Workspace {
             pin.as_deref(),
         ))
         // Whatever is wrong is this address's: the mirror's sentences are for a code pasted there.
-        .map_err(|_| "Templum can't make a code for this address.".to_string())?;
-        let store = self.api.store.as_mut().ok_or("There is no data folder.")?;
+        .map_err(|_| "Templum 无法为此地址生成连接码。".to_string())?;
+        let store = self.api.store.as_mut().ok_or("没有数据文件夹。")?;
         let share = Share {
             workspace: space,
             way,
@@ -1312,7 +1307,7 @@ impl Workspace {
             let wrote = pem.and_then(|pem| std::fs::write(&path, pem));
             ws.update_in(cx, |_, window, cx| {
                 if let Err(error) = wrote {
-                    let message = format!("Couldn't save the certificate: {error}");
+                    let message = format!("无法保存证书：{error}");
                     show_notification(window, cx, Notification::warning(message));
                 }
             })
@@ -1377,7 +1372,7 @@ impl Workspace {
         workspaces: Option<Vec<String>>,
         cx: &mut Context<Self>,
     ) -> Result<(), String> {
-        let store = self.api.store.as_mut().ok_or("There is no data folder.")?;
+        let store = self.api.store.as_mut().ok_or("没有数据文件夹。")?;
         let text = store.mint(name, scope, expires, workspaces, now_secs())?;
         self.api.shown = Some(text);
         self.tokens_changed(cx);
@@ -1443,18 +1438,18 @@ impl Workspace {
             };
             let on = rule.on;
             let rule = match rule.name.as_str() {
-                "" => format!("Automation {id}"),
-                name => format!("Automation {name}"),
+                "" => format!("自动化 {id}"),
+                name => format!("自动化“{name}”"),
             };
             let token = names.get(&token).cloned().unwrap_or_default();
             // One the token had turned off itself is told of too, and stays off.
             let said = if on {
                 self.set_automation_on(id, false, cx);
-                "was turned off"
+                "已关闭"
             } else {
-                "stays off"
+                "保持关闭"
             };
-            self.api_say(format!("{rule}, saved by token '{token}', {said}."), cx);
+            self.api_say(format!("由令牌“{token}”保存的{rule}{said}。"), cx);
         }
     }
 

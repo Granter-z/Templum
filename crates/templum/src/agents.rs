@@ -259,7 +259,7 @@ impl AgentEntry {
             None if model.is_none() && effort.is_none() => String::new(),
             None => {
                 return Err(format!(
-                    "Templum doesn't give {} a model or an effort: it is one of your own agents.",
+                    "Templum 无法为 {} 指定模型或推理强度：这是你的自定义智能体。",
                     self.title
                 ));
             }
@@ -439,12 +439,12 @@ pub(crate) fn is_command_word(id: &str) -> bool {
 /// Rules 1 and 2 of docs/specs/accounts.md, Its name: a word, not one of Templum's.
 fn word_problem(id: &str) -> Option<String> {
     if !is_command_word(id) {
-        return Some("Use lowercase letters, digits, - and _, starting with a letter".into());
+        return Some("请使用小写字母、数字、- 和 _，且以字母开头".into());
     }
     if Agent::from_name(id).is_some() {
-        return Some(format!("{id} is one of Templum's agents"));
+        return Some(format!("{id} 是 Templum 内置智能体"));
     }
-    (id == "templum").then(|| "templum is Templum's own command".into())
+    (id == "templum").then(|| "templum 是 Templum 自身的命令".into())
 }
 
 /// Rules 4 to 6: not a word of a shell, nor a command of the computer (a program `program` finds,
@@ -456,7 +456,7 @@ fn computer_problem(
     program: &dyn Fn(&str) -> Option<PathBuf>,
 ) -> Option<String> {
     if SHELL_WORDS.contains(&id) {
-        return Some(format!("{id} is a word of your shell"));
+        return Some(format!("{id} 是 shell 的保留关键字"));
     }
     let own = |path: &Path| data.is_some_and(|d| command::is_own(path, id, d));
     let kept = |dir: &Path| -> Option<PathBuf> {
@@ -479,7 +479,7 @@ fn computer_problem(
     let taken = program(id)
         .filter(|path| !own(path))
         .or_else(|| commands.and_then(kept))?;
-    Some(format!("{id} is already a command: {}", taken.display()))
+    Some(format!("{id} 已是系统命令：{}", taken.display()))
 }
 
 /// What keeps `id` from being the command of an account of config.toml: rules 1, 2, 4, 5 and 6
@@ -504,15 +504,13 @@ pub(crate) fn name_problem(
     program: impl Fn(&str) -> Option<PathBuf>,
 ) -> Option<String> {
     word_problem(name)
-        .or_else(|| {
-            taken(name).then(|| format!("{name} is already an agent or an account in Templum"))
-        })
+        .or_else(|| taken(name).then(|| format!("{name} 已是 Templum 中的智能体或账号")))
         .or_else(|| computer_problem(name, data, commands, &program))
         .or_else(|| {
             let left = data?.join("accounts").join(name);
             left.symlink_metadata().is_ok().then(|| {
                 format!(
-                    "Templum still keeps a folder for {name} ({}): choose another name",
+                    "Templum 仍保留着 {name} 的文件夹（{}）：请换一个名称",
                     tilde(&left)
                 )
             })
@@ -548,11 +546,11 @@ pub(crate) fn make_command(
     data: Option<&Path>,
 ) -> (Result<PathBuf, String>, Option<String>) {
     let Some(account) = &entry.account else {
-        return (Err(format!("{} isn't an account", entry.title)), None);
+        return (Err(format!("{} 不是账号", entry.title)), None);
     };
     let id = entry.id.as_str();
     let (Some(dir), Some(data)) = (commands_dir(), data) else {
-        return (Err("Templum has no folder for commands".into()), None);
+        return (Err("Templum 没有可用于存放命令的文件夹".into()), None);
     };
     if let Some(why) = command_problem(id, Some(data), Some(&dir), locate) {
         return (Err(why), None);
@@ -580,10 +578,7 @@ pub(crate) fn make_command(
             })),
             None,
         ),
-        Err(e) => (
-            Err(e.to_string()),
-            Some(format!("Couldn't make the command {id}: {e}")),
-        ),
+        Err(e) => (Err(e.to_string()), Some(format!("无法创建命令 {id}：{e}"))),
     }
 }
 
@@ -776,9 +771,9 @@ impl Draft {
     /// Why it can't be saved, if it can't.
     pub fn problem(&self) -> Option<&'static str> {
         if self.name.trim().is_empty() {
-            Some("An agent needs a name")
+            Some("智能体需要名称")
         } else if self.command.trim().is_empty() {
-            Some("An agent needs a command")
+            Some("智能体需要启动命令")
         } else {
             None
         }
@@ -1344,7 +1339,7 @@ mod tests {
 
     #[test]
     fn a_name_must_be_a_lowercase_word() {
-        let rule = "Use lowercase letters, digits, - and _, starting with a letter";
+        let rule = "请使用小写字母、数字、- 和 _，且以字母开头";
         let long = "a".repeat(33);
         for bad in [
             "Claudinho",
@@ -1370,20 +1365,17 @@ mod tests {
     #[test]
     fn a_name_isnt_an_agent_a_shell_word_nor_taken() {
         let p = |n: &str| name_problem(n, |x| x == "claudio", None, None, |_| None);
-        assert_eq!(
-            p("claude").as_deref(),
-            Some("claude is one of Templum's agents")
-        );
+        assert_eq!(p("claude").as_deref(), Some("claude 是 Templum 内置智能体"));
         assert_eq!(
             p("templum").as_deref(),
-            Some("templum is Templum's own command")
+            Some("templum 是 Templum 自身的命令")
         );
         assert_eq!(
             p("claudio").as_deref(),
-            Some("claudio is already an agent or an account in Templum")
+            Some("claudio 已是 Templum 中的智能体或账号")
         );
         for word in ["cd", "source", "end", "test", "coproc"] {
-            assert_eq!(p(word), Some(format!("{word} is a word of your shell")));
+            assert_eq!(p(word), Some(format!("{word} 是 shell 的保留关键字")));
         }
     }
 
@@ -1395,16 +1387,13 @@ mod tests {
         let found = |n: &str| (n == "gh2").then(|| PathBuf::from("/usr/bin/gh2"));
         let p = |n: &str| name_problem(n, |_| false, Some(data), Some(commands), found);
         // A program found: its path.
-        assert_eq!(
-            p("gh2").as_deref(),
-            Some("gh2 is already a command: /usr/bin/gh2")
-        );
+        assert_eq!(p("gh2").as_deref(), Some("gh2 已是系统命令：/usr/bin/gh2"));
         // A file of the commands folder: its path.
         std::fs::write(commands.join("claudinho"), "#!/bin/sh\n").unwrap();
         assert_eq!(
             p("claudinho"),
             Some(format!(
-                "claudinho is already a command: {}",
+                "claudinho 已是系统命令：{}",
                 commands.join("claudinho").display()
             ))
         );
@@ -1420,11 +1409,7 @@ mod tests {
             home: None,
         };
         write(commands, &of("claudio", Path::new("/x"))).unwrap();
-        assert!(
-            p("claudio")
-                .unwrap()
-                .starts_with("claudio is already a command: ")
-        );
+        assert!(p("claudio").unwrap().starts_with("claudio 已是系统命令："));
         // Its own, also when the program lookup finds that very file.
         write(commands, &of("claudia", data)).unwrap();
         let finds_file = |n: &str| Some(commands.join(n)).filter(|f| f.exists());
@@ -1448,7 +1433,7 @@ mod tests {
         assert_eq!(
             problem,
             Some(format!(
-                "Templum still keeps a folder for claudinho ({}): choose another name",
+                "Templum 仍保留着 claudinho 的文件夹（{}）：请换一个名称",
                 tilde(&kept)
             ))
         );
@@ -1464,7 +1449,7 @@ mod tests {
         assert!(command_problem("Work", None, None, |_| None).is_some());
         assert_eq!(
             command_problem("test", None, None, |_| None).as_deref(),
-            Some("test is a word of your shell")
+            Some("test 是 shell 的保留关键字")
         );
     }
 
@@ -1742,7 +1727,7 @@ mod tests {
                 ..mine
             }
             .problem(),
-            Some("An agent needs a command")
+            Some("智能体需要启动命令")
         );
     }
 

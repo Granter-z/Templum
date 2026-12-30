@@ -68,7 +68,7 @@ pub(crate) fn render(
                 }),
         )
         .when(at_home, |el| el.child(shown_bar(ui.accent)))
-        .tooltip(|window, cx| Tooltip::new("Home").build(window, cx))
+        .tooltip(|window, cx| Tooltip::new("主页").build(window, cx))
         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| ws.show_home(window, cx)))
         .test_support();
     let plus = div()
@@ -88,7 +88,7 @@ pub(crate) fn render(
                 .size(px(16.0))
                 .text_color(ui.title),
         )
-        .tooltip(|window, cx| Tooltip::new("New workspace").build(window, cx))
+        .tooltip(|window, cx| Tooltip::new("新建工作区").build(window, cx))
         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| ws.add_space(window, cx)))
         .test_support();
     let connect = div()
@@ -106,7 +106,7 @@ pub(crate) fn render(
                 .size(px(16.0))
                 .text_color(ui.title),
         )
-        .tooltip(|window, cx| Tooltip::new("Connect to a Templum…").build(window, cx))
+        .tooltip(|window, cx| Tooltip::new("连接到 Templum…").build(window, cx))
         .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| ws.connect_templum(window, cx)))
         .test_support();
     let open = ws.git_open && ws.space.git.is_some();
@@ -215,7 +215,7 @@ fn tile(ws: &Workspace, i: usize, space: &Space, cx: &mut Context<Workspace>) ->
     let name = SharedString::from(if let Some(remote) = space.remote.as_deref() {
         crate::mirror::tile_tip(&space.name, remote)
     } else if space.stopped {
-        format!("{} (stopped)", space.name)
+        format!("{}（已停止）", space.name)
     } else {
         space.name.clone()
     });

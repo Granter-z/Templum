@@ -101,7 +101,7 @@ impl Workspace {
         }
         if let Some(Err(e)) = sent {
             self.kill_engine();
-            let why = format!("Claude Code stopped: {e}. Your next message starts it again.");
+            let why = format!("Claude Code 已停止：{e}。发送下一条消息将重新启动。");
             self.templum_agent.conversation.ended(&why);
             self.deny_waiting(STOPPED, cx);
             self.save_conversation();
@@ -163,16 +163,16 @@ impl Workspace {
         let data = self
             .data_dir
             .clone()
-            .ok_or("Templum runs without its data folder: the Templum Agent needs one.")?;
+            .ok_or("Templum 当前没有数据文件夹：Templum 智能体需要数据文件夹才能运行。")?;
         let bus = self
             .bus
             .as_ref()
-            .ok_or("Templum's bus isn't running: the Templum Agent can't reach the canvas.")?
+            .ok_or("Templum 总线未运行：Templum 智能体无法访问画布。")?
             .env
             .clone();
         let dir = data.join("agent");
         let mcp_file = claude::write_mcp(&dir, &templum_in(&data))
-            .map_err(|e| format!("Couldn't write {}: {e}", dir.join("mcp.json").display()))?;
+            .map_err(|e| format!("无法写入 {}：{e}", dir.join("mcp.json").display()))?;
         let session = match &self.templum_agent.conversation.session {
             Some(session) => Session::Resume(session.clone()),
             None => Session::New(uuid::Uuid::new_v4().to_string()),
@@ -205,7 +205,7 @@ impl Workspace {
             }
             None => Launch {
                 program: templum_terminal::locate("claude")
-                    .ok_or("Claude Code isn't installed: Templum can't find claude.")?,
+                    .ok_or("未安装 Claude Code：Templum 找不到 claude。")?,
                 args,
                 cwd: dir,
                 env,
@@ -214,7 +214,7 @@ impl Workspace {
         };
         let (lines, mut read) = futures::channel::mpsc::unbounded();
         let engine =
-            Engine::start(&launch, lines).map_err(|e| format!("Claude Code didn't start: {e}"))?;
+            Engine::start(&launch, lines).map_err(|e| format!("Claude Code 启动失败：{e}"))?;
         let agent = &mut self.templum_agent;
         agent.resuming = matches!(options.session, Session::Resume(_)).then(Vec::new);
         agent.secret = secret;
@@ -324,9 +324,8 @@ impl Workspace {
                         .iter()
                         .rev()
                         .find(|l| !l.trim().is_empty())
-                        .map_or("its process ended".to_string(), |l| l.trim().to_string());
-                    let why =
-                        format!("Claude Code stopped: {last}. Your next message starts it again.");
+                        .map_or("进程已结束".to_string(), |l| l.trim().to_string());
+                    let why = format!("Claude Code 已停止：{last}。发送下一条消息将重新启动。");
                     self.templum_agent.conversation.ended(&why);
                     self.deny_waiting(STOPPED, cx);
                     self.save_conversation();
@@ -345,7 +344,7 @@ impl Workspace {
         conversation.session = None;
         // The new session's running total starts again.
         conversation.spent = 0.0;
-        conversation.note("The old session is gone; a new one started.");
+        conversation.note("旧会话已失效，已开始新会话。");
         for text in given {
             self.tell_engine(&text, cx);
         }
@@ -434,7 +433,7 @@ impl Workspace {
         }
         let agent = &mut self.templum_agent;
         agent.conversation = Conversation::new(&self.config.templum_agent.agent);
-        agent.conversation.note("New conversation.");
+        agent.conversation.note("新对话。");
         agent.grants.clear();
         agent.expanded.clear();
         agent.rows_h.set(0.0);

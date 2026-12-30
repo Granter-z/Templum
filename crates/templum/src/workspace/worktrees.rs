@@ -195,7 +195,7 @@ pub(super) fn listed(files: &[String]) -> String {
     const SHOWN: usize = 5;
     let mut said = files[..files.len().min(SHOWN)].join(", ");
     if files.len() > SHOWN {
-        said.push_str(&format!(" and {} more", files.len() - SHOWN));
+        said.push_str(&format!(" 等其余 {} 个", files.len() - SHOWN));
     }
     said
 }

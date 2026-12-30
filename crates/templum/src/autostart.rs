@@ -7,7 +7,7 @@ use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::Command;
 
-const COMMENT: &str = "An infinite canvas of terminals and AI agents";
+const COMMENT: &str = "专为终端与 AI 智能体打造的无限画布";
 /// macOS's label, and the start of the file's name; `--dev` adds `.dev`.
 const LABEL: &str = "io.github.kingdaswinx.templum";
 const RUN_KEY: &str = r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
@@ -203,7 +203,7 @@ impl Autostart {
     /// there is no error.
     pub fn set(&self, on: bool) -> Result<(), String> {
         if on && self.launch.temporary {
-            return Err("Move Templum to Applications first".into());
+            return Err("请先将 Templum 移至「应用程序」文件夹".into());
         }
         match (&self.place, on) {
             (Place::Desktop(path) | Place::Agent(path), true) => {
@@ -429,7 +429,7 @@ fn reg(args: &[String]) -> Option<String> {
 
 /// `reg` for a change, with the reason it failed.
 fn reg_ok(args: &[String]) -> Result<(), String> {
-    let output = run_reg(args).map_err(|e| format!("couldn't run reg.exe: {e}"))?;
+    let output = run_reg(args).map_err(|e| format!("无法运行 reg.exe：{e}"))?;
     if output.status.success() {
         return Ok(());
     }
@@ -437,7 +437,7 @@ fn reg_ok(args: &[String]) -> Result<(), String> {
     Err(said
         .lines()
         .find(|l| !l.trim().is_empty())
-        .unwrap_or("reg.exe failed")
+        .unwrap_or("reg.exe 执行失败")
         .trim()
         .to_string())
 }
@@ -510,7 +510,7 @@ mod tests {
         assert_eq!(
             desktop_entry(&launch("/home/a/.local/bin/templum", false)),
             "[Desktop Entry]\nType=Application\nName=Templum\n\
-             Comment=An infinite canvas of terminals and AI agents\n\
+             Comment=专为终端与 AI 智能体打造的无限画布\n\
              Exec=\"/home/a/.local/bin/templum\"\nTryExec=/home/a/.local/bin/templum\n\
              Icon=templum\nTerminal=false\nX-GNOME-Autostart-enabled=true\n"
         );
@@ -773,7 +773,7 @@ mod tests {
         entry.launch.temporary = true;
         assert_eq!(
             entry.set(true),
-            Err("Move Templum to Applications first".into())
+            Err("请先将 Templum 移至「应用程序」文件夹".into())
         );
         assert!(!entry.is_on());
         // Taking an entry away is always allowed.

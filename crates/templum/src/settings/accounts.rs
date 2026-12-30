@@ -57,13 +57,13 @@ pub(super) fn accounts(
             div()
                 .text_size(px(15.0))
                 .font_weight(FontWeight::SEMIBOLD)
-                .child("Accounts"),
+                .child("账号"),
         )
         .child(
             div()
                 .text_size(px(12.0))
                 .text_color(ui.title_dim)
-                .child("Another login of an agent, opened by its own command."),
+                .child("智能体的另一个登录账号，通过独立命令启动。"),
         )
         .children(with_command.and_then(|id| path_note(ui, id)))
         .when(!rows.is_empty(), |el| el.child(super::card(ui, rows)))
@@ -83,7 +83,7 @@ pub(super) fn accounts(
                 .hover(move |s| s.bg(ui.hover))
                 .active(move |s| s.bg(ui.pressed))
                 .child(Icon::new(IconName::Plus).size(px(14.0)))
-                .child("Add an account")
+                .child("添加账号")
                 .on_click(cx.listener(|ws, _: &ClickEvent, window, cx| {
                     account_dialog(ws, None, window, cx)
                 }))
@@ -110,7 +110,7 @@ fn path_note(ui: Ui, id: &str) -> Option<AnyElement> {
     };
     Some(if cfg!(windows) {
         note(format!(
-            "Add %USERPROFILE%\\.local\\bin to your Path to use {id} outside Templum."
+            "将 %USERPROFILE%\\.local\\bin 添加到环境变量 Path 中，即可在 Templum 之外使用 {id}。"
         ))
         .into_any_element()
     } else {
@@ -120,7 +120,7 @@ fn path_note(ui: Ui, id: &str) -> Option<AnyElement> {
             .flex_col()
             .gap(px(4.0))
             .child(note(format!(
-                "Add this to your shell's startup file to use {id} outside Templum:"
+                "将以下内容添加到 Shell 启动文件中，即可在 Templum 之外使用 {id}："
             )))
             .child(
                 div().text_size(px(11.0)).child(
@@ -152,8 +152,8 @@ fn account_row(ws: &Workspace, entity: &Entity<Workspace>, entry: &AgentEntry) -
     let account = entry.account.as_ref().expect("an account");
     let agent = agent_title(&ws.agents, account.kind);
     let description = match ws.commands.get(&id) {
-        Some(Ok(_)) => format!("{agent} · type {id} in any terminal"),
-        Some(Err(why)) => format!("{agent} · no command: {why}"),
+        Some(Ok(_)) => format!("{agent} · 在任意终端中输入 {id} 启动"),
+        Some(Err(why)) => format!("{agent} · 无命令：{why}"),
         None => agent,
     };
     let description = super::agents::with_shell(
@@ -190,7 +190,7 @@ fn account_row(ws: &Workspace, entity: &Entity<Workspace>, entry: &AgentEntry) -
     };
     let log_in = {
         let (e, id) = (entity.clone(), id.clone());
-        pill(format!("log-in-{id}"), "Log in")
+        pill(format!("log-in-{id}"), "登录")
             .on_click(move |_: &ClickEvent, window, cx| {
                 let id = id.clone();
                 e.update(cx, |ws, cx| {
@@ -202,7 +202,7 @@ fn account_row(ws: &Workspace, entity: &Entity<Workspace>, entry: &AgentEntry) -
     };
     let edit = {
         let (e, entry) = (entity.clone(), entry.clone());
-        pill(format!("edit-account-{id}"), "Edit")
+        pill(format!("edit-account-{id}"), "编辑")
             .on_click(move |_: &ClickEvent, window, cx| {
                 let entry = entry.clone();
                 e.update(cx, |ws, cx| account_dialog(ws, Some(entry), window, cx))
@@ -229,9 +229,7 @@ fn override_notes(kind: &Kind, agent: &str, set: impl Fn(&str) -> bool) -> Vec<S
         .iter()
         .filter(|name| set(name))
         .map(|name| {
-            format!(
-                "{name} is set in your environment: {agent} uses it whatever this account's login."
-            )
+            format!("环境中已设置 {name}：无论此账号使用何种登录方式，{agent} 都会优先使用该变量。")
         })
         .collect()
 }
@@ -540,7 +538,7 @@ impl Render for Form {
                             .flex()
                             .flex_col()
                             .gap(px(6.0))
-                            .child(label("Agent"))
+                            .child(label("智能体"))
                             .child(menu_button(
                                 "account-agent",
                                 options,
@@ -555,10 +553,10 @@ impl Render for Form {
             Some(entry) => {
                 let command = match &self.command {
                     Some(Ok(path)) => {
-                        format!("Type {} in any terminal ({})", entry.id, tilde(path))
+                        format!("在任意终端中输入 {} 启动（{}）", entry.id, tilde(path))
                     }
-                    Some(Err(why)) => format!("No command: {why}"),
-                    None => "No command".to_string(),
+                    Some(Err(why)) => format!("无命令：{why}"),
+                    None => "无命令".to_string(),
                 };
                 let folder = entry
                     .account
@@ -571,7 +569,7 @@ impl Render for Form {
                             .flex()
                             .flex_col()
                             .gap(px(6.0))
-                            .child(label("Command"))
+                            .child(label("命令"))
                             .child(
                                 div()
                                     .id("account-command")
@@ -585,7 +583,7 @@ impl Render for Form {
                             .flex()
                             .flex_col()
                             .gap(px(6.0))
-                            .child(label("Folder"))
+                            .child(label("文件夹"))
                             .child(div().text_size(px(13.0)).child(folder)),
                     )
                     .child(self.shell_field(&form));
@@ -666,16 +664,16 @@ impl Form {
                     .flex()
                     .flex_wrap()
                     .text_color(ui.title_dim)
-                    .child("Type ")
+                    .child("在任意终端中输入 ")
                     .child(div().text_color(ui.accent).child(typed))
-                    .child(format!(" in any terminal to open {agent} on this account.")),
+                    .child(format!(" 即可使用此账号打开 {agent}。")),
             )
         };
         div()
             .flex()
             .flex_col()
             .gap(px(6.0))
-            .child(div().text_size(px(12.0)).text_color(ui.title).child("Name"))
+            .child(div().text_size(px(12.0)).text_color(ui.title).child("名称"))
             .child(
                 div()
                     .id("account-name")
@@ -705,10 +703,10 @@ impl Form {
             (
                 Setup::Same,
                 "account-setup-same",
-                format!("Same as {agent}"),
+                format!("与 {agent} 相同"),
             ),
-            (Setup::Fresh, "account-setup-fresh", "Fresh".to_string()),
-            (Setup::Custom, "account-setup-custom", "Custom".to_string()),
+            (Setup::Fresh, "account-setup-fresh", "全新配置".to_string()),
+            (Setup::Custom, "account-setup-custom", "自定义".to_string()),
         ]
         .into_iter()
         .map(|(setup, id, text)| {
@@ -727,17 +725,15 @@ impl Form {
             Setup::Same => {
                 let own = tilde(&own_state(kind, &self.agents).unwrap_or_default());
                 let mut text = format!(
-                    "Everything but the login is your {agent}'s ({own}): settings, skills, plugins, sessions…"
+                    "除登录凭据外，其余均共享 {agent} 的配置（{own}）：设置、技能、插件、会话等…"
                 );
                 if !files_share && kind.items.iter().any(|i| !i.paths[0].ends_with('/')) {
-                    text.push_str(
-                        " Files stay its own: Windows shares them only with Developer Mode.",
-                    );
+                    text.push_str(" 文件保持独立：Windows 需开启开发者模式才能共享文件。");
                 }
                 text
             }
-            Setup::Fresh => format!("It starts empty: nothing shared with your {agent}."),
-            Setup::Custom => "Choose item by item.".to_string(),
+            Setup::Fresh => format!("从空白状态开始：不与 {agent} 共享任何内容。"),
+            Setup::Custom => "逐项选择共享方式。".to_string(),
         };
         div()
             .flex()
@@ -747,7 +743,7 @@ impl Form {
                 div()
                     .text_size(px(12.0))
                     .text_color(ui.title)
-                    .child("Setup"),
+                    .child("配置方式"),
             )
             .child(strip(ui).children(segments))
             .child(
@@ -773,7 +769,7 @@ impl Form {
         let sources = self.sources();
         let source_label = |id: &str| {
             if id == kind.agent {
-                format!("{agent}: its own folder")
+                format!("{agent}：自身文件夹")
             } else {
                 self.agents
                     .iter()
@@ -792,11 +788,11 @@ impl Form {
                 .items_center()
                 .justify_between()
                 .gap(px(8.0))
-                .child(div().text_size(px(13.0)).child("Share everything with"))
+                .child(div().text_size(px(13.0)).child("全部共享自"))
                 .child(menu_button(
                     "account-share-all",
                     everyone.clone(),
-                    "Choose…".into(),
+                    "请选择…".into(),
                     false,
                     move |to, cx| {
                         f.update(cx, |f, cx| {
@@ -824,7 +820,7 @@ impl Form {
             // Why it can't be chosen goes under its paths, with the room of the row (beside them it
             // took all of it: the item's words broke at each letter); else its list, at the right.
             let (why, choice) = if let Some(target) = self.theirs.get(item.key) {
-                (Some(format!("Linked by you to {}", tilde(target))), None)
+                (Some(format!("已由你链接至 {}", tilde(target))), None)
             } else if file && !files_share {
                 (
                     Some(templum_usage::accounts::NO_FILE_LINKS.to_string()),
@@ -833,7 +829,7 @@ impl Form {
             } else {
                 let f = form.clone();
                 let key = item.key;
-                let options = std::iter::once(("".into(), "Own".into()))
+                let options = std::iter::once(("".into(), "独立".into()))
                     .chain(everyone.iter().cloned())
                     .collect();
                 let list = menu_button(
@@ -877,7 +873,7 @@ impl Form {
                             .min_w(px(0.0))
                             .child(div().text_size(px(13.0)).child(item.label))
                             .child(note(if waiting {
-                                format!("{paths} · Shared once {agent} writes one")
+                                format!("{paths} · 待 {agent} 创建后自动共享")
                             } else {
                                 paths
                             }))
@@ -912,11 +908,9 @@ fn ask_delete(ws: &gpui_kit::WeakEntity<Workspace>, id: &str, window: &mut Windo
         return;
     };
     let mut lines = vec![if account.chosen {
-        format!("Its folder {} stays.", tilde(&account.folder))
+        format!("其文件夹 {} 将保留。", tilde(&account.folder))
     } else {
-        "Its folder is deleted: its login and everything it doesn't share. What it shares stays \
-         where it is."
-            .to_string()
+        "其文件夹将被删除，包括登录凭据与所有未共享的内容。已共享的内容将保留在原处。".to_string()
     }];
     let keychain = match account.kind.keychain {
         templum_usage::accounts::Keychain::Always => true,
@@ -924,22 +918,19 @@ fn ask_delete(ws: &gpui_kit::WeakEntity<Workspace>, id: &str, window: &mut Windo
         templum_usage::accounts::Keychain::Never => false,
     };
     if keychain {
-        lines.push(
-            "Its login stays in the system's keychain: run /logout in it first to remove it."
-                .to_string(),
-        );
+        lines.push("其登录凭据仍保留在系统钥匙串中：请先在其中运行 /logout 以移除。".to_string());
     }
     if ws
         .upgrade()
         .is_some_and(|ws| ws.read(cx).command_removed(id))
     {
-        lines.push(format!("Its command {id} is removed."));
+        lines.push(format!("其命令 {id} 将被移除。"));
     }
     let (ws, id) = (ws.clone(), id.to_string());
     crate::prompt::confirm(
-        format!("Delete {}?", entry.title),
+        format!("删除 {}？", entry.title),
         lines.join(" "),
-        "Delete",
+        "删除",
         move |window, cx| {
             let deleted = ws.update(cx, |ws, cx| ws.delete_account(&id, cx));
             match deleted {
@@ -1041,13 +1032,13 @@ pub(crate) fn account_dialog(
                         div()
                             .text_size(px(14.0))
                             .font_weight(FontWeight::SEMIBOLD)
-                            .child("Add an account"),
+                            .child("添加账号"),
                     )
                     .child(
                         div()
                             .text_size(px(12.0))
                             .text_color(ui.title_dim)
-                            .child("Another login of an agent, opened by its own command."),
+                            .child("智能体的另一个登录账号，通过独立命令启动。"),
                     ),
                 Some((id, _)) => el
                     .child(
@@ -1067,10 +1058,7 @@ pub(crate) fn account_dialog(
                         div()
                             .text_size(px(12.0))
                             .text_color(ui.title)
-                            .child(format!(
-                                "Account of {}",
-                                agent_name.clone().unwrap_or_default()
-                            )),
+                            .child(format!("{} 账号", agent_name.clone().unwrap_or_default())),
                     ),
             });
         let save_button = {
@@ -1078,11 +1066,11 @@ pub(crate) fn account_dialog(
             let can = !new || f.can_create(cx);
             let text = if new {
                 match f.name.read(cx).value() {
-                    name if can => format!("Create {name}"),
-                    _ => "Create".to_string(),
+                    name if can => format!("创建 {name}"),
+                    _ => "创建".to_string(),
                 }
             } else {
-                "Save".to_string()
+                "保存".to_string()
             };
             let (bg, color) = if can {
                 (ui.accent, ui.surface)
@@ -1098,7 +1086,7 @@ pub(crate) fn account_dialog(
         };
         let delete = edited.as_ref().map(|(id, _)| {
             let (ws, id) = (entity.downgrade(), id.clone());
-            danger("delete-account", "Delete account", red)
+            danger("delete-account", "删除账号", red)
                 .on_click(move |_: &ClickEvent, window, cx| ask_delete(&ws, &id, window, cx))
                 .test_support()
         });
@@ -1148,9 +1136,7 @@ mod tests {
         let notes = override_notes(copilot, "Copilot CLI", |name| name == "GH_TOKEN");
         assert_eq!(
             notes,
-            [
-                "GH_TOKEN is set in your environment: Copilot CLI uses it whatever this account's login."
-            ]
+            ["环境中已设置 GH_TOKEN：无论此账号使用何种登录方式，Copilot CLI 都会优先使用该变量。"]
         );
         let claude = templum_usage::accounts::kind("claude").unwrap();
         assert!(override_notes(claude, "Claude Code", |_| false).is_empty());

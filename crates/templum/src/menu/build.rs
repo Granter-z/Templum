@@ -77,14 +77,14 @@ fn adding(
         // The whole submenu is dimmed, with the rule's words.
         Some(why) => menu.item(gated_item(
             ws,
-            "AI agent",
+            "AI 智能体",
             Some(IconName::Bot),
             Some(why),
             |_, _, _| {},
         )),
         None => menu.submenu_with_icon(
             Some(Icon::new(IconName::Bot)),
-            "AI agent",
+            "AI 智能体",
             window,
             cx,
             move |menu, _, _| agent_items(&agent, menu, agents.clone(), at),
@@ -92,7 +92,7 @@ fn adding(
     };
     menu.submenu_with_icon(
         Some(Icon::new(IconName::Plus)),
-        "Add",
+        "添加",
         window,
         cx,
         move |menu, window, cx| {
@@ -102,14 +102,14 @@ fn adding(
                 // The whole submenu is dimmed, with the rule's words.
                 Some(why) => menu.item(gated_item(
                     ws,
-                    "Terminal",
+                    "终端",
                     Some(IconName::SquareTerminal),
                     Some(why),
                     |_, _, _| {},
                 )),
                 None => menu.submenu_with_icon(
                     Some(Icon::new(IconName::SquareTerminal)),
-                    "Terminal",
+                    "终端",
                     window,
                     cx,
                     move |menu, _, _| shell_items(&terminal, menu, shells.clone(), Some(at)),
@@ -117,28 +117,28 @@ fn adding(
             };
             menu.item(gated_item(
                 ws,
-                "Kanban board",
+                "看板",
                 Some(IconName::LayoutDashboard),
                 gates.why(Deed::AddKanban),
                 move |ws, window, cx| ws.add_kanban_at(at, window, cx),
             ))
             .item(gated_item(
                 ws,
-                "Note",
+                "笔记",
                 Some(IconName::StickyNote),
                 gates.why(Deed::AddNote),
                 move |ws, window, cx| ws.add_note_at(at, window, cx),
             ))
             .item(gated_item(
                 ws,
-                "Checklist",
+                "清单",
                 Some(IconName::ListChecks),
                 gates.why(Deed::AddChecklist),
                 move |ws, window, cx| ws.add_checklist_at(at, window, cx),
             ))
             .item(gated_item(
                 ws,
-                "Editor",
+                "编辑器",
                 Some(IconName::FileCode),
                 gates.why(Deed::AddEditor),
                 move |ws, window, cx| ws.ask_editor_folder(at, window, cx),
@@ -166,7 +166,7 @@ fn shell_items(
     // Macs list eight shells.
     let menu = menu.scrollable(true).max_h(px(420.0)).item(item(
         ws,
-        format!("Default ({default})"),
+        format!("默认 ({default})"),
         Some(IconName::SquareTerminal),
         move |ws, window, cx| ws.open_shell(None, at, window, cx),
     ));
@@ -194,8 +194,8 @@ fn home_shell_items(
     at: Option<Point>,
 ) -> PopupMenu {
     let default = match shells.as_ref().map(|s| s.default.as_str()) {
-        Some(name) if !name.is_empty() => format!("Default ({name})"),
-        _ => "Default".to_string(),
+        Some(name) if !name.is_empty() => format!("默认 ({name})"),
+        _ => "默认".to_string(),
     };
     let menu = menu.scrollable(true).max_h(px(420.0)).item(item(
         ws,
@@ -206,12 +206,12 @@ fn home_shell_items(
     if why.is_some() {
         return menu
             .separator()
-            .item(gated_item(ws, "Other shells", None, why, |_, _, _| {}));
+            .item(gated_item(ws, "其他 Shell", None, why, |_, _, _| {}));
     }
     let Some(shells) = shells else {
         return menu
             .separator()
-            .item(PopupMenuItem::new(format!("Asking {computer}…")).disabled(true));
+            .item(PopupMenuItem::new(format!("正在向 {computer} 查询…")).disabled(true));
     };
     if shells.others.is_empty() {
         return menu;
@@ -256,7 +256,7 @@ fn agent_items(ws: &Entity<Workspace>, menu: PopupMenu, agents: AgentList, at: P
     }
     missing
         .into_iter()
-        .fold(menu.separator().label("Not installed"), entry)
+        .fold(menu.separator().label("未安装"), entry)
 }
 
 /// Home's agents on a mirror, installed first and the others dimmed under "Not installed", as
@@ -270,7 +270,7 @@ fn home_agent_items(
     at: Point,
 ) -> PopupMenu {
     let Some(agents) = agents else {
-        return menu.item(PopupMenuItem::new(format!("Asking {computer}…")).disabled(true));
+        return menu.item(PopupMenuItem::new(format!("正在向 {computer} 查询…")).disabled(true));
     };
     let (found, missing): (Vec<_>, Vec<_>) = agents.into_iter().partition(|a| a.installed);
     let entry = |menu: PopupMenu, agent: HomeAgent| {
@@ -290,7 +290,7 @@ fn home_agent_items(
     }
     missing
         .into_iter()
-        .fold(menu.separator().label("Not installed"), entry)
+        .fold(menu.separator().label("未安装"), entry)
 }
 
 /// One item per terminal (`Workspace::terminal_list`); `act` on the chosen one.
@@ -326,7 +326,7 @@ fn send_to(
     if send.why.is_some() {
         return menu.item(gated_item(
             ws,
-            "Send to",
+            "发送到",
             Some(IconName::SquareTerminal),
             send.why,
             |_, _, _| {},
@@ -336,7 +336,7 @@ fn send_to(
     let text: Rc<str> = send.text.into();
     menu.submenu_with_icon(
         Some(Icon::new(IconName::SquareTerminal)),
-        "Send to",
+        "发送到",
         window,
         cx,
         move |menu, _, _| {
@@ -364,9 +364,9 @@ fn wiring(
         return menu;
     }
     let (icon, label) = if on {
-        (IconName::Cable, "Connect to")
+        (IconName::Cable, "连接到")
     } else {
-        (IconName::Unplug, "Disconnect from")
+        (IconName::Unplug, "断开连接")
     };
     // A mirror that can't wire dims the item whole.
     if why.is_some() {
@@ -409,7 +409,7 @@ fn cancelling(
     let ws = ws.clone();
     menu.submenu_with_icon(
         Some(Icon::new(IconName::Clock)),
-        "Cancel schedules",
+        "取消定时计划",
         window,
         cx,
         move |menu, _, _| {
@@ -422,7 +422,7 @@ fn cancelling(
                         ws.cancel_schedule_now(id, cx)
                     }))
                 })
-                .item(item(&ws, "All", None, move |ws, _, cx| {
+                .item(item(&ws, "全部", None, move |ws, _, cx| {
                     ws.cancel_schedules_of(&terminal, cx)
                 }))
         },
@@ -431,11 +431,7 @@ fn cancelling(
 
 /// What deleting `n` cards along with their board or column says.
 pub(crate) fn cards(n: usize) -> String {
-    if n == 1 {
-        "Its card is deleted too.".to_string()
-    } else {
-        format!("Its {n} cards are deleted too.")
-    }
+    format!("其中的 {n} 张卡片也将被删除。")
 }
 
 impl Items {
@@ -468,7 +464,7 @@ impl Items {
                     } => {
                         let menu = menu.item(item(
                             ws,
-                            "Fullscreen",
+                            "全屏",
                             Some(IconName::Maximize2),
                             move |ws, window, cx| {
                                 let ids = if group.contains(&block) {
@@ -495,7 +491,7 @@ impl Items {
                         // New blocks take half of this tile: it has the focus.
                         adding(ws, menu, agents, shells, at, gates.clone(), window, cx)
                             .when(!others.is_empty(), |menu| {
-                                menu.submenu("From the canvas", window, cx, move |menu, _, _| {
+                                menu.submenu("从画布加入", window, cx, move |menu, _, _| {
                                     others.iter().fold(menu, |menu, (id, title)| {
                                         let id = *id;
                                         menu.item(item(
@@ -511,16 +507,16 @@ impl Items {
                             })
                             .separator()
                             .when(flip, |menu| {
-                                menu.item(item(ws, "Flip the split", None, move |ws, _, cx| {
+                                menu.item(item(ws, "切换分屏方向", None, move |ws, _, cx| {
                                     ws.flip_tile(block, cx)
                                 }))
                             })
-                            .item(item(ws, "Leave the grid", None, move |ws, window, cx| {
+                            .item(item(ws, "移出网格", None, move |ws, window, cx| {
                                 ws.leave_tile(block, window, cx)
                             }))
                             .item(item(
                                 ws,
-                                "Back to the canvas",
+                                "返回画布",
                                 Some(IconName::Minimize2),
                                 |ws, window, cx| ws.leave_grid(window, cx),
                             ))
@@ -530,12 +526,12 @@ impl Items {
                 let menu = match gates.why(Deed::MoveToWorkspace) {
                     Some(why) => menu.item(gated_item(
                         ws,
-                        "Move to workspace",
+                        "移动到工作区",
                         None,
                         Some(why),
                         |_, _, _| {},
                     )),
-                    None => menu.submenu("Move to workspace", window, cx, move |menu, _, _| {
+                    None => menu.submenu("移动到工作区", window, cx, move |menu, _, _| {
                         let to_new = moving.clone();
                         spaces
                             .iter()
@@ -551,7 +547,7 @@ impl Items {
                             .when(!spaces.is_empty(), |menu| menu.separator())
                             .item(item(
                                 &mover,
-                                "New workspace",
+                                "新建工作区",
                                 Some(IconName::Plus),
                                 move |ws, window, cx| {
                                     ws.move_blocks(to_new.clone(), None, window, cx)
@@ -575,14 +571,14 @@ impl Items {
             } => {
                 let notes = gated_item(
                     ws,
-                    "Notes…",
+                    "笔记…",
                     Some(IconName::NotebookText),
                     gates.why(Deed::OpenNote),
                     |ws, window, cx| crate::note::open_notes(ws.space.id.clone(), None, window, cx),
                 );
                 let checklists = gated_item(
                     ws,
-                    "Checklists…",
+                    "清单…",
                     Some(IconName::ListChecks),
                     gates.why(Deed::OpenChecklist),
                     |ws, window, cx| {
@@ -596,7 +592,7 @@ impl Items {
             Items::Mirrored => menu,
             Items::Checklist { block, gates } => menu.item(gated_item(
                 ws,
-                "All checklists…",
+                "所有清单…",
                 Some(IconName::ListChecks),
                 gates.why(Deed::OpenChecklist),
                 move |ws, window, cx| {
@@ -610,14 +606,14 @@ impl Items {
                 gates,
             } => menu
                 .item(
-                    item(ws, "Copy", Some(IconName::Copy), |ws, window, cx| {
+                    item(ws, "复制", Some(IconName::Copy), |ws, window, cx| {
                         ws.copy_selection(window, cx)
                     })
                     .disabled(!selection),
                 )
                 .item(gated_item(
                     ws,
-                    "Paste",
+                    "粘贴",
                     None,
                     gates.why(Deed::Type),
                     |ws, window, cx| ws.paste_clipboard(window, cx),
@@ -625,7 +621,7 @@ impl Items {
                 .when(hand, |menu| {
                     menu.item(gated_item(
                         ws,
-                        "Hand a task…",
+                        "交办任务…",
                         None,
                         gates.why(Deed::Delegate),
                         move |ws, window, cx| ws.ask_task(block, window, cx),
@@ -638,7 +634,7 @@ impl Items {
             } => {
                 let menu = menu.item(gated_item(
                     ws,
-                    "All boards…",
+                    "所有看板…",
                     Some(IconName::LayoutDashboard),
                     gates.why(Deed::ShowBoard),
                     move |ws, window, cx| {
@@ -652,14 +648,14 @@ impl Items {
                 let rename_name = name.clone();
                 menu.item(gated_item(
                     ws,
-                    "Rename board…",
+                    "重命名看板…",
                     None,
                     gates.why(Deed::EditBoard),
                     move |ws, window, cx| {
                         let (entity, space) = (cx.entity(), ws.space.id.clone());
                         prompt::ask_text(
-                            "Rename board",
-                            "Rename",
+                            "重命名看板",
+                            "重命名",
                             rename_name.clone(),
                             move |text, window, cx| {
                                 rename_board(&entity, &space, board, &text, window, cx)
@@ -671,15 +667,15 @@ impl Items {
                 ))
                 .item(gated_item(
                     ws,
-                    "Delete board…",
+                    "删除看板…",
                     Some(IconName::Delete),
                     gates.why(Deed::EditBoard),
                     move |ws, window, cx| {
                         let (entity, space) = (cx.entity(), ws.space.id.clone());
                         prompt::confirm(
-                            format!("Delete {name}?"),
+                            format!("确定删除“{name}”？"),
                             cards(n),
-                            "Delete",
+                            "删除",
                             move |window, cx| {
                                 entity.update(cx, |ws, cx| {
                                     ws.act_on_boards(
@@ -718,7 +714,7 @@ impl Items {
                 let reveal = |ws: &Entity<Workspace>, p: PathBuf| {
                     item(
                         ws,
-                        "Reveal in file manager",
+                        "在文件管理器中显示",
                         Some(IconName::ExternalLink),
                         move |_, _, cx| cx.reveal_path(&p),
                     )
@@ -727,14 +723,19 @@ impl Items {
                 if let Some(p) = path.clone().filter(|_| !is_dir) {
                     let (open, history, blame) = (p.clone(), p.clone(), p.clone());
                     menu = menu
-                        .item(item(ws, "Open", None, move |ws, window, cx| {
+                        .item(item(ws, "打开", None, move |ws, window, cx| {
                             ws.open_file(block, &open, None, window, cx)
                         }))
                         .item(reveal(ws, p))
-                        .item(item(ws, "File history", None, move |ws, window, cx| {
-                            ws.history_from_tree(history.clone(), false, window, cx)
-                        }))
-                        .item(item(ws, "Blame", None, move |ws, window, cx| {
+                        .item(item(
+                            ws,
+                            "文件历史记录",
+                            None,
+                            move |ws, window, cx| {
+                                ws.history_from_tree(history.clone(), false, window, cx)
+                            },
+                        ))
+                        .item(item(ws, "逐行追溯", None, move |ws, window, cx| {
                             ws.history_from_tree(blame.clone(), true, window, cx)
                         }));
                 }
@@ -743,14 +744,14 @@ impl Items {
                     menu = menu
                         .item(item(
                             ws,
-                            "New file…",
+                            "新建文件…",
                             Some(IconName::FilePlus),
                             move |_, window, cx| {
                                 let ws = cx.entity();
                                 let dir = file_dir.clone();
                                 prompt::ask_text(
-                                    "New file",
-                                    "Create",
+                                    "新建文件",
+                                    "创建",
                                     "",
                                     move |text, window, cx| {
                                         ws.update(cx, |ws, cx| {
@@ -764,14 +765,14 @@ impl Items {
                         ))
                         .item(item(
                             ws,
-                            "New folder…",
+                            "新建文件夹…",
                             Some(IconName::FolderPlus),
                             move |_, window, cx| {
                                 let ws = cx.entity();
                                 let dir = folder_dir.clone();
                                 prompt::ask_text(
-                                    "New folder",
-                                    "Create",
+                                    "新建文件夹",
+                                    "创建",
                                     "",
                                     move |text, window, cx| {
                                         ws.update(cx, |ws, cx| {
@@ -787,7 +788,7 @@ impl Items {
                 if let Some(p) = path.clone().filter(|_| is_dir) {
                     menu = menu.item(item(
                         ws,
-                        "Open a terminal here",
+                        "在此打开终端",
                         Some(IconName::SquareTerminal),
                         move |ws, window, cx| {
                             ws.terminal_beside(Some(block), &p, None, window, cx);
@@ -798,12 +799,12 @@ impl Items {
                     let (rename, rename_name) = (p.clone(), name.clone());
                     let (delete, delete_name) = (p.clone(), name.clone());
                     menu = menu
-                        .item(item(ws, "Rename…", None, move |_, window, cx| {
+                        .item(item(ws, "重命名…", None, move |_, window, cx| {
                             let ws = cx.entity();
                             let p = rename.clone();
                             prompt::ask_text(
-                                "Rename",
-                                "Rename",
+                                "重命名",
+                                "重命名",
                                 rename_name.clone(),
                                 move |text, window, cx| {
                                     ws.update(cx, |ws, cx| {
@@ -816,20 +817,20 @@ impl Items {
                         }))
                         .item(item(
                             ws,
-                            "Delete…",
+                            "删除…",
                             Some(IconName::Delete),
                             move |_, window, cx| {
                                 let ws = cx.entity();
                                 let p = delete.clone();
                                 let what = if is_dir {
-                                    format!("It has {entries} entries. This can't be undone.")
+                                    format!("其中包含 {entries} 个项目。此操作无法撤销。")
                                 } else {
-                                    "This can't be undone.".to_string()
+                                    "此操作无法撤销。".to_string()
                                 };
                                 prompt::confirm(
-                                    format!("Delete {delete_name}?"),
+                                    format!("确定删除“{delete_name}”？"),
                                     what,
-                                    "Delete",
+                                    "删除",
                                     move |window, cx| {
                                         ws.update(cx, |ws, cx| {
                                             ws.delete_entry(block, &p, window, cx)
@@ -847,7 +848,7 @@ impl Items {
                 if path.is_none() {
                     menu = menu.item(item(
                         ws,
-                        "Refresh",
+                        "刷新",
                         Some(IconName::RefreshCw),
                         move |ws, _, cx| ws.refresh_tree(block, cx),
                     ));

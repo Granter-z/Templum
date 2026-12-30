@@ -77,7 +77,7 @@ pub(super) fn stashes(
                 .gap(px(6.0 * z))
                 .p(px(6.0 * z))
                 .child(
-                    button("git-stash-changes", "Stash changes…", ui, z)
+                    button("git-stash-changes", "贮藏更改…", ui, z)
                         .tooltip(|window, cx| Tooltip::new(words::tip("Stash")).build(window, cx))
                         .when(git.status.entries.is_empty() || git.acting > 0, |el| {
                             el.opacity(0.5)

@@ -74,7 +74,7 @@ impl Checklist {
     pub fn title(&self, ws: &Workspace) -> SharedString {
         match self.list.and_then(|id| ws.checklists_of(self)?.get(id)) {
             Some(list) => list.title().into(),
-            None => "Checklists".into(),
+            None => "清单".into(),
         }
     }
 
@@ -188,7 +188,7 @@ fn list_view(
             el.tooltip(move |window, cx| Tooltip::new(words.clone()).build(window, cx))
         })
         .child(Icon::new(IconName::Plus).size(px(BOX * z)))
-        .child("Add an item")
+        .child("添加条目")
         .drag_over::<ItemDrag>(move |s, _, _, _| s.text_color(ui.accent))
         .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
             ws.add_item_after(block, id, None, window, cx)
@@ -508,13 +508,13 @@ fn empty(
             div()
                 .text_size(px(13.0 * z))
                 .text_color(ws.ui.title_dim)
-                .child("No checklist open here"),
+                .child("此处未打开清单"),
         )
         .child(
             gated(note::button(
                 ("checklist-new-here", n),
                 IconName::Plus,
-                "New checklist",
+                "新建清单",
                 ws,
                 z,
             ))
@@ -527,7 +527,7 @@ fn empty(
             gated(note::button(
                 ("checklist-open-here", n),
                 IconName::ListChecks,
-                "Open a checklist…",
+                "打开清单…",
                 ws,
                 z,
             ))
@@ -555,12 +555,12 @@ pub(crate) fn open_checklists(
     cx: &mut Context<Workspace>,
 ) {
     let kind = list_dialog::Kind {
-        title: "Checklists",
+        title: "清单",
         prefix: "checklist",
-        find: "Find a checklist",
-        none: "No checklists yet.",
-        no_match: "No checklist holds that.",
-        new: "New checklist",
+        find: "查找清单",
+        none: "暂无清单。",
+        no_match: "没有匹配的清单。",
+        new: "新建清单",
     };
     let (listed, opens, deletes, makes) = (space.clone(), space.clone(), space.clone(), space);
     list_dialog::open(

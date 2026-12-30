@@ -37,7 +37,7 @@ impl Workspace {
         let entity = cx.entity();
         launcher::ask_folder_for(
             self,
-            "Open an editor".to_string(),
+            "打开编辑器".to_string(),
             Rc::new(move |folder, window, cx| {
                 entity.update(cx, |ws, cx| ws.add_editor_at(folder, at, window, cx))
             }),
@@ -58,7 +58,7 @@ impl Workspace {
             return None;
         }
         if !folder.is_dir() {
-            let message = format!("{} isn't a folder", folder.display());
+            let message = format!("{} 不是文件夹", folder.display());
             eprintln!("templum: {message}");
             show_notification(window, cx, Notification::warning(message));
             return None;
@@ -84,7 +84,7 @@ impl Workspace {
         let entity = cx.entity();
         launcher::ask_folder_for(
             self,
-            "Change the editor's folder".to_string(),
+            "更改编辑器文件夹".to_string(),
             Rc::new(move |folder, window, cx| {
                 entity.update(cx, |ws, cx| ws.set_editor_folder(id, folder, window, cx))
             }),
@@ -104,7 +104,7 @@ impl Workspace {
     ) -> Option<BlockId> {
         self.space.editor(id)?;
         if !folder.is_dir() {
-            let message = format!("{} isn't a folder", folder.display());
+            let message = format!("{} 不是文件夹", folder.display());
             eprintln!("templum: {message}");
             show_notification(window, cx, Notification::warning(message));
             return None;
@@ -215,8 +215,8 @@ impl Workspace {
         let (ws, space) = (cx.entity(), self.space.id.clone());
         let (saver, shown) = (ws.clone(), space.clone());
         prompt::save_or_discard(
-            format!("Save {name}?"),
-            "Its changes are lost otherwise.",
+            format!("保存 {name}？"),
+            "否则将丢失对其所做的更改。",
             move |window, cx| {
                 saver.update(cx, |ws, cx| {
                     if !ws.still_shown(&shown, window, cx) {
@@ -258,7 +258,7 @@ impl Workspace {
         match result {
             Ok(()) => true,
             Err(err) => {
-                let message = format!("Couldn't save {name}: {err}");
+                let message = format!("无法保存 {name}：{err}");
                 eprintln!("templum: {message}");
                 show_notification(window, cx, Notification::error(message));
                 false
@@ -322,7 +322,7 @@ impl Workspace {
                 .filter(|t| t.dirty)
             {
                 if let Err(err) = tab.save(cx) {
-                    failed.get_or_insert(format!("Couldn't save {}: {err}", tab.name()));
+                    failed.get_or_insert(format!("无法保存 {}：{err}", tab.name()));
                 }
             }
         }
@@ -362,8 +362,8 @@ impl Workspace {
         let ws = cx.entity();
         let after_save = then.clone();
         prompt::save_or_discard(
-            "Save changes before quitting?",
-            format!("Unsaved: {}", unsaved.join(", ")),
+            "退出前保存更改？",
+            format!("未保存：{}", unsaved.join(", ")),
             move |window, cx| {
                 let saved = ws.update(cx, |ws, cx| ws.save_spaces(None, window, cx));
                 if saved {
@@ -576,12 +576,12 @@ impl Workspace {
                 .iter()
                 .map(|file| CommandItem::new().label(file.clone()));
             let (ws, folder) = (ws.clone(), folder.clone());
-            dialog.title("Open a file").w(px(560.0)).child(
+            dialog.title("打开文件").w(px(560.0)).child(
                 Command::new(&palette)
                     .items(items)
                     // The list above is already the query's: no second filter.
                     .filterable(false)
-                    .placeholder("Type part of a file's name")
+                    .placeholder("输入部分文件名")
                     .on_confirm(move |at, window, cx| {
                         let Some(file) = shown.get(at.row).map(|f| folder.join(f)) else {
                             return;
@@ -610,8 +610,8 @@ impl Workspace {
         };
         let (ws, space) = (cx.entity(), self.space.id.clone());
         prompt::ask_text(
-            "Go to line",
-            "Go",
+            "跳转到行",
+            "跳转",
             "",
             move |text, window, cx| {
                 let Ok(line) = text.trim().parse::<u32>() else {

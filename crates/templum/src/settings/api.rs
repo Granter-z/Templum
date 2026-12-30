@@ -25,23 +25,19 @@ use crate::workspace::{Workspace, show_notification};
 
 /// The words of the line under HTTPS, when it is plain on this computer.
 pub(crate) const PLAIN: &str =
-    "Plain HTTP on this computer: give HTTPS with your tunnel or proxy (cloudflared does).";
-pub(crate) const NEEDS_HTTPS: &str = "Off this computer, the API needs HTTPS.";
-const FULL_WARNING: &str = "Anyone with a Full token can run commands on this computer.";
-const SHOWN_ONCE: &str =
-    "Copy it now: Templum keeps only a fingerprint of it and can't show it again.";
-const NO_CLIENT: &str = "No client is connected.";
+    "此电脑上使用明文 HTTP：请通过隧道或代理提供 HTTPS（如 cloudflared）。";
+pub(crate) const NEEDS_HTTPS: &str = "在此电脑之外访问 API 必须启用 HTTPS。";
+const FULL_WARNING: &str = "持有完全权限令牌的任何人都可以在此电脑上执行命令。";
+const SHOWN_ONCE: &str = "请立即复制：Templum 仅保存其指纹，之后将无法再次查看。";
+const NO_CLIENT: &str = "当前没有已连接的客户端。";
 
 /// How long ago, in the largest unit that is at least 1: "3 min", "2 days".
 pub(crate) fn span(secs: u64) -> String {
     let (n, unit) = match secs {
-        0..=59 => (secs, "s"),
-        60..=3599 => (secs / 60, " min"),
-        3600..=86_399 => (secs / 3600, " h"),
-        _ => (
-            secs / 86_400,
-            if secs / 86_400 == 1 { " day" } else { " days" },
-        ),
+        0..=59 => (secs, " 秒"),
+        60..=3599 => (secs / 60, " 分钟"),
+        3600..=86_399 => (secs / 3600, " 小时"),
+        _ => (secs / 86_400, " 天"),
     };
     format!("{n}{unit}")
 }
@@ -49,18 +45,18 @@ pub(crate) fn span(secs: u64) -> String {
 /// "expires in 29 days", "never expires", "expired 2 days ago".
 pub(crate) fn expiry_words(expires: Option<u64>, now: u64) -> String {
     match expires {
-        None => "never expires".into(),
-        Some(end) if end > now => format!("expires in {}", span(end - now)),
-        Some(end) => format!("expired {} ago", span(now - end)),
+        None => "永不过期".into(),
+        Some(end) if end > now => format!("{}后过期", span(end - now)),
+        Some(end) => format!("已过期 {}", span(now - end)),
     }
 }
 
 /// "last used 3 min ago from 203.0.113.7", "never used".
 pub(crate) fn used_words(last: Option<&Use>, now: u64) -> String {
     match last {
-        None => "never used".into(),
+        None => "从未使用".into(),
         Some(used) => format!(
-            "last used {} ago from {}",
+            "{}前由 {} 使用",
             span(now.saturating_sub(used.at)),
             used.addr
         ),
@@ -79,19 +75,18 @@ pub(crate) fn share_line(token: &Token, names: &HashMap<String, String>) -> Opti
         .flatten()
         .find_map(|id| names.get(id));
     Some(match live {
-        Some(name) => format!("share of {name}"),
-        None => "share of a deleted workspace".into(),
+        Some(name) => format!("共享自 {name}"),
+        None => "共享自已删除的工作区".into(),
     })
 }
 
 /// What New certificate's question says it breaks: every client that pinned the old one, and the
 /// `direct` mirrors that did.
 pub(crate) fn renew_words(direct: usize) -> String {
-    let base = "Clients that pinned the old one stop connecting";
+    let base = "已固定旧证书的客户端将无法继续连接";
     match direct {
-        0 => format!("{base}."),
-        1 => format!("{base}, 1 mirror connected directly among them: share again for it."),
-        n => format!("{base}, {n} mirrors connected directly among them: share again for them."),
+        0 => format!("{base}。"),
+        n => format!("{base}，其中包括 {n} 个直接连接的镜像：请重新为其共享。"),
     }
 }
 
@@ -138,7 +133,7 @@ fn set_port(ws: &mut Workspace, text: &str, cx: &mut Context<Workspace>) -> Resu
             ws.api_edit(|s| s.port = port, cx);
             Ok(())
         }
-        _ => Err("A port is a number from 1024 to 65535.".into()),
+        _ => Err("端口号需为 1024 到 65535 之间的数字。".into()),
     }
 }
 
@@ -193,17 +188,18 @@ pub(super) fn rows(
     let ui = ws.ui;
     let red = hsla(ws.theme.palette.ansi[1], 1.0);
     let Some(store) = ws.api.store.as_ref() else {
-        return vec![Row::new("api.none", "No API").description(
-            "This Templum runs without its data folder: the API keeps its tokens there",
-        )];
+        return vec![
+            Row::new("api.none", "无 API")
+                .description("当前 Templum 未启用数据文件夹，而 API 需要将令牌保存在其中"),
+        ];
     };
     let settings = &store.settings;
     let e = entity.clone();
     let mut rows = Vec::new();
 
     // The switch, and what it did.
-    let mut on = Row::new("api.enabled", "Turn on the API")
-        .description("Off until you turn it on; then it answers only to the tokens you make")
+    let mut on = Row::new("api.enabled", "开启 API")
+        .description("默认关闭；开启后仅响应你创建的令牌")
         .control(
             Switch::new("api-switch")
                 .checked(settings.enabled)
@@ -229,7 +225,7 @@ pub(super) fn rows(
                         .child(
                             div()
                                 .id("api-listening")
-                                .child(format!("Listening on {url}"))
+                                .child(format!("正在监听 {url}"))
                                 .test_support(),
                         )
                         .child(Clipboard::new("api-copy-url").value(url)),
@@ -256,14 +252,11 @@ pub(super) fn rows(
     };
     let e = entity.clone();
     let options = vec![
-        ("loopback".into(), "This computer only (127.0.0.1)".into()),
-        (
-            "all".into(),
-            "Every network of this computer (0.0.0.0)".into(),
-        ),
-        ("address".into(), "One address…".into()),
+        ("loopback".into(), "仅限本机 (127.0.0.1)".into()),
+        ("all".into(), "本机所有网络 (0.0.0.0)".into()),
+        ("address".into(), "指定地址…".into()),
     ];
-    let mut reach = Row::new("api.listen", "Who can reach it").control(menu_button(
+    let mut reach = Row::new("api.listen", "允许访问范围").control(menu_button(
         "menu-api-listen",
         options,
         kind.into(),
@@ -297,8 +290,8 @@ pub(super) fn rows(
     rows.push(reach);
 
     rows.push(
-        Row::new("api.port", "Port")
-            .description("1024–65535. A tunnel's config stays right with a fixed one")
+        Row::new("api.port", "端口")
+            .description("1024–65535。固定端口可避免隧道配置失效")
             .control(commit_input(
                 entity,
                 "api-port",
@@ -320,10 +313,10 @@ pub(super) fn rows(
     };
     let mut tls_options: Vec<(SharedString, SharedString)> = Vec::new();
     if loopback {
-        tls_options.push(("off".into(), "Off: a tunnel or proxy gives HTTPS".into()));
+        tls_options.push(("off".into(), "关闭：由隧道或代理提供 HTTPS".into()));
     }
-    tls_options.push(("own".into(), "Templum's certificate".into()));
-    tls_options.push(("files".into(), "My certificate…".into()));
+    tls_options.push(("own".into(), "Templum 自签证书".into()));
+    tls_options.push(("files".into(), "自定义证书…".into()));
     let e = entity.clone();
     let words = if loopback && tls_kind == "off" {
         PLAIN
@@ -367,7 +360,7 @@ pub(super) fn rows(
                     div()
                         .text_size(px(12.0))
                         .text_color(ui.title_dim)
-                        .child("Certificate (PEM) and private key (PEM)"),
+                        .child("证书（PEM）与私钥（PEM）"),
                 )
                 .child(commit_input(
                     entity,
@@ -396,9 +389,17 @@ pub(super) fn rows(
     }
 
     rows.push(
-        Row::new("api.origins", "Allowed web pages")
-            .description("One origin per line (https://dash.example.com). Empty: no web page may call the API")
-            .below(text_area(entity, "api-origins", settings.origins.join("\n"), 3, set_origins, window, cx)),
+        Row::new("api.origins", "允许访问的网页")
+            .description("每行一个来源（如 https://dash.example.com）。留空则禁止任何网页调用 API")
+            .below(text_area(
+                entity,
+                "api-origins",
+                settings.origins.join("\n"),
+                3,
+                set_origins,
+                window,
+                cx,
+            )),
     );
 
     // Tokens.
@@ -412,17 +413,22 @@ pub(super) fn rows(
         let id = token.id;
         let e = entity.clone();
         let workspaces = share_line(token, &names).unwrap_or_else(|| match &token.workspaces {
-            None => "all workspaces".to_string(),
+            None => "全部工作区".to_string(),
             Some(list) => list
                 .iter()
                 .map(|id| names.get(id).cloned().unwrap_or_else(|| id.clone()))
                 .collect::<Vec<_>>()
-                .join(", "),
+                .join("、"),
         });
+        let scope = match token.scope {
+            Scope::Read => "只读",
+            Scope::Control => "控制",
+            Scope::Full => "完全权限",
+        };
         let expired = token.expires.is_some_and(|end| end <= at);
         let detail = format!(
             "{} · {} · {} · {}",
-            token.scope.word(),
+            scope,
             workspaces,
             expiry_words(token.expires, at),
             used_words(token.last.as_ref(), at)
@@ -431,7 +437,7 @@ pub(super) fn rows(
             Row::new(format!("api.token.{id}"), token.name.clone())
                 .description(detail)
                 .control(
-                    pill(ui, "api-revoke", "Revoke")
+                    pill(ui, "api-revoke", "吊销")
                         .id(ElementId::Name(format!("api-revoke-{id}").into()))
                         .when(expired, |el| {
                             el.text_color(hsla(ws.theme.palette.ansi[3], 1.0))
@@ -445,29 +451,27 @@ pub(super) fn rows(
     }
     let e = entity.clone();
     rows.push(
-        Row::new("api.new-token", "Tokens")
-            .description("The keys a client sends as Authorization: Bearer. Shown once, kept as a fingerprint")
+        Row::new("api.new-token", "令牌")
+            .description("客户端通过 Authorization: Bearer 发送的密钥。仅显示一次，仅以指纹保存")
             .control(
-                pill(ui, "api-new-token", "New token…")
-                    .on_click(move |_: &ClickEvent, window, cx| e.update(cx, |ws, cx| token_dialog(ws, window, cx)))
+                pill(ui, "api-new-token", "新建令牌…")
+                    .on_click(move |_: &ClickEvent, window, cx| {
+                        e.update(cx, |ws, cx| token_dialog(ws, window, cx))
+                    })
                     .test_support(),
             ),
     );
     if !store.tokens.is_empty() {
         let (e, n) = (entity.clone(), store.tokens.len());
         rows.push(
-            Row::new("api.revoke-all", "Revoke all").control(
-                pill(ui, "api-revoke-all", "Revoke all")
+            Row::new("api.revoke-all", "全部吊销").control(
+                pill(ui, "api-revoke-all", "全部吊销")
                     .on_click(move |_: &ClickEvent, window, cx| {
                         let e = e.clone();
                         prompt::confirm(
-                            if n == 1 {
-                                "Revoke all 1 token?".to_string()
-                            } else {
-                                format!("Revoke all {n} tokens?")
-                            },
-                            "Every client is cut at once.",
-                            "Revoke all",
+                            format!("吊销全部 {n} 个令牌？"),
+                            "所有客户端将立即断开连接。",
+                            "全部吊销",
                             move |_, cx| e.update(cx, |ws, cx| ws.revoke_all_tokens(cx)),
                             window,
                             cx,
@@ -486,12 +490,12 @@ pub(super) fn rows(
         .map(|s| s.clients())
         .unwrap_or_default();
     if clients.is_empty() {
-        rows.push(Row::new("api.clients", "Connected now").description(NO_CLIENT));
+        rows.push(Row::new("api.clients", "当前连接").description(NO_CLIENT));
     }
     for client in clients {
         let (e, id) = (entity.clone(), client.id);
         let listening = if client.streaming {
-            " · listening to events"
+            " · 正在监听事件"
         } else {
             ""
         };
@@ -501,11 +505,11 @@ pub(super) fn rows(
                 format!("{} · {}", client.name, client.addr),
             )
             .description(format!(
-                "since {} ago{listening}",
+                "已连接 {}{listening}",
                 span(at.saturating_sub(client.since))
             ))
             .control(
-                pill(ui, "api-disconnect", "Disconnect")
+                pill(ui, "api-disconnect", "断开连接")
                     .id(ElementId::Name(format!("api-disconnect-{id}").into()))
                     .on_click(move |_: &ClickEvent, _, cx| {
                         e.update(cx, |ws, _| ws.disconnect_client(id))
@@ -535,10 +539,8 @@ fn certificate_row(ws: &Workspace, entity: &Entity<Workspace>, ui: Ui) -> Row {
                     .is_some_and(|share| share.way == Way::Pinned)
         });
     let question = renew_words(direct.count());
-    Row::new("api.certificate", "Certificate")
-        .description(
-            "Its SHA-256 fingerprint: a client pins it. Install the .pem on a phone to trust it",
-        )
+    Row::new("api.certificate", "证书")
+        .description("SHA-256 指纹供客户端固定信任。可在手机上安装该 .pem 文件以信任证书")
         .below(
             div()
                 .flex()
@@ -567,20 +569,20 @@ fn certificate_row(ws: &Workspace, entity: &Entity<Workspace>, ui: Ui) -> Row {
                         .flex()
                         .gap(px(8.0))
                         .child(
-                            pill(ui, "api-save-certificate", "Save certificate…")
+                            pill(ui, "api-save-certificate", "保存证书…")
                                 .on_click(move |_: &ClickEvent, window, cx| {
                                     save.update(cx, |ws, cx| ws.save_certificate(window, cx))
                                 })
                                 .test_support(),
                         )
                         .child(
-                            pill(ui, "api-new-certificate", "New certificate")
+                            pill(ui, "api-new-certificate", "重新生成证书")
                                 .on_click(move |_: &ClickEvent, window, cx| {
                                     let e = renew.clone();
                                     prompt::confirm(
-                                        "Make a new certificate?",
+                                        "重新生成证书？",
                                         question.clone(),
-                                        "New certificate",
+                                        "重新生成",
                                         move |_, cx| {
                                             e.update(cx, |ws, cx| ws.renew_certificate(cx))
                                         },
@@ -615,8 +617,7 @@ struct Draft {
 fn token_dialog(ws: &Workspace, window: &mut Window, cx: &mut Context<Workspace>) {
     let ui = ws.ui;
     let entity = cx.entity();
-    let name =
-        cx.new(|cx| InputState::new(window, cx).placeholder("What it is for: phone, dashboard"));
+    let name = cx.new(|cx| InputState::new(window, cx).placeholder("用途说明，如：手机、仪表盘"));
     let date = cx.new(|cx| InputState::new(window, cx).placeholder("YYYY-MM-DD"));
     let draft = cx.new(|_| Draft {
         scope: Scope::Control,
@@ -646,13 +647,13 @@ fn token_dialog(ws: &Workspace, window: &mut Window, cx: &mut Context<Workspace>
             }
         };
         let lives: Vec<(SharedString, SharedString)> = vec![
-            ("1".into(), "In 1 day".into()),
-            ("7".into(), "In 7 days".into()),
-            ("30".into(), "In 30 days".into()),
-            ("90".into(), "In 90 days".into()),
-            ("365".into(), "In 1 year".into()),
-            ("date".into(), "On a date…".into()),
-            ("never".into(), "Never".into()),
+            ("1".into(), "1 天后".into()),
+            ("7".into(), "7 天后".into()),
+            ("30".into(), "30 天后".into()),
+            ("90".into(), "90 天后".into()),
+            ("365".into(), "1 年后".into()),
+            ("date".into(), "指定日期…".into()),
+            ("never".into(), "永不过期".into()),
         ];
         let life_key: SharedString = match life {
             Life::Days(n) => n.to_string().into(),
@@ -675,7 +676,7 @@ fn token_dialog(ws: &Workspace, window: &mut Window, cx: &mut Context<Workspace>
         let every = {
             let (draft, entity) = (draft.clone(), entity.clone());
             Checkbox::new("api-token-all-workspaces")
-                .label("All workspaces")
+                .label("全部工作区")
                 .checked(chosen.is_none())
                 .on_click(move |on: &bool, _, cx| {
                     let on = *on;
@@ -724,7 +725,7 @@ fn token_dialog(ws: &Workspace, window: &mut Window, cx: &mut Context<Workspace>
                     Life::Days(n) => Ok(Some(now() + n * 86_400)),
                     Life::Date => end_of(&date)
                         .map(Some)
-                        .ok_or("Write the date as YYYY-MM-DD."),
+                        .ok_or("请按 YYYY-MM-DD 格式填写日期。"),
                 };
                 let (scope, workspaces) = (d.scope, d.workspaces.clone());
                 let made = expires.map_err(String::from).and_then(|expires| {
@@ -753,32 +754,28 @@ fn token_dialog(ws: &Workspace, window: &mut Window, cx: &mut Context<Workspace>
         };
         alert
             .confirm()
-            .title("New token")
+            .title("新建令牌")
             .w(px(480.0))
-            .button_props(DialogButtonProps::default().ok_text("Make token"))
+            .button_props(DialogButtonProps::default().ok_text("创建令牌"))
             .child(
                 div()
                     .flex()
                     .flex_col()
                     .gap(px(6.0))
-                    .child(label("Name"))
+                    .child(label("名称"))
                     .child(Input::new(&name))
-                    .child(label("Can"))
+                    .child(label("权限"))
                     .child(menu_button(
                         "menu-api-token-scope",
                         vec![
-                            (
-                                "read".into(),
-                                "Read: see everything, terminals' text included".into(),
-                            ),
+                            ("read".into(), "只读：查看所有内容，包括终端文本".into()),
                             (
                                 "control".into(),
-                                "Control: also act, answer requests, open agents, run automations"
-                                    .into(),
+                                "控制：还可操作界面、响应请求、启动智能体、运行自动化".into(),
                             ),
                             (
                                 "full".into(),
-                                "Full: also type into terminals and press keys".into(),
+                                "完全权限：还可向终端输入文本和发送按键".into(),
                             ),
                         ],
                         scope.word().to_lowercase().into(),
@@ -794,7 +791,7 @@ fn token_dialog(ws: &Workspace, window: &mut Window, cx: &mut Context<Workspace>
                                 .test_support(),
                         )
                     })
-                    .child(label("Expires"))
+                    .child(label("过期时间"))
                     .child(menu_button(
                         "menu-api-token-expires",
                         lives,
@@ -803,7 +800,7 @@ fn token_dialog(ws: &Workspace, window: &mut Window, cx: &mut Context<Workspace>
                         pick_life,
                     ))
                     .when(life == Life::Date, |el| el.child(Input::new(&date)))
-                    .child(label("Workspaces"))
+                    .child(label("工作区"))
                     .child(
                         div()
                             .flex()
@@ -830,10 +827,10 @@ fn shown_dialog(ws: &Workspace, window: &mut Window, cx: &mut Context<Workspace>
         let done = entity.clone();
         alert
             .confirm()
-            .title("Your token")
+            .title("你的令牌")
             .w(px(520.0))
             .show_cancel(false)
-            .button_props(DialogButtonProps::default().ok_text("Done"))
+            .button_props(DialogButtonProps::default().ok_text("完成"))
             .child(
                 div()
                     .flex()
@@ -875,13 +872,13 @@ mod tests {
     #[test]
     fn spans_use_the_largest_unit() {
         for (secs, want) in [
-            (5, "5s"),
-            (59, "59s"),
-            (60, "1 min"),
-            (3 * 60 + 30, "3 min"),
-            (7200, "2 h"),
-            (86_400, "1 day"),
-            (29 * 86_400, "29 days"),
+            (5, "5 秒"),
+            (59, "59 秒"),
+            (60, "1 分钟"),
+            (3 * 60 + 30, "3 分钟"),
+            (7200, "2 小时"),
+            (86_400, "1 天"),
+            (29 * 86_400, "29 天"),
         ] {
             assert_eq!(span(secs), want, "{secs}");
         }
@@ -889,23 +886,17 @@ mod tests {
 
     #[test]
     fn a_token_says_when_it_ends_and_when_it_was_used() {
-        assert_eq!(expiry_words(None, 100), "never expires");
-        assert_eq!(
-            expiry_words(Some(100 + 29 * 86_400), 100),
-            "expires in 29 days"
-        );
-        assert_eq!(
-            expiry_words(Some(100), 100 + 2 * 86_400),
-            "expired 2 days ago"
-        );
-        assert_eq!(used_words(None, 5), "never used");
+        assert_eq!(expiry_words(None, 100), "永不过期");
+        assert_eq!(expiry_words(Some(100 + 29 * 86_400), 100), "29 天后过期");
+        assert_eq!(expiry_words(Some(100), 100 + 2 * 86_400), "已过期 2 天");
+        assert_eq!(used_words(None, 5), "从未使用");
         let used = Use {
             at: 1000,
             addr: "203.0.113.7".into(),
         };
         assert_eq!(
             used_words(Some(&used), 1000 + 180),
-            "last used 3 min ago from 203.0.113.7"
+            "3 分钟前由 203.0.113.7 使用"
         );
     }
 
@@ -925,36 +916,31 @@ mod tests {
         let names = HashMap::from([("w3".to_string(), "API".to_string())]);
         assert_eq!(
             share_line(&store.tokens[0], &names).as_deref(),
-            Some("share of API")
+            Some("共享自 API")
         );
         assert_eq!(
             share_line(&store.tokens[0], &HashMap::new()).as_deref(),
-            Some("share of a deleted workspace")
+            Some("共享自已删除的工作区")
         );
         assert_eq!(share_line(&store.tokens[1], &names), None);
         // The workspace it was made for is gone and its id is another workspace's now.
         store.tokens[0].workspaces = Some(vec![]);
         assert_eq!(
             share_line(&store.tokens[0], &names).as_deref(),
-            Some("share of a deleted workspace")
+            Some("共享自已删除的工作区")
         );
     }
 
     #[test]
     fn new_certificate_counts_the_direct_mirrors() {
-        assert_eq!(
-            renew_words(0),
-            "Clients that pinned the old one stop connecting."
-        );
+        assert_eq!(renew_words(0), "已固定旧证书的客户端将无法继续连接。");
         assert_eq!(
             renew_words(1),
-            "Clients that pinned the old one stop connecting, 1 mirror connected directly among \
-             them: share again for it."
+            "已固定旧证书的客户端将无法继续连接，其中包括 1 个直接连接的镜像：请重新为其共享。"
         );
         assert_eq!(
             renew_words(2),
-            "Clients that pinned the old one stop connecting, 2 mirrors connected directly among \
-             them: share again for them."
+            "已固定旧证书的客户端将无法继续连接，其中包括 2 个直接连接的镜像：请重新为其共享。"
         );
     }
 

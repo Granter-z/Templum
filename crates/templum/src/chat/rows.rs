@@ -63,7 +63,7 @@ pub(crate) fn row(ws: &Workspace, n: usize, row: &Row, cx: &mut Context<Workspac
                                 .size(px(12.0))
                                 .text_color(ui.title_dim),
                         )
-                        .child("Queued"),
+                        .child("排队中"),
                 )
             }),
         Row::Text { text } => {
@@ -96,7 +96,7 @@ pub(crate) fn row(ws: &Workspace, n: usize, row: &Row, cx: &mut Context<Workspac
                                 div()
                                     .id("agent-copy")
                                     .child(
-                                        Clipboard::new("copy").value(block.code()).tooltip("Copy"),
+                                        Clipboard::new("copy").value(block.code()).tooltip("复制"),
                                     )
                                     .test_support(),
                             )
@@ -122,7 +122,7 @@ pub(crate) fn row(ws: &Workspace, n: usize, row: &Row, cx: &mut Context<Workspac
                     .with_size(UiSize::Size(px(14.0))),
             )
             .child(
-                ShimmerText::new("Thinking")
+                ShimmerText::new("思考中")
                     .highlight_color(fg)
                     .text_size(px(13.0))
                     .text_color(ui.title_dim),
@@ -148,7 +148,7 @@ pub(crate) fn row(ws: &Workspace, n: usize, row: &Row, cx: &mut Context<Workspac
             };
             let sentence = match state {
                 ActionState::Running => format!("{}…", templum_mcp::control::title(tool)),
-                ActionState::Denied => "You denied this.".to_string(),
+                ActionState::Denied => "你已拒绝此操作。".to_string(),
                 ActionState::Failed => templum_mcp::control::title(tool).to_string(),
                 ActionState::Done => said.clone(),
             };
@@ -225,11 +225,15 @@ pub(crate) fn row(ws: &Workspace, n: usize, row: &Row, cx: &mut Context<Workspac
                     el.child(call_box(ws, n, tool, input, sentence, fade))
                 })
         }
-        Row::Reads { count } => el.child(line(n, status_icon(IconName::Eye, ui.title_dim)).child(
-            clipped(format!("Looked at the canvas ({count})"), ui.title_dim),
-        )),
+        Row::Reads { count } => el.child(
+            line(n, status_icon(IconName::Eye, ui.title_dim))
+                .child(clipped(format!("查看了画布（{count} 次）"), ui.title_dim)),
+        ),
         Row::Approval { said, answer } => {
-            let icon = if answer.starts_with("Allowed") {
+            let icon = if answer.starts_with("Allowed")
+                || answer.starts_with("已允许")
+                || answer.starts_with("已批准")
+            {
                 IconName::ShieldCheck
             } else {
                 IconName::ShieldX
@@ -423,7 +427,7 @@ pub(crate) fn call_lines(input: &Value) -> Vec<String> {
     if lines.len() > CALL_LINES {
         let more = lines.len() - (CALL_LINES - 1);
         lines.truncate(CALL_LINES - 1);
-        lines.push(format!("⋯ {more} more lines"));
+        lines.push(format!("⋯ 还有 {more} 行"));
     }
     lines
 }
@@ -475,6 +479,6 @@ mod tests {
         let long: Vec<String> = (0..20).map(|i| i.to_string()).collect();
         let lines = super::call_lines(&json!({"text": long.join("\n")}));
         assert_eq!(lines.len(), super::CALL_LINES);
-        assert_eq!(lines[11], "⋯ 9 more lines");
+        assert_eq!(lines[11], "⋯ 还有 9 行");
     }
 }

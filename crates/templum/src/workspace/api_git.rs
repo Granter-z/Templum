@@ -154,16 +154,14 @@ impl Workspace {
         if matches!(call.op, Op::Message { .. }) {
             let why = if !self.config.git.commit_message.confirmed {
                 Some(format!(
-                    "Generate a message on {} once first: it asks there whether the diff may go \
-                     to the agent's provider.",
+                    "请先在 {} 上生成一次提交信息：届时会询问是否允许将 diff 发送给智能体服务提供商。",
                     call.computer
                 ))
             } else {
                 writer = self.commit_writer(&repo.root);
                 writer.is_none().then(|| {
                     format!(
-                        "No commit-message agent is ready on {}: choose one in Settings ▸ Git \
-                         there.",
+                        "{} 上没有就绪的提交信息智能体：请在当地的“设置 ▸ Git”中选择一个。",
                         call.computer
                     )
                 })
@@ -335,15 +333,15 @@ fn git_line(id: &Value, workspace: &str, answer: &Answer) -> String {
 fn git_refusal(id: &Value, failure: &Failure, computer: &str) -> String {
     let (text, details) = match failure {
         Failure::Git(e) if e.needs_input() => (
-            format!("git on {computer} asks for a login: run it in a terminal there."),
+            format!("{computer} 上的 Git 需要登录：请在该设备的终端中运行。"),
             Some(e.stderr.clone()),
         ),
         Failure::Git(e) if e.cancelled() => (
-            format!("git on {computer} ran for 10 minutes and was stopped."),
+            format!("{computer} 上的 Git 已运行 10 分钟并被中止。"),
             None,
         ),
         Failure::Git(e) if e.too_large() => (
-            format!("The output of git is too large to read from {computer}: ask for less."),
+            format!("从 {computer} 读取的 Git 输出过大：请缩小查询范围。"),
             None,
         ),
         Failure::Git(e) => (e.first_line().to_string(), Some(e.stderr.clone())),
@@ -425,22 +423,19 @@ mod tests {
                 Some(128)
             ))
             .0,
-            "git on home asks for a login: run it in a terminal there."
+            "home 上的 Git 需要登录：请在该设备的终端中运行。"
         );
         // A command killed at the deadline: no stderr to show.
         let killed = failed("Cancelled", None);
         assert_eq!(
             words(killed),
-            (
-                "git on home ran for 10 minutes and was stopped.".to_string(),
-                None
-            )
+            ("home 上的 Git 已运行 10 分钟并被中止。".to_string(), None)
         );
         // A command killed for writing too much.
         assert_eq!(
             words(failed("Too large", None)),
             (
-                "The output of git is too large to read from home: ask for less.".to_string(),
+                "从 home 读取的 Git 输出过大：请缩小查询范围。".to_string(),
                 None
             )
         );

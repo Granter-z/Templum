@@ -145,24 +145,21 @@ impl RemoteSpace {
         if self.notes_cut.contains(&note) {
             return Some((
                 NOTE_CUT,
-                format!(
-                    "This note is longer than a mirror edits (256 KiB): edit it on {computer}."
-                ),
+                format!("此笔记超过镜像可编辑的长度上限（256 KiB）：请在 {computer} 上编辑。"),
             ));
         }
         let edit = self.edits.get(&note)?;
         if edit.copying {
             return Some((
                 NOTE_COPYING,
-                format!("Keeping your version as a new note on {computer}…"),
+                format!("正在将你的版本保存为 {computer} 上的新笔记…"),
             ));
         }
         edit.stuck.map(|_| {
             (
                 NOTE_STUCK,
                 format!(
-                    "Your version of \"{}\" couldn't be kept on {computer}: copy it out, or \
-                     press a key to try again.",
+                    "无法在 {computer} 上保存你的“{}”版本：请将其复制出来，或按任意键重试。",
                     edit.name
                 ),
             )
@@ -208,7 +205,7 @@ impl RemoteSpace {
             .as_ref()
             .map(|m| super::bus::clean_title(&m.name))
             .filter(|n| !n.trim().is_empty())
-            .unwrap_or_else(|| "another computer".into())
+            .unwrap_or_else(|| "另一台电脑".into())
     }
 
     /// Whether any of `notes` has text home does not have yet.
@@ -273,8 +270,7 @@ fn step(
                     out: &mut Vec<Out>| {
         if told.insert((format!("note {note}"), NOTE_LONG)) {
             out.push(Out::Tell(format!(
-                "This note is past 256 KiB, more than a mirror edits: what you add stays here. \
-                 Shorten it, or edit it on {computer}."
+                "此笔记已超过 256 KiB，超出镜像可编辑上限：新增内容仅保留在本地。请精简内容，或在 {computer} 上编辑。"
             )));
         }
     };
@@ -638,22 +634,19 @@ impl Workspace {
             match answered {
                 Ok(_) => {
                     let what = if named {
-                        format!("the new note \"{name}\"")
+                        format!("新笔记“{name}”")
                     } else {
-                        "a new note where it was".to_string()
+                        "原位置的新笔记".to_string()
                     };
                     let sentence = match why {
                         Why::Conflict => format!(
-                            "{computer} changed \"{title}\" while you typed: your version is \
-                             {what} beside it."
+                            "{computer} 在你输入期间修改了“{title}”：你的版本已作为{what}保存在旁边。"
                         ),
-                        Why::Gone => format!(
-                            "\"{title}\" isn't open on {computer} any more: your version is \
-                             {what}."
-                        ),
+                        Why::Gone => {
+                            format!("“{title}”在 {computer} 上已关闭：你的版本已保存为{what}。")
+                        }
                         Why::Cut => format!(
-                            "\"{title}\" is longer than a mirror edits (256 KiB): your version \
-                             is {what}."
+                            "“{title}”超过镜像可编辑的长度上限（256 KiB）：你的版本已保存为{what}。"
                         ),
                     };
                     // The note shows home's text again; the person's lives in the new note.

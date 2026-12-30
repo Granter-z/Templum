@@ -68,7 +68,7 @@ impl Kanban {
     pub fn title(&self, ws: &Workspace) -> SharedString {
         match self.shown(ws) {
             Some(board) => board.name.clone().into(),
-            None => "Boards".into(),
+            None => "看板".into(),
         }
     }
 }
@@ -308,11 +308,11 @@ fn empty(
             div()
                 .text_size(px(13.0 * z))
                 .text_color(ws.ui.title_dim)
-                .child("No board open here"),
+                .child("此处未打开看板"),
         )
         .child(
             gated(
-                note::button(("board-new-here", n), IconName::Plus, "New board", ws, z),
+                note::button(("board-new-here", n), IconName::Plus, "新建看板", ws, z),
                 &why,
             )
             .on_click(cx.listener({
@@ -332,7 +332,7 @@ fn empty(
                 note::button(
                     ("board-open-here", n),
                     IconName::LayoutDashboard,
-                    "Open a board…",
+                    "打开看板…",
                     ws,
                     z,
                 ),
@@ -361,12 +361,12 @@ pub(crate) fn open_boards(
     cx: &mut Context<Workspace>,
 ) {
     let kind = list_dialog::Kind {
-        title: "Boards",
+        title: "看板",
         prefix: "board",
-        find: "Find a board",
-        none: "No boards yet.",
-        no_match: "No board holds that.",
-        new: "New board",
+        find: "查找看板",
+        none: "暂无看板。",
+        no_match: "没有匹配的看板。",
+        new: "新建看板",
     };
     let (listed, shows, deletes, makes) = (space.clone(), space.clone(), space.clone(), space);
     list_dialog::open(
@@ -405,10 +405,7 @@ fn rows(ws: &Workspace, space: &str, query: &str) -> Vec<list_dialog::Row> {
         .find(query)
         .into_iter()
         .map(|board| {
-            let cards = match board.card_count() {
-                1 => "1 card".to_string(),
-                n => format!("{n} cards"),
-            };
+            let cards = format!("{} 张卡片", board.card_count());
             // Where a board is open is this computer's shown workspace's: home's ids are not.
             let at = ws
                 .board_open_at(board.id)
@@ -467,7 +464,7 @@ fn board_view(
             .hover(move |s| s.bg(ui.hover))
             .active(move |s| s.bg(ui.pressed))
             .child(Icon::new(IconName::Plus).size(px(14.0 * z)))
-            .child("Add a column"),
+            .child("添加列"),
         &why,
     )
     .on_click(cx.listener(move |ws, _: &ClickEvent, window, cx| {
@@ -624,9 +621,9 @@ fn column_view(
             .active(move |s| s.bg(ui.pressed))
             .child(Icon::new(IconName::Plus).size(px(13.0 * z)))
             .child(if boards.draft(col).is_some() {
-                "Continue draft"
+                "继续编辑草稿"
             } else {
-                "Add a card"
+                "添加卡片"
             }),
         &why,
     )
@@ -741,7 +738,7 @@ pub(crate) fn assignee_label(ws: &Workspace, space: &str, assignee: &Assignee, c
             .unwrap_or_else(|| uid.clone()),
         Assignee::Agent(id) => match home {
             Some(remote) => format!(
-                "Any {}",
+                "任意 {}",
                 remote
                     .agents
                     .iter()
@@ -749,7 +746,7 @@ pub(crate) fn assignee_label(ws: &Workspace, space: &str, assignee: &Assignee, c
                     .find(|a| a.id == *id)
                     .map_or(id.as_str(), |a| a.title.as_str())
             ),
-            None => format!("Any {}", ws.agent_title(id)),
+            None => format!("任意 {}", ws.agent_title(id)),
         },
     }
 }
@@ -840,7 +837,7 @@ fn meta_row(
                     .id(name("draft", n, id))
                     .flex()
                     .child(icon(IconName::Pencil))
-                    .tooltip(|window, cx| Tooltip::new("Unsaved draft").build(window, cx))
+                    .tooltip(|window, cx| Tooltip::new("未保存的草稿").build(window, cx))
                     .test_support(),
             )
         })
@@ -1331,7 +1328,7 @@ pub(crate) fn attach(
         for (label, copy) in copies {
             let result = copy.await;
             if let Err(why) = &result {
-                refused.push(format!("{label} ({why})"));
+                refused.push(format!("{label}（{why}）"));
             }
             this.update(cx, |ws, cx| {
                 land(ws, &open, board, card, &label, result);
@@ -1340,7 +1337,7 @@ pub(crate) fn attach(
             .ok();
         }
         if !refused.is_empty() {
-            let message = format!("Not attached: {}.", refused.join(", "));
+            let message = format!("未能添加附件：{}。", refused.join("、"));
             cx.update(|window, cx| show_notification(window, cx, Notification::warning(message)))
                 .ok();
         }
@@ -1415,7 +1412,7 @@ fn pick_files(
             files: true,
             directories: false,
             multiple: true,
-            prompt: Some("Attach".into()),
+            prompt: Some("添加附件".into()),
         });
         let (ws, open) = (ws.clone(), open.clone());
         window
@@ -1424,7 +1421,7 @@ fn pick_files(
                     Ok(Ok(Some(paths))) => paths,
                     Ok(Ok(None)) | Err(_) => return,
                     Ok(Err(err)) => {
-                        let message = format!("Couldn't open the file picker: {err}");
+                        let message = format!("无法打开文件选择器：{err}");
                         eprintln!("templum: {message}");
                         cx.update(|window, cx| {
                             show_notification(window, cx, Notification::warning(message))
@@ -1490,12 +1487,12 @@ fn assignee_menu(
                     .collect(),
             };
             let mut menu = menu.item(
-                PopupMenuItem::new("Anyone")
+                PopupMenuItem::new("任何人")
                     .checked(current.is_none())
                     .on_click(set(None)),
             );
             if !sessions.is_empty() {
-                menu = menu.separator().label("Sessions");
+                menu = menu.separator().label("会话");
                 for (uid, label) in sessions {
                     let to = Assignee::Block(uid);
                     menu = menu.item(
@@ -1507,7 +1504,7 @@ fn assignee_menu(
             }
             let (ws, open, current) = (ws.clone(), open.clone(), current.clone());
             menu.separator()
-                .submenu("Any session of", window, cx, move |mut menu, _, _| {
+                .submenu("任意会话", window, cx, move |mut menu, _, _| {
                     for (id, title) in &agents {
                         let to = Assignee::Agent(id.clone());
                         menu = menu.item(
@@ -1568,7 +1565,7 @@ fn place(boards: &Boards, board: u64, held: impl Fn(&Column) -> bool) -> String 
         .iter()
         .find(|c| held(c))
         .map_or("", |c| c.title.as_str());
-    format!("In {column} on {}", b.name)
+    format!("位于「{}」的「{column}」列", b.name)
 }
 
 /// The card dialog's width, and the room at the sides of its header, body and footer. It is the
@@ -1675,7 +1672,7 @@ fn description_field(
 /// A mirrored card's attachments, by name and size: they are home's, so nothing here draws a
 /// thumbnail, opens a file or attaches one (the button stands dimmed, saying where they are).
 fn remote_attachments(ui: Ui, card: &Card, computer: &str) -> Div {
-    let words = SharedString::from(format!("Attachments are on {computer}: open them there."));
+    let words = SharedString::from(format!("附件保存在 {computer} 上，请在那里打开。"));
     let n = card.attachments.len();
     let rows = card.attachments.iter().map(|a| {
         div()
@@ -1718,7 +1715,7 @@ fn remote_attachments(ui: Ui, card: &Card, computer: &str) -> Div {
                     section(
                         ui,
                         IconName::Paperclip,
-                        "Attachments",
+                        "附件",
                         (n > 0).then(|| n.to_string()),
                     )
                     .flex_1()
@@ -1736,7 +1733,7 @@ fn remote_attachments(ui: Ui, card: &Card, computer: &str) -> Div {
                         .text_color(ui.title_dim)
                         .opacity(0.5)
                         .child(Icon::new(IconName::Plus).size(px(14.0)))
-                        .child("Attach")
+                        .child("添加附件")
                         .tooltip(move |window, cx| Tooltip::new(words.clone()).build(window, cx))
                         .test_support(),
                 ),
@@ -1937,7 +1934,7 @@ fn removed_comment(
                 .size(px(13.0))
                 .text_color(ui.title_dim),
         )
-        .child("Comment deleted")
+        .child("已删除评论")
         .child(div().text_color(ui.title_dim).child("·"))
         .child(
             div()
@@ -1949,7 +1946,7 @@ fn removed_comment(
                 .text_color(ui.accent)
                 .cursor_pointer()
                 .hover(move |s| s.bg(ui.accent.opacity(0.12)))
-                .child("Undo")
+                .child("撤销")
                 .on_click(undo)
                 .test_support(),
         )
@@ -2078,7 +2075,7 @@ fn ask_to_leave(
     let mut choices = vec![
         Choice {
             id: "leave-save",
-            label: "Save".into(),
+            label: "保存".into(),
             primary: true,
             act: Rc::new(move |window, cx| {
                 if submit(window, cx) {
@@ -2088,7 +2085,7 @@ fn ask_to_leave(
         },
         Choice {
             id: "leave-save-draft",
-            label: "Save draft".into(),
+            label: "保存草稿".into(),
             primary: false,
             act: Rc::new(move |window, cx| {
                 save_draft(&keep, &editing_keep, &open_keep, board, window, cx);
@@ -2105,7 +2102,7 @@ fn ask_to_leave(
         },
         Choice {
             id: "leave-discard",
-            label: "Discard".into(),
+            label: "放弃".into(),
             primary: false,
             act: Rc::new(move |window, cx| {
                 editing.borrow_mut().take();
@@ -2122,8 +2119,8 @@ fn ask_to_leave(
         choices.retain(|c| c.id != "leave-save-draft");
     }
     prompt::choose(
-        "Save your changes?",
-        "A draft is kept aside: the board doesn't change until Done.",
+        "保存更改？",
+        "草稿会暂存下来，点击「完成」前看板不会变更。",
         choices,
         window,
         cx,
@@ -2162,16 +2159,16 @@ fn open_draft(
     let description = cx.new(|cx| {
         TextareaState::new(window, cx)
             .auto_grow(rows.0, rows.1)
-            .placeholder("Add a description")
+            .placeholder("添加描述")
             .default_value(opened.description.clone())
     });
     let grab: Grab = Rc::default();
     let comment = cx.new(|cx| {
         TextareaState::new(window, cx)
             .rows(2)
-            .placeholder("Write a comment")
+            .placeholder("撰写评论")
     });
-    let item = cx.new(|cx| InputState::new(window, cx).placeholder("Add an item"));
+    let item = cx.new(|cx| InputState::new(window, cx).placeholder("添加条目"));
     // Enter adds what is typed (a line per item) and empties the field; it needs the window.
     {
         let (ws, open) = (ws.clone(), open.clone());
@@ -2331,6 +2328,14 @@ fn open_draft(
             let on = shown.labels.contains(&label);
             let color = hsla(palette.ansi[label.ansi()], 1.0);
             let name = label.name();
+            let color_label = match label {
+                Label::Red => "红色",
+                Label::Yellow => "黄色",
+                Label::Green => "绿色",
+                Label::Cyan => "青色",
+                Label::Blue => "蓝色",
+                Label::Magenta => "品红色",
+            };
             div()
                 .id(ElementId::Name(format!("label-{name}").into()))
                 .flex()
@@ -2350,7 +2355,7 @@ fn open_draft(
                 .cursor_pointer()
                 .hover(move |s| s.bg(color.opacity(if on { 0.85 } else { 0.25 })))
                 .tooltip(move |window, cx| {
-                    Tooltip::new(format!("Toggle the {name} label")).build(window, cx)
+                    Tooltip::new(format!("切换{color_label}标签")).build(window, cx)
                 })
                 .on_click(edit(Rc::new(move |c| c.toggle_label(label))))
                 .test_support()
@@ -2359,7 +2364,7 @@ fn open_draft(
         let chips = std::iter::once(None)
             .chain(Priority::ALL.map(Some))
             .map(|p| {
-                let word = p.map_or("None", Priority::title);
+                let word = p.map_or("无", Priority::title);
                 segment(
                     ui,
                     ElementId::Name(
@@ -2375,9 +2380,9 @@ fn open_draft(
         let now = notes::now();
         let author = |by: &str| {
             if by == "you" {
-                "You".to_string()
+                "你".to_string()
             } else if by == templum_agent::ASKER {
-                "Templum Agent".to_string()
+                "Templum 智能体".to_string()
             } else {
                 ws_now.uid_title(by, cx).unwrap_or_else(|| by.to_string())
             }
@@ -2400,7 +2405,7 @@ fn open_draft(
                 let tint = if mine { ui.accent } else { agent_tint };
                 let mut when = notes::ago(c.at, now);
                 if c.edited {
-                    when.push_str(" · edited");
+                    when.push_str(" · 已编辑");
                 }
                 let group = SharedString::from(format!("comment-group-{id}"));
                 let field = editing_now.as_ref().filter(|(e, _)| *e == id);
@@ -2467,7 +2472,7 @@ fn open_draft(
                             comment_action(
                                 format!("comment-edit-{id}"),
                                 IconName::Pencil,
-                                "Edit the comment",
+                                "编辑评论",
                                 &group,
                                 ui,
                             )
@@ -2479,7 +2484,7 @@ fn open_draft(
                         comment_action(
                             format!("comment-delete-{id}"),
                             IconName::Trash,
-                            "Delete the comment",
+                            "删除评论",
                             &group,
                             ui,
                         )
@@ -2568,7 +2573,7 @@ fn open_draft(
                                             .text_color(ui.title)
                                             .cursor_pointer()
                                             .hover(move |s| s.bg(ui.hover))
-                                            .child("Cancel")
+                                            .child("取消")
                                             .on_click(move |_: &ClickEvent, window, cx| {
                                                 cancel(false, window, cx)
                                             })
@@ -2577,7 +2582,7 @@ fn open_draft(
                                     .child(
                                         pill(
                                             ElementId::Name(format!("comment-save-{id}").into()),
-                                            "Save",
+                                            "保存",
                                             Some(IconName::Check),
                                             bg,
                                             color,
@@ -2659,9 +2664,9 @@ fn open_draft(
             let tip = SharedString::from(
                 why_comment
                     .clone()
-                    .unwrap_or_else(|| "Add the comment".to_string()),
+                    .unwrap_or_else(|| "发表评论".to_string()),
             );
-            pill("add-comment", "Comment", Some(IconName::ArrowUp), bg, color)
+            pill("add-comment", "评论", Some(IconName::ArrowUp), bg, color)
                 .h(px(26.0))
                 .px(px(10.0))
                 .when(!can_send || why_comment.is_some(), |el| el.cursor_default())
@@ -2686,7 +2691,7 @@ fn open_draft(
             let red = hsla(palette.ansi[1], 1.0);
             if new {
                 let open = open.clone();
-                danger("discard-card", "Discard", red)
+                danger("discard-card", "放弃", red)
                     .on_click(move |_: &ClickEvent, window, cx| {
                         open.borrow_mut().outcome = Outcome::Dropped;
                         ws.update(cx, |ws, cx| {
@@ -2699,7 +2704,7 @@ fn open_draft(
             } else {
                 let open = open.clone();
                 let tip = why_delete.clone();
-                danger("delete-card", "Delete card", red)
+                danger("delete-card", "删除卡片", red)
                     .when_some(tip, |el, why| {
                         el.opacity(0.5)
                             .tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
@@ -2720,12 +2725,12 @@ fn open_draft(
             }
         };
         let who = shown.assignee.as_ref().map_or_else(
-            || "Anyone".to_string(),
+            || "任何人".to_string(),
             |a| assignee_label(ws_now, &space, a, cx),
         );
         let unassign = shown.assignee.is_some().then(|| {
             icon_button("unassign", IconName::Close, ui, 1.0)
-                .tooltip(|window, cx| Tooltip::new("Give it to anyone").build(window, cx))
+                .tooltip(|window, cx| Tooltip::new("改为任何人").build(window, cx))
                 .on_click(edit(Rc::new(move |c| c.assignee = None)))
                 .test_support()
         });
@@ -2769,7 +2774,7 @@ fn open_draft(
                         .size(px(11.0))
                         .text_color(ui.title_dim),
                 )
-                .tooltip(|window, cx| Tooltip::new("Remove the item").build(window, cx))
+                .tooltip(|window, cx| Tooltip::new("移除条目").build(window, cx))
                 .on_click(edit(Rc::new(move |c| c.checklist.retain(|i| i.id != id))))
                 .test_support();
             div()
@@ -2848,9 +2853,7 @@ fn open_draft(
                                 .size(px(11.0))
                                 .text_color(ui.title_dim),
                         )
-                        .tooltip(|window, cx| {
-                            Tooltip::new("Remove the attachment").build(window, cx)
-                        })
+                        .tooltip(|window, cx| Tooltip::new("移除附件").build(window, cx))
                         .on_click(remove(name))
                         .test_support();
                     if corner {
@@ -2965,7 +2968,7 @@ fn open_draft(
                             div()
                                 .text_size(px(11.0))
                                 .text_color(ui.title_dim)
-                                .child("Copying…"),
+                                .child("正在复制…"),
                         )
                         .test_support()
                 });
@@ -2989,7 +2992,7 @@ fn open_draft(
                                 .size(px(13.0))
                                 .text_color(ui.title_dim),
                         )
-                        .child("Drop files here or paste a screenshot")
+                        .child("将文件拖到此处，或粘贴截图")
                 } else {
                     div()
                         .id("card-attachments")
@@ -3026,7 +3029,7 @@ fn open_draft(
                                 section(
                                     ui,
                                     IconName::Paperclip,
-                                    "Attachments",
+                                    "附件",
                                     (n > 0).then(|| n.to_string()),
                                 )
                                 .flex_1()
@@ -3037,7 +3040,7 @@ fn open_draft(
                                     .small()
                                     .ghost()
                                     .icon(IconName::Plus)
-                                    .label("Attach")
+                                    .label("添加附件")
                                     .on_click(pick_files(ws.clone(), open.clone(), board)),
                             ),
                     )
@@ -3062,7 +3065,7 @@ fn open_draft(
                         .size(px(13.0))
                         .text_color(ui.title_dim),
                 )
-                .child("No comments yet")
+                .child("暂无评论")
         } else {
             div().flex().flex_col().gap(px(14.0)).children(comments)
         };
@@ -3091,9 +3094,9 @@ fn open_draft(
                     .text_color(ui.accent)
                     .child(Icon::new(IconName::Kanban).size(px(12.0)))
                     .child(if new {
-                        "New card".to_string()
+                        "新建卡片".to_string()
                     } else {
-                        format!("Card #{card}")
+                        format!("卡片 #{card}")
                     })
                     .test_support(),
             )
@@ -3117,7 +3120,7 @@ fn open_draft(
             .border_color(ui.hairline)
             .child(delete)
             .child(
-                pill("card-done", "Done", None, ui.accent, ui.surface)
+                pill("card-done", "完成", None, ui.accent, ui.surface)
                     .when_some(why_done, |el, why| {
                         el.opacity(0.5)
                             .tooltip(move |window, cx| Tooltip::new(why.clone()).build(window, cx))
@@ -3236,7 +3239,7 @@ fn open_draft(
                             .rounded(px(8.0))
                             .bg(ui.card)
                             .child(
-                                property(ui, IconName::Bot, "Assignee")
+                                property(ui, IconName::Bot, "负责人")
                                     .child(assignee_menu(
                                         &ws,
                                         &open,
@@ -3247,11 +3250,11 @@ fn open_draft(
                                     .children(unassign),
                             )
                             .child(
-                                property(ui, IconName::SignalHigh, "Priority")
+                                property(ui, IconName::SignalHigh, "优先级")
                                     .child(strip(ui).children(chips)),
                             )
                             .child(
-                                property(ui, IconName::Tag, "Labels")
+                                property(ui, IconName::Tag, "标签")
                                     .child(div().flex().gap(px(8.0)).children(toggles)),
                             )
                             .test_support(),
@@ -3261,7 +3264,7 @@ fn open_draft(
                             .flex()
                             .flex_col()
                             .gap(px(8.0))
-                            .child(section(ui, IconName::FileText, "Description", None))
+                            .child(section(ui, IconName::FileText, "描述", None))
                             .child(description_field(&ws, &description, text_h, &grab, ui)),
                     )
                     .children(files)
@@ -3273,7 +3276,7 @@ fn open_draft(
                             .child(section(
                                 ui,
                                 IconName::ListChecks,
-                                "Checklist",
+                                "清单",
                                 (all > 0).then(|| format!("{done}/{all}")),
                             ))
                             .child(
@@ -3315,7 +3318,7 @@ fn open_draft(
                             .child(section(
                                 ui,
                                 IconName::MessageSquare,
-                                "Comments",
+                                "评论",
                                 (count > 0).then(|| count.to_string()),
                             ))
                             .child(thread)

@@ -82,7 +82,7 @@ fn args_split_on_spaces_and_keep_quoted_ones() {
     assert_eq!(split_args("-c 'say \"hi\"'").unwrap(), ["-c", "say \"hi\""]);
     assert_eq!(split_args("\"\"").unwrap(), [""]);
     assert!(split_args("").unwrap().is_empty());
-    assert_eq!(split_args("-c \"echo hi"), Err("Unclosed quote"));
+    assert_eq!(split_args("-c \"echo hi"), Err("引号未闭合"));
 }
 
 #[test]
@@ -134,7 +134,7 @@ fn an_agent_not_installed_says_how_to_install_it() {
     let install = claude.install.unwrap();
     assert_eq!(
         super::agents::description(claude, false, true),
-        format!("Not installed · {install}")
+        format!("未安装 · {install}")
     );
     assert_eq!(
         super::agents::description(claude, true, true),
@@ -142,11 +142,11 @@ fn an_agent_not_installed_says_how_to_install_it() {
     );
     assert_eq!(
         super::agents::description(mine, false, true),
-        "Yours · not found · mine --go"
+        "自定义 · 未找到 · mine --go"
     );
     assert_eq!(
         super::agents::description(mine, true, true),
-        "Yours · mine --go"
+        "自定义 · mine --go"
     );
 }
 
@@ -173,20 +173,20 @@ fn the_shell_list_is_default_then_every_shell_found() {
     assert_eq!(
         pairs(shell_choices("zsh", &shells, false, None)),
         [
-            pair("", "Default (zsh)"),
+            pair("", "默认 (zsh)"),
             pair("zsh", "zsh"),
             pair("WSL", "WSL")
         ]
     );
     assert_eq!(
         pairs(shell_choices("zsh", &shells, true, None)),
-        [pair("", "Default (zsh)"), pair("zsh", "zsh")],
+        [pair("", "默认 (zsh)"), pair("zsh", "zsh")],
         "an account's leaves WSL out"
     );
     let gone = pairs(shell_choices("zsh", &shells, false, Some("fish")));
-    assert_eq!(gone.last(), Some(&pair("fish", "fish (not available)")));
+    assert_eq!(gone.last(), Some(&pair("fish", "fish（不可用）")));
     let account = pairs(shell_choices("zsh", &shells, true, Some("WSL")));
-    assert_eq!(account.last(), Some(&pair("WSL", "WSL (not available)")));
+    assert_eq!(account.last(), Some(&pair("WSL", "WSL（不可用）")));
     let found = pairs(shell_choices("zsh", &shells, false, Some("zsh")));
     assert_eq!(found.len(), 3, "a shell found isn't listed twice");
 }
@@ -207,14 +207,14 @@ fn a_rows_description_says_its_shell() {
     let (claude, mine) = (of("claude"), of("mine"));
     assert_eq!(
         super::agents::description(claude, true, true),
-        "claude · in PowerShell 7"
+        "claude · 使用 PowerShell 7"
     );
     assert_eq!(
         super::agents::description(claude, true, false),
-        "claude · in PowerShell 7 (not available)"
+        "claude · 使用 PowerShell 7（不可用）"
     );
     assert_eq!(
         super::agents::description(mine, true, true),
-        "Yours · mine --go · in WSL"
+        "自定义 · mine --go · 使用 WSL"
     );
 }

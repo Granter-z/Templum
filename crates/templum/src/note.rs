@@ -122,7 +122,7 @@ impl Note {
     pub fn title(&self, ws: &Workspace) -> SharedString {
         match (self.tab(), ws.notes_of(self)) {
             (Some(tab), Some(notes)) => notes.name(tab.id).to_string().into(),
-            _ => "Notes".into(),
+            _ => "笔记".into(),
         }
     }
 
@@ -434,7 +434,7 @@ fn empty(
         wide(lit_button(
             ("note-new-here", n),
             IconName::Plus,
-            "New note",
+            "新建笔记",
             ws,
             z,
         )),
@@ -450,7 +450,7 @@ fn empty(
         wide(button(
             ("note-open-here", n),
             IconName::NotebookText,
-            "Open a note…",
+            "打开笔记…",
             ws,
             z,
         )),
@@ -493,7 +493,7 @@ fn empty(
                     .text_size(px(13.0 * z))
                     .font_weight(gpui_kit::FontWeight::MEDIUM)
                     .text_color(ui.title)
-                    .child("No note open here"),
+                    .child("此处未打开笔记"),
             )
         })
         .child(
@@ -568,12 +568,12 @@ pub(crate) fn open_notes(
     cx: &mut Context<Workspace>,
 ) {
     let kind = list_dialog::Kind {
-        title: "Notes",
+        title: "笔记",
         prefix: "note",
-        find: "Find a note",
-        none: "No notes yet.",
-        no_match: "No note holds that.",
-        new: "New note",
+        find: "查找笔记",
+        none: "暂无笔记。",
+        no_match: "没有匹配的笔记。",
+        new: "新建笔记",
     };
     let (listed, opens, deletes, makes) = (space.clone(), space.clone(), space.clone(), space);
     list_dialog::open(
@@ -626,7 +626,7 @@ pub(crate) fn note_rows(ws: &Workspace, space: &str, query: &str) -> Vec<list_di
                     if !open && !closed {
                         return None;
                     }
-                    Some(if open { "Open" } else { "Closed" }.to_string())
+                    Some(if open { "已打开" } else { "已关闭" }.to_string())
                 }
                 None => list_dialog::open_at(ws, ws.note_open_at(note.id).map(|(space, _)| space)),
             };

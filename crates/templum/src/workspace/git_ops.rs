@@ -42,7 +42,7 @@ impl Workspace {
             let Some(folder) = self.home_git_folder() else {
                 let computer = self.space.remote.as_deref().map(crate::mirror::computer_of);
                 let words = format!(
-                    "No folder to open Git in on {}.",
+                    "{} 上没有可打开 Git 的文件夹。",
                     computer.unwrap_or_default()
                 );
                 self.warn(words, window, cx);
@@ -148,7 +148,7 @@ impl Workspace {
         let entity = cx.entity();
         launcher::ask_folder_for(
             self,
-            "Open a Git repository".to_string(),
+            "打开 Git 仓库".to_string(),
             Rc::new(move |folder, window, cx| {
                 entity.update(cx, |ws, cx| {
                     if ws.set_git_folder(folder, window, cx) {
@@ -177,7 +177,7 @@ impl Workspace {
             return false;
         }
         if !folder.is_dir() {
-            let message = format!("{} isn't a folder", folder.display());
+            let message = format!("{} 不是一个文件夹", folder.display());
             eprintln!("templum: {message}");
             show_notification(window, cx, Notification::warning(message));
             return false;
@@ -705,26 +705,23 @@ pub(crate) fn notify_git_failure(
                 .flex_wrap()
                 .gap(px(6.0))
                 .mt(px(6.0))
-                .child(
-                    Button::new("git-details")
-                        .label("Details")
-                        .small()
-                        .on_click(move |_, window, cx| {
-                            // Read now: the caller may be updating the workspace.
-                            let mono = ws_details.read(cx).cell.font.family.clone();
-                            prompt::details(
-                                details.command.clone(),
-                                details.stderr.clone(),
-                                mono,
-                                window,
-                                cx,
-                            )
-                        }),
-                )
+                .child(Button::new("git-details").label("详情").small().on_click(
+                    move |_, window, cx| {
+                        // Read now: the caller may be updating the workspace.
+                        let mono = ws_details.read(cx).cell.font.family.clone();
+                        prompt::details(
+                            details.command.clone(),
+                            details.stderr.clone(),
+                            mono,
+                            window,
+                            cx,
+                        )
+                    },
+                ))
                 .when(!mirrored, |el| {
                     el.child(
                         Button::new("git-run")
-                            .label("Run in a terminal")
+                            .label("在终端中运行")
                             .small()
                             .on_click(move |_, window, cx| {
                                 let command = run.command.clone();

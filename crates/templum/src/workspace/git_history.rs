@@ -62,10 +62,10 @@ impl Workspace {
         let ws = cx.entity();
         let asked = self.asked_on();
         prompt::ask_text_and_flag(
-            "Stash changes",
-            "Stash",
-            "Message",
-            "Include untracked files",
+            "贮藏更改",
+            "贮藏",
+            "说明",
+            "包含未跟踪的文件",
             move |message, untracked, window, cx| {
                 let message = message.trim().to_string();
                 if message.is_empty() {
@@ -149,9 +149,9 @@ impl Workspace {
         let ws = cx.entity();
         let asked = self.asked_on();
         prompt::confirm(
-            format!("Drop “{}”?", stash.message),
-            "Its changes are lost. This can't be undone.",
-            "Drop",
+            format!("删除“{}”？", stash.message),
+            "其中的更改将会丢失，此操作无法撤销。",
+            "删除",
             move |window, cx| {
                 let stash = stash.clone();
                 ws.update(cx, |ws, cx| {
@@ -391,15 +391,15 @@ impl Workspace {
         };
         // A mirror's copy is kept by home, which has a trash unless it is told otherwise.
         let why = if self.trash.is_some() || self.on_remote() {
-            "The file as it is now goes to Recently discarded."
+            "当前版本的文件将移至“最近丢弃”。"
         } else {
-            "The file as it is now is replaced. This can't be undone."
+            "当前版本的文件将被替换，此操作无法撤销。"
         };
         let (entity, at) = (cx.entity(), self.here());
         prompt::confirm(
-            format!("Restore {now} as it was in {short}?"),
+            format!("将 {now} 恢复到 {short} 时的版本？"),
             why,
-            "Restore",
+            "恢复",
             move |window, cx| {
                 let (hash, then, now, short, at) = (
                     hash.clone(),
@@ -431,7 +431,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let trash = self.trash.clone();
-        let done = format!("Restored {now} from {short}");
+        let done = format!("已从 {short} 恢复 {now}");
         let what = done.clone();
         let job_now = now.clone();
         let op = Op::RestoreVersion {
@@ -451,7 +451,7 @@ impl Workspace {
                         let (entry, undo_at) = (kept.id, at.clone());
                         let undo: Extra = (
                             "git-undo",
-                            "Undo".into(),
+                            "撤销".into(),
                             Rc::new(
                                 move |ws: &mut Workspace,
                                       window: &mut Window,
@@ -479,9 +479,9 @@ impl Workspace {
                     Err(failure) => {
                         let message = match failure {
                             Failure::Keep(e) => {
-                                format!("Couldn't keep a copy, so nothing was restored: {e}")
+                                format!("无法保留副本，因此未恢复任何内容：{e}")
                             }
-                            Failure::Io(e) => format!("Couldn't write {now}: {e}"),
+                            Failure::Io(e) => format!("无法写入 {now}：{e}"),
                             Failure::Git(e) => e.to_string(),
                             other => other.sentence(),
                         };
@@ -506,7 +506,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         let Some(root) = templum_git::root_of(&path).map(Path::to_path_buf) else {
-            let message = format!("{} isn't in a Git repository", path.display());
+            let message = format!("{} 不在 Git 仓库中", path.display());
             show_notification(window, cx, Notification::warning(message));
             return;
         };
@@ -651,7 +651,7 @@ impl Workspace {
                             None => diffs,
                         };
                         git.history_panel.source = Source::Range {
-                            title: format!("Commit {}", commit.short),
+                            title: format!("提交 {}", commit.short),
                         };
                         git.history_panel.set_files(diffs);
                         // Another commit opens at the top of its details (the same one read
@@ -776,9 +776,9 @@ impl Workspace {
                         let (file, hashes) = templum_git::blame::blame_diff(&asked.0, &lines, now);
                         let title = match &asked.1 {
                             Some(rev) => {
-                                format!("Blame · {} at {}", asked.0, &rev[..rev.len().min(7)])
+                                format!("追溯 · {} 于 {}", asked.0, &rev[..rev.len().min(7)])
                             }
-                            None => format!("Blame · {}", asked.0),
+                            None => format!("追溯 · {}", asked.0),
                         };
                         git.history_panel.source = Source::Blame { title, hashes };
                         git.history_panel.set_files(vec![file]);
@@ -819,9 +819,9 @@ impl Workspace {
         let ws = cx.entity();
         let asked = self.asked_on();
         prompt::confirm(
-            format!("Check out {}?", &hash[..hash.len().min(7)]),
-            "HEAD will be detached: commits made here belong to no branch until one is made from them.",
-            "Check out",
+            format!("检出 {}？", &hash[..hash.len().min(7)]),
+            "HEAD 将处于分离状态：在此处创建的提交不属于任何分支，除非基于它们创建新分支。",
+            "检出",
             move |window, cx| {
                 let hash = hash.clone();
                 ws.update(cx, |ws, cx| {
@@ -841,8 +841,8 @@ impl Workspace {
         let ws = cx.entity();
         let asked = self.asked_on();
         prompt::ask_text(
-            "New tag",
-            "Create",
+            "新建标签",
+            "创建",
             "",
             move |name, window, cx| {
                 let name = name.trim().to_string();
@@ -876,9 +876,9 @@ impl Workspace {
         let ws = cx.entity();
         let asked = self.asked_on();
         prompt::confirm(
-            format!("Revert {}?", &hash[..hash.len().min(7)]),
-            "A new commit undoes its changes.",
-            "Revert",
+            format!("还原 {}？", &hash[..hash.len().min(7)]),
+            "将创建一个新提交以撤销其更改。",
+            "还原",
             move |window, cx| {
                 let hash = hash.clone();
                 ws.update(cx, |ws, cx| {

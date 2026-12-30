@@ -55,8 +55,8 @@ struct Listed {
 /// The theme files of GitHub's listing: a `.toml` file with a git hash and an address in the
 /// repository (a hash names its cached file, and the address is downloaded).
 fn listing(json: &str) -> Result<Vec<Listed>, String> {
-    let all: Vec<Listed> = serde_json::from_str(json)
-        .map_err(|e| format!("GitHub's answer isn't a list of files: {e}"))?;
+    let all: Vec<Listed> =
+        serde_json::from_str(json).map_err(|e| format!("GitHub 返回的不是文件列表：{e}"))?;
     Ok(all
         .into_iter()
         .filter(|l| {
@@ -135,8 +135,7 @@ fn refresh(cache: &Path) -> Result<(), String> {
     let agent = templum_update::agent();
     let json = templum_update::get(&agent, LIST)?;
     let listed = listing(&json)?;
-    std::fs::create_dir_all(cache)
-        .map_err(|e| format!("Couldn't create {}: {e}", cache.display()))?;
+    std::fs::create_dir_all(cache).map_err(|e| format!("无法创建 {}：{e}", cache.display()))?;
     let mut missing: Vec<&Listed> = listed
         .iter()
         .filter(|l| !cache.join(format!("{}.toml", l.sha)).is_file())
@@ -154,7 +153,7 @@ fn refresh(cache: &Path) -> Result<(), String> {
                         // A file not matching its hash (a stale copy GitHub's CDN still serves)
                         // is not kept under it: the next refresh tries again.
                         if blob_sha(&text) != l.sha.to_lowercase() {
-                            return Err("not the file GitHub lists".to_string());
+                            return Err("与 GitHub 列表中的文件不匹配".to_string());
                         }
                         config::write_whole(&cache.join(format!("{}.toml", l.sha)), &text)
                             .map_err(|e| e.to_string())
@@ -168,10 +167,10 @@ fn refresh(cache: &Path) -> Result<(), String> {
         }
     });
     if !missing.is_empty() && failed.load(Ordering::Relaxed) == missing.len() {
-        return Err("Couldn't download the themes".to_string());
+        return Err("无法下载主题".to_string());
     }
     config::write_whole(&cache.join(INDEX), &json)
-        .map_err(|e| format!("Couldn't write {}: {e}", cache.join(INDEX).display()))
+        .map_err(|e| format!("无法写入 {}：{e}", cache.join(INDEX).display()))
 }
 
 /// The hash git gives a file's content, as GitHub's listing names it.
@@ -236,7 +235,7 @@ pub(crate) fn open(ws: &mut Workspace, window: &mut Window, cx: &mut Context<Wor
     let entity = cx.entity();
     // Cleared when the dialog closes: a hover the last frame still dispatches mustn't preview then.
     let open = Rc::new(Cell::new(true));
-    let search = cx.new(|cx| InputState::new(window, cx).placeholder("Find a theme"));
+    let search = cx.new(|cx| InputState::new(window, cx).placeholder("搜索主题"));
     let field = search.clone();
     {
         let entity = entity.clone();
@@ -259,9 +258,9 @@ pub(crate) fn open(ws: &mut Workspace, window: &mut Window, cx: &mut Context<Wor
         // the other mode's, each group's first row under its title. A click makes any of them the
         // theme of the mode in effect, as the picker does.
         let (first, second) = if dark {
-            ("Dark", "Light")
+            ("深色", "浅色")
         } else {
-            ("Light", "Dark")
+            ("浅色", "深色")
         };
         let mut rows: Vec<(Option<&'static str>, Vec<usize>)> = Vec::new();
         for (title, group_dark) in [(first, dark), (second, !dark)] {
@@ -327,7 +326,7 @@ pub(crate) fn open(ws: &mut Workspace, window: &mut Window, cx: &mut Context<Wor
                                             .opacity(0.7)
                                             .child("✓")
                                             .tooltip(|window, cx| {
-                                                Tooltip::new("Installed").build(window, cx)
+                                                Tooltip::new("已安装").build(window, cx)
                                             }),
                                     )
                                 })
@@ -389,15 +388,12 @@ pub(crate) fn open(ws: &mut Workspace, window: &mut Window, cx: &mut Context<Wor
             .h(px(height))
         };
         let status: SharedString = match (&shelf_now.refreshed, shelf_now.cards.is_empty()) {
-            (None, true) => "Downloading the themes…".into(),
-            (None, false) => "Looking for new themes…".into(),
+            (None, true) => "正在下载主题…".into(),
+            (None, false) => "正在检查新主题…".into(),
             (Some(Err(err)), true) => err.clone().into(),
-            (Some(Err(err)), false) => {
-                format!("{err}: these are the themes downloaded before").into()
-            }
+            (Some(Err(err)), false) => format!("{err}：当前显示的是此前下载的主题").into(),
             (Some(Ok(())), _) => {
-                "From github.com/alacritty/alacritty-theme. Hover to preview, click to install"
-                    .into()
+                "来自 github.com/alacritty/alacritty-theme。悬停预览，点击安装".into()
             }
         };
         let none = (!found && !shelf_now.cards.is_empty()).then(|| {
@@ -405,13 +401,13 @@ pub(crate) fn open(ws: &mut Workspace, window: &mut Window, cx: &mut Context<Wor
                 .py(px(16.0))
                 .text_size(px(13.0))
                 .text_color(ui.title_dim)
-                .child("No theme has that name.")
+                .child("没有找到匹配该名称的主题。")
         });
         let (restore, closing) = (entity.clone(), open.clone());
         alert
-            .title("Themes")
+            .title("主题")
             .w(px(600.0))
-            .button_props(DialogButtonProps::default().ok_text("Done"))
+            .button_props(DialogButtonProps::default().ok_text("完成"))
             // Esc, Done or a click outside: back to the mode's theme, whatever was previewed.
             .on_close(move |_, _, cx| {
                 closing.set(false);

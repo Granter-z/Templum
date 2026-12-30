@@ -53,7 +53,7 @@ impl Workspace {
         let [new, settings] = hint_keys(&self.keymap);
         let keys = |stroke: Option<Keystroke>| match stroke {
             Some(stroke) => settings::chip(Kbd::new(stroke), ui).into_any_element(),
-            None => pill("No shortcut").into_any_element(),
+            None => pill("无快捷键").into_any_element(),
         };
         div()
             .id("empty-hint")
@@ -72,7 +72,7 @@ impl Workspace {
                 div()
                     .text_size(px(14.0))
                     .text_color(ui.hint)
-                    .child("An infinite canvas of terminals"),
+                    .child("无限终端画布"),
             )
             .child(
                 div()
@@ -81,17 +81,17 @@ impl Workspace {
                     .flex_col()
                     .gap(px(10.0))
                     .text_size(px(13.0))
-                    .child(row(keys(new), "New terminal"))
+                    .child(row(keys(new), "新建终端"))
                     .child(row(
                         pill(if cfg!(target_os = "macos") {
-                            "Hold Option"
+                            "按住 Option"
                         } else {
-                            "Hold Alt"
+                            "按住 Alt"
                         })
                         .into_any_element(),
-                        "Move the canvas over blocks",
+                        "在区块上方拖动画布",
                     ))
-                    .child(row(keys(settings), "Settings")),
+                    .child(row(keys(settings), "设置")),
             )
             .test_support()
     }
@@ -173,7 +173,7 @@ impl Workspace {
                                 div()
                                     .max_w(px(320.0))
                                     .truncate()
-                                    .child(format!("Swap with {name}")),
+                                    .child(format!("与 {name} 交换位置")),
                             ),
                     )
                     .test_support()
@@ -648,10 +648,7 @@ impl Render for Workspace {
         for (id, killed) in exited {
             // Its block closes: say why it went (docs/specs/shells.md#a-scope-for-each-terminal).
             if let Some(title) = killed {
-                let message = format!(
-                    "The terminal “{title}” was stopped by the system, most likely for \
-                     using too much memory"
-                );
+                let message = format!("终端“{title}”已被系统终止，很可能是因为内存占用过高");
                 eprintln!("templum: {message}");
                 super::show_notification(
                     window,

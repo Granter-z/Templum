@@ -29,7 +29,7 @@ pub(crate) fn open(
         let body = if kept.is_empty() {
             div()
                 .text_color(dim)
-                .child("Nothing discarded in this repository in the last 7 days.")
+                .child("最近 7 天内此仓库没有已丢弃的更改。")
                 .into_any_element()
         } else {
             div()
@@ -58,7 +58,7 @@ pub(crate) fn open(
                         )
                         .child(
                             Button::new(("git-restore", i))
-                                .label("Restore")
+                                .label("恢复")
                                 .small()
                                 .on_click(move |_, window, cx| {
                                     window.close_dialog(cx);
@@ -73,12 +73,12 @@ pub(crate) fn open(
         };
         alert
             .confirm()
-            .title("Recently discarded")
+            .title("最近已丢弃")
             .w(px(520.0))
             .button_props(
                 DialogButtonProps::default()
                     .show_cancel(false)
-                    .ok_text("Close"),
+                    .ok_text("关闭"),
             )
             .child(body)
     });

@@ -7,7 +7,7 @@ version = "0.2.0"
 edition = "2024"
 license = "MIT"
 authors = ["KingDasWinx"]
-repository = "https://github.com/KingDasWinx/Templum"
+repository = "https://github.com/Granter-z/Templum"
 publish = false
 
 [workspace.lints.rust]

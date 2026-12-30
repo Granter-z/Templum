@@ -103,28 +103,38 @@ pub(crate) fn event_words(
             let (names, subject) = match who {
                 Who::Blocks { blocks, .. } => {
                     let names: Vec<String> = blocks.iter().map(|b| block(b)).collect();
-                    let joiner = if all { "and" } else { "or" };
+                    let joiner = if all { " 和 " } else { " 或 " };
                     (names.len(), clock::list(&names, joiner))
                 }
                 Who::Kind { kind: k } => {
-                    let space = space.map_or(String::new(), |s| format!(" in {s}"));
-                    (1, format!("any {}{space}", kind(k)))
+                    let space = space.map_or(String::new(), |s| format!("{s} 中的"));
+                    (1, format!("{space}任意 {}", kind(k)))
                 }
             };
             let subject = if names == 0 {
-                "an agent".into()
+                "某个智能体".into()
             } else {
                 subject
             };
+            let lead = if subject.starts_with(|c: char| c.is_ascii()) {
+                " "
+            } else {
+                ""
+            };
+            let tail = if subject.ends_with(|c: char| c.is_ascii()) {
+                " "
+            } else {
+                ""
+            };
             match (event, all) {
-                (Heard::Idle, true) => format!("When {subject} have all finished their turns"),
-                (Heard::Idle, false) => format!("When {subject} finishes its turn"),
-                (Heard::NeedsYou, _) => format!("When {subject} needs you"),
+                (Heard::Idle, true) => format!("当{lead}{subject}{tail}全部完成当前轮次时"),
+                (Heard::Idle, false) => format!("当{lead}{subject}{tail}完成当前轮次时"),
+                (Heard::NeedsYou, _) => format!("当{lead}{subject}{tail}需要你处理时"),
             }
         }
         When::Command { terminal, failures } => {
-            let verb = if *failures { "fails" } else { "ends" };
-            format!("When a command {verb} in {}", block(terminal))
+            let verb = if *failures { "失败" } else { "结束" };
+            format!("当 {} 中的命令{verb}时", block(terminal))
         }
         _ => return None,
     })
@@ -136,22 +146,22 @@ pub(crate) fn event_short(when: &When, kind: &dyn Fn(&str) -> String) -> Option<
     Some(match when {
         When::Agent { event, who } => match (event, who) {
             (Heard::Idle, Who::Blocks { blocks, all }) => match blocks.as_slice() {
-                [one] => format!("on {one}'s turn's end"),
-                many if *all => format!("once all {} agents finish", many.len()),
-                many => format!("on a turn's end of {} agents", many.len()),
+                [one] => format!("{one} 轮次结束时"),
+                many if *all => format!("全部 {} 个智能体完成时", many.len()),
+                many => format!("{} 个智能体之一轮次结束时", many.len()),
             },
-            (Heard::Idle, Who::Kind { kind: k }) => format!("on a {}'s turn's end", kind(k)),
+            (Heard::Idle, Who::Kind { kind: k }) => format!("任意 {} 轮次结束时", kind(k)),
             (Heard::NeedsYou, Who::Blocks { blocks, .. }) => match blocks.as_slice() {
-                [one] => format!("when {one} needs you"),
-                many => format!("when one of {} agents needs you", many.len()),
+                [one] => format!("{one} 需要你时"),
+                many => format!("{} 个智能体之一需要你时", many.len()),
             },
-            (Heard::NeedsYou, Who::Kind { kind: k }) => format!("when a {} needs you", kind(k)),
+            (Heard::NeedsYou, Who::Kind { kind: k }) => format!("任意 {} 需要你时", kind(k)),
         },
         When::Command {
             terminal,
             failures: true,
-        } => format!("on a failure in {terminal}"),
-        When::Command { terminal, .. } => format!("on a command's end in {terminal}"),
+        } => format!("{terminal} 中命令失败时"),
+        When::Command { terminal, .. } => format!("{terminal} 中命令结束时"),
         _ => return None,
     })
 }
@@ -276,11 +286,11 @@ pub(crate) enum Went {
 /// The name of a copy of the rule named `name`: "<name> (copy)", cut first so it is no longer than a
 /// name may be; an empty name stays empty.
 pub(crate) fn copy_name(name: &str) -> String {
-    const COPY: &str = " (copy)";
+    const COPY: &str = " (副本)";
     if name.is_empty() {
         return String::new();
     }
-    let kept: String = name.chars().take(NAME_MAX - COPY.len()).collect();
+    let kept: String = name.chars().take(NAME_MAX - COPY.chars().count()).collect();
     format!("{kept}{COPY}")
 }
 
@@ -561,42 +571,42 @@ mod tests {
             (
                 agent(idle, &["abc12"], false),
                 None,
-                "When Claude Code (abc12) finishes its turn",
+                "当 Claude Code (abc12) 完成当前轮次时",
             ),
             (
                 agent(idle, &["abc12"], true),
                 None,
-                "When Claude Code (abc12) finishes its turn",
+                "当 Claude Code (abc12) 完成当前轮次时",
             ),
             (
                 kind_of(Heard::NeedsYou, "codex"),
                 Some("api"),
-                "When any Codex in api needs you",
+                "当 api 中的任意 Codex 需要你处理时",
             ),
             (
                 kind_of(idle, "claude"),
                 None,
-                "When any Claude Code finishes its turn",
+                "当 任意 Claude Code 完成当前轮次时",
             ),
             (
                 agent(idle, &["abc12", "k9x1d"], false),
                 None,
-                "When Claude Code (abc12) or Codex (k9x1d) finishes its turn",
+                "当 Claude Code (abc12) 或 Codex (k9x1d) 完成当前轮次时",
             ),
             (
                 agent(idle, &["abc12", "k9x1d", "q3x9z"], false),
                 None,
-                "When Claude Code (abc12), Codex (k9x1d) or zsh (q3x9z) finishes its turn",
+                "当 Claude Code (abc12)、Codex (k9x1d) 或 zsh (q3x9z) 完成当前轮次时",
             ),
             (
                 agent(idle, &["abc12", "k9x1d"], true),
                 None,
-                "When Claude Code (abc12) and Codex (k9x1d) have all finished their turns",
+                "当 Claude Code (abc12) 和 Codex (k9x1d) 全部完成当前轮次时",
             ),
             (
                 agent(Heard::NeedsYou, &["abc12", "k9x1d"], true),
                 None,
-                "When Claude Code (abc12) or Codex (k9x1d) needs you",
+                "当 Claude Code (abc12) 或 Codex (k9x1d) 需要你处理时",
             ),
             (
                 When::Command {
@@ -604,7 +614,7 @@ mod tests {
                     failures: true,
                 },
                 None,
-                "When a command fails in zsh (q3x9z)",
+                "当 zsh (q3x9z) 中的命令失败时",
             ),
             (
                 When::Command {
@@ -612,7 +622,7 @@ mod tests {
                     failures: false,
                 },
                 None,
-                "When a command ends in zsh (q3x9z)",
+                "当 zsh (q3x9z) 中的命令结束时",
             ),
         ];
         for (when, space, words) in cases {
@@ -626,35 +636,29 @@ mod tests {
         let say = |when: &When| event_short(when, &kind_name);
         let (idle, needs) = (Heard::Idle, Heard::NeedsYou);
         let cases = [
-            (agent(idle, &["abc12"], false), "on abc12's turn's end"),
+            (agent(idle, &["abc12"], false), "abc12 轮次结束时"),
             (
                 agent(idle, &["a", "b", "c"], false),
-                "on a turn's end of 3 agents",
+                "3 个智能体之一轮次结束时",
             ),
-            (
-                agent(idle, &["a", "b", "c"], true),
-                "once all 3 agents finish",
-            ),
-            (kind_of(idle, "claude"), "on a Claude Code's turn's end"),
-            (agent(needs, &["abc12"], false), "when abc12 needs you"),
-            (
-                agent(needs, &["a", "b"], false),
-                "when one of 2 agents needs you",
-            ),
-            (kind_of(needs, "codex"), "when a Codex needs you"),
+            (agent(idle, &["a", "b", "c"], true), "全部 3 个智能体完成时"),
+            (kind_of(idle, "claude"), "任意 Claude Code 轮次结束时"),
+            (agent(needs, &["abc12"], false), "abc12 需要你时"),
+            (agent(needs, &["a", "b"], false), "2 个智能体之一需要你时"),
+            (kind_of(needs, "codex"), "任意 Codex 需要你时"),
             (
                 When::Command {
                     terminal: "q3x9z".into(),
                     failures: false,
                 },
-                "on a command's end in q3x9z",
+                "q3x9z 中命令结束时",
             ),
             (
                 When::Command {
                     terminal: "q3x9z".into(),
                     failures: true,
                 },
-                "on a failure in q3x9z",
+                "q3x9z 中命令失败时",
             ),
         ];
         for (when, words) in cases {
@@ -682,7 +686,7 @@ mod tests {
         });
         let copy = list.duplicate(first).unwrap();
         let copy = list.get(copy).unwrap();
-        assert_eq!(copy.name, "A (copy)");
+        assert_eq!(copy.name, "A (副本)");
         assert!(!copy.on);
         assert_eq!((copy.runs, &copy.last, &copy.opened), (0, &None, &None));
         assert_eq!(list.automations.last().unwrap().id, copy.id, "placed last");
@@ -699,7 +703,7 @@ mod tests {
         let copy = list.duplicate(id).unwrap();
         let name = &list.get(copy).unwrap().name;
         assert_eq!(name.chars().count(), NAME_MAX);
-        assert!(name.ends_with(" (copy)"));
+        assert!(name.ends_with(" (副本)"));
     }
 
     #[test]

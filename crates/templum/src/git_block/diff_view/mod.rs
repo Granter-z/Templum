@@ -31,9 +31,9 @@ use crate::workspace::Workspace;
 
 /// The panel's keys, named by its keyboard button.
 const KEYS: &str = if cfg!(target_os = "macos") {
-    "↑↓ file · [ ] hunk · s stage · u unstage · d discard · ⏎ open · c message · ⌘⏎ commit"
+    "↑↓ 文件 · [ ] 更改块 · s 暂存 · u 取消暂存 · d 丢弃 · ⏎ 打开 · c 提交信息 · ⌘⏎ 提交"
 } else {
-    "↑↓ file · [ ] hunk · s stage · u unstage · d discard · ⏎ open · c message · Ctrl+⏎ commit"
+    "↑↓ 文件 · [ ] 更改块 · s 暂存 · u 取消暂存 · d 丢弃 · ⏎ 打开 · c 提交信息 · Ctrl+⏎ 提交"
 };
 
 /// A small icon button of the panel's header, named by its tooltip; `on`: tinted with the accent.
@@ -196,9 +196,9 @@ impl DiffPanel {
         if let Some(hint) = self.hint {
             hint
         } else if self.working() {
-            "Nothing changed since the last commit"
+            "自上次提交以来没有任何更改"
         } else {
-            "No changes"
+            "无更改"
         }
     }
 
@@ -357,7 +357,7 @@ impl DiffPanel {
             Source::Working => {
                 let added: u32 = self.files.iter().map(|s| s.diff.added()).sum();
                 let removed: u32 = self.files.iter().map(|s| s.diff.removed()).sum();
-                format!("Working changes · {files} · +{added} −{removed}")
+                format!("工作区更改 · {files} · +{added} −{removed}")
             }
             // Nothing shown yet (History, Stashes): no title.
             Source::Range { title } if title.is_empty() => String::new(),
@@ -447,11 +447,7 @@ pub(crate) fn text_columns(digits: usize) -> usize {
 
 /// "1 file", "4 files".
 pub(crate) fn files_word(n: usize) -> String {
-    if n == 1 {
-        "1 file".to_string()
-    } else {
-        format!("{n} files")
-    }
+    format!("{n} 个文件")
 }
 
 /// The panel: its header, the sticky title, and the rows.
@@ -466,13 +462,9 @@ pub(crate) fn panel(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspac
     // One toggle folds and unfolds the left column, in the same place (Branches has none).
     let fold = (git.tab != Tab::Branches).then(|| {
         let (id, icon, tip) = if git.lists_folded {
-            (
-                "git-unfold-lists",
-                IconName::PanelLeftOpen,
-                "Show the lists",
-            )
+            ("git-unfold-lists", IconName::PanelLeftOpen, "显示列表")
         } else {
-            ("git-fold-lists", IconName::PanelLeftClose, "Fold the lists")
+            ("git-fold-lists", IconName::PanelLeftClose, "折叠列表")
         };
         icon_button(id, icon, ui, z)
             .tooltip(move |window, cx| Tooltip::new(tip).build(window, cx))
@@ -513,14 +505,14 @@ pub(crate) fn panel(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspac
                         .rounded(px(7.0 * z))
                         .bg(ui.card)
                         .child(
-                            toggle("git-unified", IconName::Rows2, "Unified", !p.split, ui, z)
+                            toggle("git-unified", IconName::Rows2, "统一视图", !p.split, ui, z)
                                 .on_click(cx.listener(move |ws, _: &ClickEvent, _, cx| {
                                     ws.set_split(false, cx)
                                 }))
                                 .test_support(),
                         )
                         .child(
-                            toggle("git-split", IconName::Columns2, "Split", p.split, ui, z)
+                            toggle("git-split", IconName::Columns2, "分栏视图", p.split, ui, z)
                                 .on_click(cx.listener(move |ws, _: &ClickEvent, _, cx| {
                                     ws.set_split(true, cx)
                                 }))
@@ -535,7 +527,7 @@ pub(crate) fn panel(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspac
                 toggle(
                     "git-ignore-ws",
                     IconName::Space,
-                    "Ignore whitespace",
+                    "忽略空白字符",
                     p.ignore_ws,
                     ui,
                     z,
@@ -551,7 +543,7 @@ pub(crate) fn panel(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspac
                 toggle(
                     "git-expand-all",
                     IconName::ChevronsUpDown,
-                    "Expand all",
+                    "全部展开",
                     false,
                     ui,
                     z,
@@ -563,7 +555,7 @@ pub(crate) fn panel(ws: &Workspace, git: &Git, z: f32, cx: &mut Context<Workspac
                 toggle(
                     "git-collapse-all",
                     IconName::ChevronsDownUp,
-                    "Collapse all",
+                    "全部折叠",
                     false,
                     ui,
                     z,
@@ -659,7 +651,7 @@ mod tests {
     fn a_range_has_no_sections_and_its_own_title() {
         let mut p = DiffPanel::range("feature vs main · 2 commits".to_string());
         assert!(!p.working());
-        assert_eq!(p.empty_text(), "No changes");
+        assert_eq!(p.empty_text(), "无更改");
         assert!(p.set_files(vec![file("x.rs"), file("y.rs")]));
         assert!(
             !p.set_files(vec![file("x.rs"), file("y.rs")]),
@@ -671,9 +663,9 @@ mod tests {
             p.rows[0]
         );
         assert!(p.rows.iter().all(|r| !matches!(r, Row::Section { .. })));
-        assert_eq!(p.title(), "feature vs main · 2 commits · 2 files");
+        assert_eq!(p.title(), "feature vs main · 2 commits · 2 个文件");
         let w = DiffPanel::new();
         assert!(w.working());
-        assert_eq!(w.empty_text(), "Nothing changed since the last commit");
+        assert_eq!(w.empty_text(), "自上次提交以来没有任何更改");
     }
 }

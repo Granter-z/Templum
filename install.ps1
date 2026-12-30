@@ -1,6 +1,6 @@
 # Install Templum on Windows, in PowerShell:
 #
-#   irm https://github.com/KingDasWinx/Templum/releases/latest/download/install.ps1 | iex
+#   irm https://github.com/Granter-z/Templum/releases/latest/download/install.ps1 | iex
 #
 # Runs Templum's setup for you only, without asking for an administrator: Templum goes to %LOCALAPPDATA%\Templum,
 # with a Start menu and a desktop shortcut, and updates itself from there.
@@ -15,32 +15,32 @@
     # Windows PowerShell's progress bar slows a download down many times over.
     $ProgressPreference = 'SilentlyContinue'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    $repo = 'KingDasWinx/Templum'
+    $repo = 'Granter-z/Templum'
 
     $version = $env:TEMPLUM_VERSION
     if (-not $version) {
         $version = (Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest").tag_name
     }
     $version = $version.TrimStart('v')
-    if ($version -notmatch '^\d+\.\d+\.\d+') { throw "templum: not a version: $version" }
+    if ($version -notmatch '^\d+\.\d+\.\d+') { throw "templum: 无效的版本号: $version" }
 
     $asset = "templum_${version}_x64-setup.exe"
     $url = "https://github.com/$repo/releases/download/v$version/$asset"
     $setup = Join-Path ([IO.Path]::GetTempPath()) $asset
     try {
-        Write-Host "templum: downloading $asset"
+        Write-Host "templum: 正在下载 $asset"
         Invoke-WebRequest $url -OutFile $setup -UseBasicParsing
         Invoke-WebRequest "$url.sha256" -OutFile "$setup.sha256" -UseBasicParsing
         $expected = (Get-Content "$setup.sha256" -Raw).Split(' ')[0]
         if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $expected) {
-            throw "templum: $asset doesn't match its checksum; nothing was installed"
+            throw "templum: $asset 校验和不匹配，未进行安装"
         }
 
-        Write-Host "templum: installing Templum $version"
+        Write-Host "templum: 正在安装 Templum $version"
         # /S: silent. It closes a running Templum first.
         $process = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
-        if ($process.ExitCode -ne 0) { throw "templum: the setup failed (exit code $($process.ExitCode))" }
-        Write-Host "templum: installed Templum ${version}: open it from the Start menu"
+        if ($process.ExitCode -ne 0) { throw "templum: 安装程序失败（退出码 $($process.ExitCode)）" }
+        Write-Host "templum: 已安装 Templum ${version}，可从开始菜单打开"
     } finally {
         Remove-Item $setup, "$setup.sha256" -ErrorAction SilentlyContinue
     }

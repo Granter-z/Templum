@@ -81,7 +81,7 @@ pub(crate) fn tab_strip(
                 )
                 .when(locked.is_some(), |el| el.opacity(0.4))
                 .tooltip(move |window, cx| {
-                    let tip = words.clone().unwrap_or_else(|| "Close tab".into());
+                    let tip = words.clone().unwrap_or_else(|| "关闭标签页".into());
                     Tooltip::new(tip).build(window, cx)
                 })
                 .on_click({
@@ -157,7 +157,7 @@ pub(crate) fn tab_strip(
         .tooltip({
             let words = locked.clone();
             move |window, cx| {
-                let tip = words.clone().unwrap_or_else(|| "New note".into());
+                let tip = words.clone().unwrap_or_else(|| "新建笔记".into());
                 Tooltip::new(tip).build(window, cx)
             }
         })

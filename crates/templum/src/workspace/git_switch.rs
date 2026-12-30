@@ -100,7 +100,7 @@ impl Workspace {
             return;
         };
         if let Some(op) = git.operation {
-            let message = format!("Finish or abort the {} first.", op.name());
+            let message = format!("请先完成或中止当前 {} 操作。", op.name());
             show_notification(window, cx, Notification::warning(message));
             return;
         }
@@ -119,10 +119,10 @@ impl Workspace {
             return;
         }
         let unpushed = unpushed(s)
-            .map(|(branch, n)| format!("{branch} has {} not pushed yet.", words::commits(n)))
+            .map(|(branch, n)| format!("{branch} 还有 {} 尚未推送。", words::commits(n)))
             .unwrap_or_default();
         let title = format!(
-            "You have {}. What should happen to them?",
+            "你有 {}，要如何处理？",
             words::changed_files(s.entries.len())
         );
         let (entity, block_at) = (cx.entity(), self.here());
@@ -145,19 +145,19 @@ impl Workspace {
             vec![
                 Choice {
                     id: "git-leave",
-                    label: format!("Leave them on {here}").into(),
+                    label: format!("留在 {here} 上").into(),
                     primary: true,
                     act: act(Some(here.clone())),
                 },
                 Choice {
                     id: "git-bring",
-                    label: "Bring them along".into(),
+                    label: "带到新分支".into(),
                     primary: false,
                     act: act(None),
                 },
                 Choice {
                     id: "git-commit-first",
-                    label: "Commit first".into(),
+                    label: "先提交".into(),
                     primary: false,
                     act: Rc::new(move |window, cx| {
                         commit.update(cx, |ws, cx| {
@@ -169,7 +169,7 @@ impl Workspace {
                 },
                 Choice {
                     id: "cancel",
-                    label: "Cancel".into(),
+                    label: "取消".into(),
                     primary: false,
                     act: Rc::new(|_, _| {}),
                 },
@@ -219,27 +219,26 @@ impl Workspace {
                             Back::Popped => show_notification(
                                 window,
                                 cx,
-                                Notification::success(format!("Your changes on {local} are back")),
+                                Notification::success(format!("你在 {local} 上的更改已恢复")),
                             ),
                             Back::Kept(why) => show_notification(
                                 window,
                                 cx,
                                 Notification::warning(format!(
-                                    "Your changes left on {local} are still in Stashes: {why}"
+                                    "留在 {local} 上的更改仍在贮藏中：{why}"
                                 )),
                             ),
                         }
                         if let Some((branch, n)) = left.clone() {
                             let push: Extra = (
                                 "git-push-left",
-                                format!("Push {branch}").into(),
+                                format!("推送 {branch}").into(),
                                 Rc::new({
                                     let branch = branch.clone();
                                     move |ws, window, cx| ws.push_branch(branch.clone(), window, cx)
                                 }),
                             );
-                            let message =
-                                format!("{branch} has {} not pushed yet", words::commits(n));
+                            let message = format!("{branch} 还有 {} 尚未推送", words::commits(n));
                             #[cfg(test)]
                             super::told(&message);
                             notify_with(
@@ -260,7 +259,7 @@ impl Workspace {
                             let (name, here) = (name.clone(), here.clone());
                             extra.push((
                                 "git-leave-them",
-                                format!("Leave them on {here}").into(),
+                                format!("留在 {here} 上").into(),
                                 Rc::new(move |ws, window, cx| {
                                     ws.switch_now(
                                         name.clone(),

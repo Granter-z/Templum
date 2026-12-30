@@ -52,7 +52,7 @@ impl Workspace {
                 .map(|_| ())
         };
         if let Err(err) = made {
-            let message = format!("Couldn't create {name}: {err}");
+            let message = format!("无法创建 {name}：{err}");
             eprintln!("templum: {message}");
             show_notification(window, cx, Notification::warning(message));
             return false;
@@ -82,13 +82,13 @@ impl Workspace {
         }
         let to = path.with_file_name(name);
         if to != path && to.symlink_metadata().is_ok() && !editor::same_file(path, &to) {
-            let message = format!("{name} already exists");
+            let message = format!("{name} 已存在");
             eprintln!("templum: {message}");
             show_notification(window, cx, Notification::warning(message));
             return false;
         }
         if let Err(err) = std::fs::rename(path, &to) {
-            let message = format!("Couldn't rename {}: {err}", path.display());
+            let message = format!("无法重命名 {}：{err}", path.display());
             eprintln!("templum: {message}");
             show_notification(window, cx, Notification::warning(message));
             return false;
@@ -123,7 +123,7 @@ impl Workspace {
             std::fs::remove_file(path)
         };
         if let Err(err) = removed {
-            let message = format!("Couldn't delete {}: {err}", path.display());
+            let message = format!("无法删除 {}：{err}", path.display());
             eprintln!("templum: {message}");
             show_notification(window, cx, Notification::warning(message));
             return;

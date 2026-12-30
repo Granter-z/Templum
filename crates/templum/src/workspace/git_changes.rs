@@ -71,7 +71,7 @@ impl Workspace {
                             summary.update(cx, |s, cx| s.set_value("", window, cx));
                             description.update(cx, |d, cx| d.set_value("", window, cx));
                         }
-                        let committed = Notification::success(format!("Committed {short}"));
+                        let committed = Notification::success(format!("已提交 {short}"));
                         if push {
                             // It goes to the server next: nothing to take back here.
                             show_notification(window, cx, committed);
@@ -79,7 +79,7 @@ impl Workspace {
                         } else {
                             let undo: Extra = (
                                 "git-undo-commit",
-                                "Undo commit".into(),
+                                "撤销提交".into(),
                                 Rc::new(
                                     move |ws: &mut Workspace,
                                           window: &mut Window,
@@ -206,18 +206,17 @@ impl Workspace {
                         ws.fill_message(&at, &message, window, cx);
                     }
                     Ok(Undone::Moved) => {
-                        let message = format!(
-                            "A commit was made since {short}; Undo commit only takes back the last commit."
-                        );
+                        let message =
+                            format!("自 {short} 以来已有新提交；“撤销提交”只能撤回最近一次提交。");
                         eprintln!("templum: {message}");
                         show_notification(window, cx, Notification::error(message));
                     }
                     Ok(Undone::Pushed) => {
                         let entity = cx.entity();
                         prompt::confirm(
-                            format!("Revert {short}?"),
-                            "Pushed commits can't be removed for others; this adds a new commit that undoes it.",
-                            "Revert",
+                            format!("还原 {short}？"),
+                            "已推送的提交无法从他人处移除；此操作会添加一个新提交来撤销它。",
+                            "还原",
                             move |window, cx| {
                                 let short = short.clone();
                                 entity.update(cx, |ws, cx| {
@@ -253,8 +252,8 @@ impl Workspace {
     pub(crate) fn set_git_author(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let ws = cx.entity();
         prompt::ask_text(
-            "Your name for commits",
-            "Next",
+            "提交时使用的名称",
+            "下一步",
             "",
             move |name, window, cx| {
                 let name = name.trim().to_string();
@@ -283,8 +282,8 @@ impl Workspace {
         let ws = cx.entity();
         let asked = self.asked_on();
         prompt::ask_text(
-            "Your email for commits",
-            "Set",
+            "提交时使用的邮箱",
+            "设置",
             "",
             move |email, window, cx| {
                 let email = email.trim().to_string();
@@ -694,7 +693,7 @@ impl Workspace {
             },
             |ws, at, written, window, cx| {
                 if let Err(e) = written {
-                    let message = format!("Couldn't write .gitignore: {e}");
+                    let message = format!("无法写入 .gitignore：{e}");
                     eprintln!("templum: {message}");
                     show_notification(window, cx, Notification::error(message));
                 }

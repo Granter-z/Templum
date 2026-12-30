@@ -38,8 +38,7 @@ impl Workspace {
         let input = match self.space.terminal(id).and_then(|p| p.find.as_ref()) {
             Some(bar) => bar.input.clone(),
             None => {
-                let input =
-                    cx.new(|cx| InputState::new(window, cx).placeholder("Find in the terminal"));
+                let input = cx.new(|cx| InputState::new(window, cx).placeholder("在终端中查找"));
                 let _events =
                     cx.subscribe_in(&input, window, move |ws, _, event: &InputEvent, _, cx| {
                         match event {
