@@ -599,11 +599,11 @@ fn a_card_says_what_its_workspace_holds(cx: &mut TestAppContext) {
     ws.read_with(cx, |ws, _| {
         let api = ws.order()[1];
         let counts = ws.counts(api);
-        assert_eq!(counts.line(), "2 terminals");
-        assert_eq!(counts.running().as_deref(), Some("2 Claude Code running"));
-        assert_eq!(counts.needs_words().as_deref(), Some("1 needs you"));
+        assert_eq!(counts.line(), "2 个终端");
+        assert_eq!(counts.running().as_deref(), Some("2 个 Claude Code 运行中"));
+        assert_eq!(counts.needs_words().as_deref(), Some("1 个需要你处理"));
         assert!(api.opened.is_some(), "opened, a moment ago");
-        assert_eq!(ws.counts(ws.order()[2]).line(), "Empty");
+        assert_eq!(ws.counts(ws.order()[2]).line(), "空");
     });
     act(handle, cx, |w, _| {
         assert!(w.try_find("space-card-agents-w2").is_some());

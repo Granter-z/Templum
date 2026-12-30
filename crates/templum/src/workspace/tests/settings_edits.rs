@@ -133,7 +133,7 @@ fn a_broken_file_is_never_overwritten_and_says_why(cx: &mut TestAppContext) {
         assert!(ws.config.cursor.blink, "still in effect");
         assert_eq!(
             ws.save_error.as_deref(),
-            Some("Not saved: config.toml has an error on line 1")
+            Some("未保存：config.toml has an error on line 1")
         );
     });
     assert_eq!(notification_count(handle, cx), 1);

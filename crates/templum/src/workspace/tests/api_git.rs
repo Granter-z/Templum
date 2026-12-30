@@ -320,7 +320,7 @@ fn message_is_refused_until_home_asked_its_question(cx: &mut TestAppContext) {
         (
             true,
             format!(
-                "Generate a message on {computer} once first: it asks there whether the diff may go to the agent's provider."
+                "请先在 {computer} 上生成一次提交信息：届时会询问是否允许将 diff 发送给智能体服务提供商。"
             )
         ),
         "{line}"

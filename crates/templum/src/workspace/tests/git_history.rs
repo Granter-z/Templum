@@ -54,7 +54,7 @@ fn history_lists_the_commits_newest_first_and_shows_one_with_its_files(cx: &mut 
         assert_eq!(shown.commit.subject, "Third");
         assert_eq!(shown.files.len(), 1);
         let p = g.diff();
-        assert_eq!(p.title(), format!("Commit {} · 1 file", shown.commit.short));
+        assert_eq!(p.title(), format!("提交 {} · 1 个文件", shown.commit.short));
         assert!(
             p.files[0].diff.hunks[0]
                 .lines
@@ -1094,9 +1094,7 @@ fn an_empty_history_panel_has_no_title(cx: &mut TestAppContext) {
     })
     .unwrap();
     settle(handle, cx);
-    git_of(&ws, cx, |g| {
-        assert!(g.diff().title().starts_with("Commit "))
-    });
+    git_of(&ws, cx, |g| assert!(g.diff().title().starts_with("提交 ")));
     cx.update_window(handle, |_, window, cx| window.click("git-commit-back", cx))
         .unwrap();
     settle(handle, cx);
@@ -1110,7 +1108,7 @@ fn an_empty_history_panel_has_no_title(cx: &mut TestAppContext) {
     })
     .unwrap();
     settle(handle, cx);
-    git_of(&ws, cx, |g| assert!(g.diff().title().starts_with("Blame")));
+    git_of(&ws, cx, |g| assert!(g.diff().title().starts_with("追溯")));
     cx.update_window(handle, |_, window, cx| {
         ws.update(cx, |ws, cx| ws.toggle_blame(window, cx))
     })

@@ -83,7 +83,7 @@ fn moving_to_a_new_workspace_creates_it_without_showing_it(cx: &mut TestAppConte
     ws.read_with(cx, |ws, _| {
         assert_eq!(ws.space.name, "Main");
         assert_eq!(ws.others.len(), 1);
-        assert_eq!(ws.others[0].name, "Workspace 2");
+        assert_eq!(ws.others[0].name, "工作区 2");
         assert_eq!(ws.others[0].terminals().count(), 1);
     });
 }

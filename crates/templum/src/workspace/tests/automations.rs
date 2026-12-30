@@ -181,7 +181,7 @@ fn notify_me_sends_its_notice_to_the_api(cx: &mut TestAppContext) {
     );
     due(&ws, cx, named);
     look(cx);
-    assert_eq!(last(&ws, cx, named), (Went::Ran, "Notified.".into()));
+    assert_eq!(last(&ws, cx, named), (Went::Ran, "已发送通知。".into()));
     let unnamed = add(&ws, cx, rule(every(10), say("Again")));
     due(&ws, cx, unnamed);
     look(cx);
@@ -237,7 +237,7 @@ fn a_due_automation_notifies_and_says_it_ran(cx: &mut TestAppContext) {
     due(&ws, cx, id);
     look(cx);
     assert_eq!(notification_count(handle, cx), before + 1);
-    assert_eq!(last(&ws, cx, id), (Went::Ran, "Notified.".into()));
+    assert_eq!(last(&ws, cx, id), (Went::Ran, "已发送通知。".into()));
     let ahead = ws.read_with(cx, |ws, _| ws.automation_runs[&id].next.unwrap());
     let ahead = ahead.duration_since(SystemTime::now()).unwrap();
     assert!(ahead > Duration::from_secs(9 * 60) && ahead <= Duration::from_secs(10 * 60));
@@ -272,7 +272,7 @@ fn a_time_missed_while_closed_is_missed_not_run(cx: &mut TestAppContext) {
     for id in [1, 2] {
         assert_eq!(
             last(&ws, cx, id),
-            (Went::Missed, "Templum was closed.".into())
+            (Went::Missed, "Templum 当时已关闭。".into())
         );
     }
     ws.read_with(cx, |ws, _| {
@@ -316,9 +316,9 @@ fn stop_after_turns_it_off(cx: &mut TestAppContext) {
         assert_eq!((a.runs, a.on), (2, false));
         assert_eq!(
             a.last.as_ref().unwrap().about,
-            "Notified. Ran 2 of 2 times, now off."
+            "已发送通知。 已运行 2/2 次，现已关闭。"
         );
-        assert_eq!(ws.next_words(id, SystemTime::now()), "Off");
+        assert_eq!(ws.next_words(id, SystemTime::now()), "已关闭");
     });
     due(&ws, cx, id);
     look(cx);
@@ -359,7 +359,7 @@ fn a_missing_target_is_skipped_and_counted_unseen(cx: &mut TestAppContext) {
         text: "Hi".into(),
     };
     let id = add(&ws, cx, rule(every(10), prompt));
-    let said = "Target missing: zzzzz isn't open";
+    let said = "缺少目标：zzzzz 未打开";
     ws.read_with(cx, |ws, _| {
         let a = ws.automations.get(id).unwrap();
         assert_eq!(ws.automation_target(a), Err(said.to_string()));
@@ -389,7 +389,7 @@ fn a_stopped_workspace_skips_its_automations_until_it_starts(cx: &mut TestAppCon
     look(cx);
     assert_eq!(
         last(&ws, cx, id),
-        (Went::Skipped, format!("Target missing: {name} is stopped"))
+        (Went::Skipped, format!("缺少目标：{name} 已停止"))
     );
     assert_eq!(notification_count(handle, cx), before, "nothing ran");
     // Showing it starts it.
@@ -402,7 +402,7 @@ fn a_stopped_workspace_skips_its_automations_until_it_starts(cx: &mut TestAppCon
     .unwrap();
     due(&ws, cx, id);
     look(cx);
-    assert_eq!(last(&ws, cx, id), (Went::Ran, "Notified.".into()));
+    assert_eq!(last(&ws, cx, id), (Went::Ran, "已发送通知。".into()));
     assert_eq!(notification_count(handle, cx), before + 1);
 }
 
@@ -422,7 +422,7 @@ fn an_unreadable_cron_never_runs_and_says_never(cx: &mut TestAppContext) {
     let before = notification_count(handle, cx);
     ws.read_with(cx, |ws, _| {
         assert_eq!(ws.automation_runs[&1].next, None);
-        assert_eq!(ws.next_words(1, SystemTime::now()), "Never");
+        assert_eq!(ws.next_words(1, SystemTime::now()), "从不");
     });
     due(&ws, cx, 2);
     look(cx);
@@ -534,7 +534,7 @@ fn a_prompt_is_handed_as_a_task_from_the_automation(cx: &mut TestAppContext) {
     taken(&ws, cx, id, rule);
     assert_eq!(
         last(&ws, cx, rule),
-        (Went::Ran, format!("Typed into {uid} as task t1."))
+        (Went::Ran, format!("已作为任务 t1 输入至 {uid}。"))
     );
     ws.read_with(cx, |ws, _| {
         let handed = ws
@@ -561,7 +561,7 @@ fn a_prompt_waits_while_its_agent_works(cx: &mut TestAppContext) {
     look(cx);
     assert_eq!(
         held(&ws, cx, rule),
-        Some(format!("Waiting for {uid}: it is working"))
+        Some(format!("正在等待 {uid}：正在工作"))
     );
     assert_eq!(shown(&ws, cx, id), before, "nothing typed");
     ends(handle, &ws, cx, &terminal);
@@ -584,7 +584,7 @@ fn a_prompt_waits_while_its_agent_works(cx: &mut TestAppContext) {
     look(cx);
     assert_eq!(
         last(&ws, cx, late),
-        (Went::Skipped, format!("{uid} stayed busy for an hour."))
+        (Went::Skipped, format!("{uid} 已持续忙碌 1 小时。"))
     );
     assert_eq!(held(&ws, cx, late), None);
 }
@@ -603,7 +603,7 @@ fn a_prompt_waits_while_its_person_types(cx: &mut TestAppContext) {
     look(cx);
     assert_eq!(
         held(&ws, cx, rule),
-        Some(format!("Waiting for {uid}: you are typing in it"))
+        Some(format!("正在等待 {uid}：你正在其中输入"))
     );
     assert_eq!(
         shown(&ws, cx, id),
@@ -630,8 +630,8 @@ fn two_prompts_for_one_agent_take_turns(cx: &mut TestAppContext) {
     history_with(&ws, cx, id, "from automation \"One\", task t1]");
     let why = held(&ws, cx, second).expect("the second waits");
     assert!(
-        why == format!("Waiting for {uid}: it is on a task")
-            || why == format!("Waiting for {uid}: Templum is typing into it"),
+        why == format!("正在等待 {uid}：正在执行任务")
+            || why == format!("正在等待 {uid}：Templum 正在向其中输入"),
         "{why}"
     );
     assert!(
@@ -662,7 +662,7 @@ fn a_prompt_never_goes_into_a_shell(cx: &mut TestAppContext) {
         last(&ws, cx, rule),
         (
             Went::Failed,
-            format!("{uid} runs no agent now: a prompt is never typed into a shell.")
+            format!("{uid} 当前没有运行智能体：提示词不会输入到 Shell 中。")
         )
     );
     assert_eq!(shown(&ws, cx, id), before);
@@ -744,13 +744,13 @@ fn a_command_opens_a_terminal_and_reuses_it(cx: &mut TestAppContext) {
     assert_eq!(terminals(&ws, cx), blocks + 1);
     let uid = kept(&ws, cx, id);
     let (_, opened) = last(&ws, cx, id);
-    assert!(opened.starts_with(&format!("Opened {uid} in ")), "{opened}");
+    assert!(opened.contains(&format!("中打开 {uid}")), "{opened}");
     let at = ws.read_with(cx, |ws, _| ws.find_block(&uid).unwrap().1);
     screen_until(&ws, cx, at, |shown| shown.contains("echo automated"));
     // Its next run goes to the same terminal.
     due(&ws, cx, id);
     look(cx);
-    says(&ws, cx, id, &format!("Typed into {uid}."));
+    says(&ws, cx, id, &format!("已输入至 {uid}。"));
     assert_eq!(terminals(&ws, cx), blocks + 1);
     // Another folder is not the terminal the old one kept: saved so, the next run opens a new one.
     let other = tempfile::tempdir().unwrap();
@@ -805,7 +805,7 @@ fn a_command_waits_for_its_terminal(cx: &mut TestAppContext) {
     look(cx);
     assert_eq!(
         held(&ws, cx, rule),
-        Some(format!("Waiting for {uid}: an agent runs in it"))
+        Some(format!("正在等待 {uid}：有智能体正在其中运行"))
     );
     assert_eq!(shown(&ws, cx, id), before, "nothing typed");
 }
@@ -822,7 +822,10 @@ fn a_missing_folder_fails(cx: &mut TestAppContext) {
     look(cx);
     let (went, about) = last(&ws, cx, id);
     assert_eq!(went, Went::Failed);
-    assert!(about.starts_with("No folder "), "{about}");
+    assert!(
+        about.starts_with("文件夹 ") && about.ends_with("不存在。"),
+        "{about}"
+    );
     assert_eq!(terminals(&ws, cx), blocks);
 }
 
@@ -981,8 +984,8 @@ fn rows_say_the_next_and_the_last_run(cx: &mut TestAppContext) {
         ws.automation_runs.insert(past, Default::default());
     });
     ws.read_with(cx, |ws, _| {
-        assert_eq!(ws.next_words(off, now), "Off");
-        assert_eq!(ws.next_words(past, now), "Never");
+        assert_eq!(ws.next_words(off, now), "已关闭");
+        assert_eq!(ws.next_words(past, now), "从不");
         assert_eq!(ws.next_words(late_rule, now), "23:59");
         assert_eq!(
             ws.last_words(off, now),
@@ -1002,7 +1005,7 @@ fn rows_say_the_next_and_the_last_run(cx: &mut TestAppContext) {
         .format("%H:%M")
         .to_string();
     ws.read_with(cx, |ws, _| {
-        assert_eq!(ws.last_words(off, now), Some(format!("Failed {clock}")))
+        assert_eq!(ws.last_words(off, now), Some(format!("失败 {clock}")))
     });
 }
 
@@ -1019,7 +1022,7 @@ fn a_held_prompt_says_who_it_waits_for(cx: &mut TestAppContext) {
     ws.read_with(cx, |ws, _| {
         assert_eq!(
             ws.last_words(rule, SystemTime::now()),
-            Some(format!("Waiting for {uid}"))
+            Some(format!("等待 {uid}"))
         )
     });
 }
@@ -1064,13 +1067,9 @@ fn asked_by_agents_lists_schedules_and_cancels_them(cx: &mut TestAppContext) {
     ws.read_with(cx, |ws, _| {
         let rows = ws.schedule_rows();
         assert_eq!(rows.len(), 1);
-        assert!(rows[0].1.starts_with("s1 from "), "{}", rows[0].1);
-        assert!(rows[0].1.ends_with("to itself"), "{}", rows[0].1);
-        assert!(
-            rows[0].2.starts_with("every 1 min · next "),
-            "{}",
-            rows[0].2
-        );
+        assert!(rows[0].1.starts_with("s1 来自 "), "{}", rows[0].1);
+        assert!(rows[0].1.ends_with("自身"), "{}", rows[0].1);
+        assert!(rows[0].2.starts_with("每 1 分钟 · 下次 "), "{}", rows[0].2);
     });
     assert!(drawn(handle, cx, name("schedule-cancel-1".into())));
     click_id(handle, cx, name("schedule-cancel-1".into()));
@@ -1089,7 +1088,7 @@ fn duplicate_is_off_and_delete_asks(cx: &mut TestAppContext) {
         .unwrap();
     ws.read_with(cx, |ws, _| {
         let copy = ws.automations.get(copy).unwrap();
-        assert_eq!((copy.name.as_str(), copy.on), ("A (copy)", false));
+        assert_eq!((copy.name.as_str(), copy.on), ("A (副本)", false));
         assert_eq!(ws.automation_selected(), Some(copy.id), "selected");
     });
     // Delete asks first; confirming removes the rule and its run.
@@ -1224,7 +1223,7 @@ fn save_checks_the_draft(cx: &mut TestAppContext) {
     let cases: Vec<(Edit, String)> = vec![
         (
             Box::new(|a| a.name = "x".repeat(61)),
-            "A name is at most 60 characters.".into(),
+            "名称最多 60 个字符。".into(),
         ),
         (
             Box::new(|a| {
@@ -1233,7 +1232,7 @@ fn save_checks_the_draft(cx: &mut TestAppContext) {
                     at: NaiveTime::from_hms_opt(9, 0, 0).unwrap(),
                 }
             }),
-            "Choose at least one weekday.".into(),
+            "请至少选择一个星期。".into(),
         ),
         (
             Box::new(|a| {
@@ -1241,14 +1240,14 @@ fn save_checks_the_draft(cx: &mut TestAppContext) {
                     expr: "0 25 * * *".into(),
                 }
             }),
-            "Hour: 25 is past 23.".into(),
+            "小时：25 大于最大值 23。".into(),
         ),
-        (set(prompt("", "go")), "Choose an agent.".into()),
-        (set(prompt("abc12", " ")), "Write the prompt.".into()),
-        (set(command(Some(""), "ls")), "Choose a terminal.".into()),
-        (set(command(None, " ")), "Write the command.".into()),
-        (set(agent("", None)), "Choose an agent.".into()),
-        (set(say(" ").clone()), "Write the text.".into()),
+        (set(prompt("", "go")), "请选择一个智能体。".into()),
+        (set(prompt("abc12", " ")), "请填写提示词。".into()),
+        (set(command(Some(""), "ls")), "请选择一个终端。".into()),
+        (set(command(None, " ")), "请填写命令。".into()),
+        (set(agent("", None)), "请选择一个智能体。".into()),
+        (set(say(" ").clone()), "请填写通知内容。".into()),
         (
             Box::new(|a| {
                 a.workspace = None;
@@ -1258,7 +1257,7 @@ fn save_checks_the_draft(cx: &mut TestAppContext) {
                     text: "ls".into(),
                 };
             }),
-            "Choose the workspace it opens in.".into(),
+            "请选择要打开它的工作区。".into(),
         ),
     ];
     for (edit, said) in cases {
@@ -1412,7 +1411,7 @@ fn the_preview_says_the_sentence(cx: &mut TestAppContext) {
     );
     assert_eq!(
         sentence(&ws, cx, &typed),
-        format!("Every weekday at 09:00, type \"review open PRs\" into {title} ({uid}).")
+        format!("每个工作日 09:00，向 {title} ({uid}) 输入 \"review open PRs\"。")
     );
     let five = NaiveTime::from_hms_opt(17, 0, 0).unwrap();
     let make = rule(
@@ -1425,15 +1424,15 @@ fn the_preview_says_the_sentence(cx: &mut TestAppContext) {
     );
     assert_eq!(
         sentence(&ws, cx, &make),
-        "Every day at 17:00, run \"make test\" in a new terminal in ~/api."
+        "每天 17:00，在新终端（位于 ~/api）中运行 \"make test\"。"
     );
     // Dated in the current year: its words carry no year.
     let today = Local::now().date_naive().and_time(five);
     let stand_up = rule(When::Once { at: today }, say("Stand-up"));
-    let day = today.format("%-d %b");
+    let day = today.format("%-m月%-d日");
     assert_eq!(
         sentence(&ws, cx, &stand_up),
-        format!("On {day} at 17:00, notify you: \"Stand-up\".")
+        format!("{day} 17:00，向你发送通知：\"Stand-up\"。")
     );
 }
 
@@ -1526,7 +1525,7 @@ fn an_every_of_zero_minutes_never_runs_and_does_not_crash(cx: &mut TestAppContex
     let (handle, ws) = open_in(cx, None, Some(dir.path().to_path_buf()));
     ws.read_with(cx, |ws, _| {
         assert_eq!(ws.automation_runs[&1].next, None);
-        assert_eq!(ws.next_words(1, SystemTime::now()), "Never");
+        assert_eq!(ws.next_words(1, SystemTime::now()), "从不");
     });
     let before = notification_count(handle, cx);
     due(&ws, cx, 2);
@@ -1561,7 +1560,7 @@ fn a_held_run_now_of_an_off_rule_is_tried_again_and_does_not_count(cx: &mut Test
     .unwrap();
     assert_eq!(
         held(&ws, cx, rule),
-        Some(format!("Waiting for {uid}: it is working"))
+        Some(format!("正在等待 {uid}：正在工作"))
     );
     ends(handle, &ws, cx, &terminal);
     rested(&ws, cx, id);
@@ -1602,7 +1601,7 @@ fn a_held_run_now_of_an_off_rule_gives_up_after_an_hour(cx: &mut TestAppContext)
     look(cx);
     assert_eq!(
         last(&ws, cx, rule),
-        (Went::Skipped, format!("{uid} stayed busy for an hour."))
+        (Went::Skipped, format!("{uid} 已持续忙碌 1 小时。"))
     );
     assert_eq!(held(&ws, cx, rule), None);
 }
@@ -1707,7 +1706,7 @@ fn a_drafts_next_counts_from_now(cx: &mut TestAppContext) {
     let words = |at: DateTime<Local>| {
         let now = DateTime::<Local>::from(now);
         format!(
-            "Next: {}",
+            "下次运行：{}",
             crate::automations::clock::time_words(at.naive_local(), now.naive_local())
         )
     };
@@ -1814,7 +1813,7 @@ fn a_held_runs_last_line_says_why_it_waits(cx: &mut TestAppContext) {
     begins(handle, &ws, cx, &terminal);
     due(&ws, cx, rule);
     look(cx);
-    let why = format!("Waiting for {uid}: it is working");
+    let why = format!("正在等待 {uid}：正在工作");
     assert_eq!(line(&ws, cx), Some(why.clone()));
     ws.read_with(cx, |ws, _| {
         assert_eq!(ws.automation_held_why(rule), Some(why))
@@ -1955,8 +1954,8 @@ fn a_chosen_block_in_another_workspace_is_labelled_with_it(cx: &mut TestAppConte
         .unwrap();
     let name = ws.read_with(cx, |ws, _| ws.others[0].name.clone());
     ws.read_with(cx, |ws, _| {
-        assert_eq!(kept_label(ws, &uid), format!("{uid} (in {name})"));
-        assert_eq!(kept_label(ws, "zzzzz"), "zzzzz (not open)");
+        assert_eq!(kept_label(ws, &uid), format!("{uid}（位于 {name}）"));
+        assert_eq!(kept_label(ws, "zzzzz"), "zzzzz（未打开）");
     });
 }
 
@@ -2196,7 +2195,7 @@ fn a_turns_end_fires_its_rule_and_the_cooldown_holds_the_next(cx: &mut TestAppCo
     let before = notification_count(handle, cx);
     turn(handle, &ws, cx, id, &terminal);
     look(cx);
-    assert_eq!(last(&ws, cx, rule), (Went::Ran, "Notified.".into()));
+    assert_eq!(last(&ws, cx, rule), (Went::Ran, "已发送通知。".into()));
     assert_eq!(runs_of(&ws, cx, rule), 1);
     assert_eq!(notification_count(handle, cx), before + 1);
     // Inside the cooldown: nothing, and nothing written.
@@ -2317,7 +2316,7 @@ fn a_prompt_goes_to_the_agent_that_fired_it(cx: &mut TestAppContext) {
     taken_by_hook(handle, &ws, cx, b, &b_terminal, rule);
     assert_eq!(
         last(&ws, cx, rule),
-        (Went::Ran, format!("Typed into {b_uid} as task t1."))
+        (Went::Ran, format!("已作为任务 t1 输入至 {b_uid}。"))
     );
     assert_eq!(shown(&ws, cx, a), a_before, "A was not told");
     // Unnamed, the task is from the rule's words.
@@ -2325,7 +2324,7 @@ fn a_prompt_goes_to_the_agent_that_fired_it(cx: &mut TestAppContext) {
     turn(handle, &ws, cx, b, &b_terminal);
     rested(&ws, cx, b);
     look(cx);
-    let from = "[from automation \"When any Claude Code finishes its turn\", task t2]";
+    let from = "[from automation \"当任意 Claude Code 完成当前轮次时\", task t2]";
     history_with(&ws, cx, b, from);
     let _ = unnamed;
 }
@@ -2382,19 +2381,22 @@ fn all_of_them_fires_when_the_last_one_finishes(cx: &mut TestAppContext) {
 fn a_chosen_agent_that_is_not_open_is_target_missing(cx: &mut TestAppContext) {
     let (handle, ws) = open(cx);
     let (id, terminal, uid) = agent_at(handle, &ws, cx, 0);
-    let missing = |why: &str| Err(format!("Target missing: {why}"));
+    let missing = |why: &str| Err(format!("缺少目标：{why}"));
     let target = |ws: &Entity<Workspace>, cx: &mut TestAppContext, a: &Automation| {
         ws.read_with(cx, |ws, _| ws.automation_target(a))
     };
     let notify_on = |who: Who| on_event(Heard::Idle, who, say("Done"));
     let first = notify_on(chosen(&[&uid, "zzzzz"]));
-    assert_eq!(target(&ws, cx, &first), missing("zzzzz isn't open"));
+    assert_eq!(
+        target(&ws, cx, &first),
+        Err("缺少目标：zzzzz 未打开".into())
+    );
     let rule = add(&ws, cx, first);
     turn(handle, &ws, cx, id, &terminal);
     look(cx);
     assert_eq!(
         last(&ws, cx, rule),
-        (Went::Skipped, "Target missing: zzzzz isn't open".into())
+        (Went::Skipped, "缺少目标：zzzzz 未打开".into())
     );
     // All of them: a block that isn't open doesn't hold the others back, but the rule is missing it.
     let all = Who::Blocks {
@@ -2406,14 +2408,14 @@ fn a_chosen_agent_that_is_not_open_is_target_missing(cx: &mut TestAppContext) {
     look(cx);
     assert_eq!(
         last(&ws, cx, rule),
-        (Went::Skipped, "Target missing: zzzzz isn't open".into())
+        (Went::Skipped, "缺少目标：zzzzz 未打开".into())
     );
     let nosuch = Who::Kind {
         kind: "nosuch".into(),
     };
     assert_eq!(
         target(&ws, cx, &notify_on(nosuch)),
-        missing("nosuch isn't in Settings ▸ Agents")
+        Err("缺少目标：nosuch 不在设置 ▸ 智能体中".into())
     );
     let other = ws.update(cx, |ws, _| ws.make_space());
     let mut elsewhere = notify_on(chosen(&[&uid]));
@@ -2421,7 +2423,7 @@ fn a_chosen_agent_that_is_not_open_is_target_missing(cx: &mut TestAppContext) {
     let name = ws.read_with(cx, |ws, _| ws.space.name.clone());
     assert_eq!(
         target(&ws, cx, &elsewhere),
-        missing(&format!("{uid} is in {name}"))
+        missing(&format!("{uid} 位于 {name} 中"))
     );
     let fired = Do::Prompt {
         block: FIRED.into(),
@@ -2429,7 +2431,7 @@ fn a_chosen_agent_that_is_not_open_is_target_missing(cx: &mut TestAppContext) {
     };
     assert_eq!(
         target(&ws, cx, &rule_of_time(fired)),
-        missing("only an agent event has an agent that fired it")
+        missing("仅智能体事件有触发它的智能体")
     );
 }
 
@@ -2536,13 +2538,10 @@ fn one_agents_held_run_holds_no_other_and_stop_after_drops_it(cx: &mut TestAppCo
         let run = &ws.automation_runs[&rule];
         let (by, held) = run.held().expect("A's run waits");
         assert_eq!(by, Some(a_uid.as_str()));
-        assert_eq!(
-            held.why,
-            format!("Waiting for {a_uid}: you are typing in it")
-        );
+        assert_eq!(held.why, format!("正在等待 {a_uid}：你正在其中输入"));
         assert_eq!(
             ws.last_words(rule, SystemTime::now()),
-            Some(format!("Waiting for {a_uid}"))
+            Some(format!("等待 {a_uid}"))
         );
     });
     confirmed(handle, &ws, cx, &[&b_terminal], 1, |ws| {
@@ -2556,7 +2555,7 @@ fn one_agents_held_run_holds_no_other_and_stop_after_drops_it(cx: &mut TestAppCo
                 .as_ref()
                 .unwrap()
                 .about
-                .ends_with("Ran 1 of 1 times, now off.")
+                .ends_with("已运行 1/1 次，现已关闭。")
         );
         assert!(ws.automation_runs[&rule].held().is_none());
         let _ = &b_uid;
@@ -2583,7 +2582,7 @@ fn an_agents_run_held_for_an_hour_is_skipped(cx: &mut TestAppContext) {
     look(cx);
     assert_eq!(
         last(&ws, cx, rule),
-        (Went::Skipped, format!("{uid} stayed busy for an hour."))
+        (Went::Skipped, format!("{uid} 已持续忙碌 1 小时。"))
     );
     ws.read_with(cx, |ws, _| {
         assert!(ws.automation_runs[&rule].slots.is_empty())
@@ -2642,7 +2641,7 @@ fn a_command_end_fires_once_for_the_last(cx: &mut TestAppContext) {
     assert_eq!(runs_of(&ws, cx, rule), 1, "nothing new, nothing run");
     let gone = on_command("zzzzz", false);
     let why = ws.read_with(cx, |ws, _| ws.automation_target(&gone));
-    assert_eq!(why, Err("Target missing: zzzzz isn't open".into()));
+    assert_eq!(why, Err("缺少目标：zzzzz 未打开".into()));
 }
 
 #[cfg(unix)]
@@ -2828,7 +2827,7 @@ fn an_event_rules_words_in_the_list_and_the_editor(cx: &mut TestAppContext) {
     let (handle, ws) = open(cx);
     let (id, _, uid) = agent_at(handle, &ws, cx, 0);
     let title = ws.read_with(cx, |ws, cx| ws.uid_title(&uid, cx).unwrap());
-    let said = format!("When {title} ({uid}) finishes its turn");
+    let said = format!("当 {title} ({uid}) 完成当前轮次时");
     let rule = add(&ws, cx, on_event(Heard::Idle, chosen(&[&uid]), say("Hi")));
     let (words, sentence, preview) = ws.read_with(cx, |ws, cx| {
         let a = ws.automation_draft(rule).unwrap();
@@ -2838,10 +2837,9 @@ fn an_event_rules_words_in_the_list_and_the_editor(cx: &mut TestAppContext) {
             crate::automations_view::editor::preview_next(ws, rule, a, SystemTime::now(), cx),
         )
     });
-    assert_eq!(words, (format!("on {uid}'s turn's end"), said.clone()));
-    assert_eq!(sentence, format!("{said}, notify you: \"Hi\"."));
-    let lowered = said.replacen("When", "when", 1);
-    assert_eq!(preview, format!("Runs {lowered}"));
+    assert_eq!(words, (format!("{uid} 轮次结束时"), said.clone()));
+    assert_eq!(sentence, format!("{said}，向你发送通知：\"Hi\"。"));
+    assert_eq!(preview, format!("触发条件：{said}"));
     let typed = Do::Prompt {
         block: FIRED.into(),
         text: "Go on.".into(),
@@ -2852,7 +2850,7 @@ fn an_event_rules_words_in_the_list_and_the_editor(cx: &mut TestAppContext) {
     });
     assert_eq!(
         sentence,
-        format!("{said}, type \"Go on.\" into the agent that fired it.")
+        format!("{}，向触发它的智能体输入 \"Go on.\"。", words.1)
     );
     let _ = id;
 }
@@ -2876,7 +2874,7 @@ fn save_checks_an_event_draft(cx: &mut TestAppContext) {
             event: Heard::Idle,
             who: chosen(&[])
         }),
-        Err("Choose at least one agent.".into())
+        Err("请至少选择一个智能体。".into())
     );
     let _ = agents;
     assert_eq!(
@@ -2886,14 +2884,14 @@ fn save_checks_an_event_draft(cx: &mut TestAppContext) {
                 kind: String::new()
             }
         }),
-        Err("Choose a kind of agent.".into())
+        Err("请选择一种智能体类型。".into())
     );
     assert_eq!(
         problem(&ws, cx, |a| a.when = When::Command {
             terminal: String::new(),
             failures: false
         }),
-        Err("Choose a terminal.".into())
+        Err("请选择一个终端。".into())
     );
     assert_eq!(
         problem(&ws, cx, |a| {
@@ -2903,14 +2901,14 @@ fn save_checks_an_event_draft(cx: &mut TestAppContext) {
             };
             a.cooldown = 1441;
         }),
-        Err("The cooldown runs from 0 to 1440 minutes.".into())
+        Err("冷却时间范围为 0 到 1440 分钟。".into())
     );
     assert_eq!(
         problem(&ws, cx, |a| a.act = Do::Prompt {
             block: FIRED.into(),
             text: "Go".into()
         }),
-        Err("Choose an agent.".into())
+        Err("请选择一个智能体。".into())
     );
     // A good one saves, its cooldown kept and its cooldowns started over.
     ws.update(cx, |ws, cx| {
@@ -3079,7 +3077,7 @@ fn the_loop_warning(cx: &mut TestAppContext) {
         kind: "claude".into(),
     };
     let turn_end = format!(
-        "This can loop: its prompt ends a turn of {uid}, which fires it again. The cooldown spaces the runs out."
+        "这可能会形成循环：其提示词会结束 {uid} 的回合，从而再次触发该自动化。冷却时间会拉大每次运行的间隔。"
     );
     for who in [chosen(&[&uid]), claude()] {
         let a = on_event(Heard::Idle, who, prompt_to(&uid));
@@ -3089,7 +3087,7 @@ fn the_loop_warning(cx: &mut TestAppContext) {
     assert_eq!(
         loops(&ws, cx, &fired).as_deref(),
         Some(
-            "This can loop: its prompt ends a turn of the agent that fired it, which fires it again. The cooldown spaces the runs out."
+            "这可能会形成循环：其提示词会结束触发它的智能体的回合，从而再次触发该自动化。冷却时间会拉大每次运行的间隔。"
         )
     );
     let needs = on_event(Heard::NeedsYou, chosen(&[&uid]), prompt_to(&uid));
@@ -3116,7 +3114,7 @@ fn the_loop_warning(cx: &mut TestAppContext) {
         assert_eq!(
             loops(&ws, cx, &a).as_deref(),
             Some(
-                "This can loop: the agent it starts can fire it again, and each new agent has its own cooldown. Stop after bounds it."
+                "这可能会形成循环：它启动的智能体可能会再次触发它，且每个新智能体都有各自的冷却时间。可设置“运行指定次数后停止”来加以限制。"
             )
         );
     }
@@ -3135,7 +3133,7 @@ fn the_loop_warning(cx: &mut TestAppContext) {
     };
     assert_eq!(
         loops(&ws, cx, &command("q3x9z", "q3x9z")).as_deref(),
-        Some("This can loop: its command ends in q3x9z, which fires it again.")
+        Some("这可能会形成循环：其命令在 q3x9z 中结束，从而再次触发该自动化。")
     );
     assert_eq!(loops(&ws, cx, &command("q3x9z", "k9x1d")), None);
     // Drawn under the Do.
@@ -3226,7 +3224,7 @@ fn the_empty_list_says_events_too(cx: &mut TestAppContext) {
     let (handle, ws) = open(cx);
     open_popup(handle, &ws, cx);
     assert!(drawn(handle, cx, name("automations-empty".into())));
-    assert!(crate::automations_view::EMPTY_HINT.ends_with(", or when an agent finishes."));
+    assert!(crate::automations_view::EMPTY_HINT.contains("或在智能体完成时"));
 }
 
 #[cfg(unix)]

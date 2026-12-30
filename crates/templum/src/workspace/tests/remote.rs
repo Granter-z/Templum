@@ -346,7 +346,7 @@ fn a_code_that_cant_connect_leaves_nothing(cx: &mut TestAppContext) {
         // Not the banner's "Reconnecting to …" of a remote that is already forgotten.
         assert_eq!(
             ws.connect_result(),
-            Some(Err(format!("Couldn't reach {host}.")))
+            Some(Err(format!("无法连接到 {host}。")))
         );
         assert!(ws.pending_connect.is_none());
         assert_eq!(
@@ -443,7 +443,7 @@ fn enter_in_the_connect_dialog_connects_and_a_new_code_clears_the_failure(cx: &m
         assert!(window.try_find("connect-connecting").is_none());
         assert_eq!(
             ws.read(cx).connect_result(),
-            Some(Err(format!("Couldn't reach {host}.")))
+            Some(Err(format!("无法连接到 {host}。")))
         );
         // A new code is a new try: the old failure goes (as the field's change is heard).
         window.input("t", cx);
@@ -973,7 +973,7 @@ fn computer(ws: &Entity<Workspace>, cx: &mut TestAppContext) -> String {
 fn revoking_at_home_cuts_the_mirror_and_forget_cleans_up(cx: &mut TestAppContext) {
     let (home, handle, ws, store, _keep) = live_mirror(cx);
     let live = banner(&ws, cx);
-    assert!(!live.dim && live.text.starts_with("Mirror of "), "{live:?}");
+    assert!(!live.dim && live.text.contains("的镜像"), "{live:?}");
     let (entry, name) = ws.read_with(cx, |ws, _| {
         (remote_of(ws).entry.entry.clone(), space_of(ws).name.clone())
     });
@@ -989,7 +989,7 @@ fn revoking_at_home_cuts_the_mirror_and_forget_cleans_up(cx: &mut TestAppContext
     let cut = banner(&ws, cx);
     assert_eq!(
         cut.text,
-        format!("{computer} revoked this share. Share again there, then Paste a new code…")
+        format!("{computer} 已撤销此共享。请在对方电脑上重新共享，然后粘贴新连接码…")
     );
     assert_eq!(
         (cut.acts.as_slice(), cut.dim),
@@ -1010,7 +1010,7 @@ fn revoking_at_home_cuts_the_mirror_and_forget_cleans_up(cx: &mut TestAppContext
     })
     .unwrap();
     ws.read_with(cx, |ws, _| {
-        assert!(ws.counts(space_of(ws)).line().starts_with("Mirror of "));
+        assert!(ws.counts(space_of(ws)).line().contains(" 的镜像"));
         let _ = &name;
     });
     cx.update_window(handle, |_, window, cx| {
@@ -1046,7 +1046,7 @@ fn a_stopped_home_workspace_offers_start(cx: &mut TestAppContext) {
     assert_eq!(
         (stopped.text.as_str(), stopped.dim),
         (
-            format!("{} is stopped on {computer}.", home_name(&home, cx, &first)).as_str(),
+            format!("{} 已在 {computer} 上停止。", home_name(&home, cx, &first)).as_str(),
             false
         )
     );
@@ -1142,7 +1142,7 @@ fn disconnect_keeps_the_remote_dimmed(cx: &mut TestAppContext) {
     let off = banner(&ws, cx);
     assert_eq!(
         (off.text.as_str(), off.acts.as_slice(), off.dim),
-        ("Disconnected. Connect", &[Act::Connect][..], true)
+        ("已断开连接。请点击连接", &[Act::Connect][..], true)
     );
     cx.update_window(handle, |_, window, cx| {
         ws.update(cx, |ws, cx| ws.remote_act("r1", Act::Connect, window, cx))
@@ -1572,7 +1572,7 @@ fn dont_connect_on_an_added_authority_forgets_the_pending_remote(cx: &mut TestAp
     ws.read_with(cx, |ws, _| {
         assert!(ws.spaces().all(|s| s.id != "r1"));
         assert!(ws.pending_connect.is_none());
-        assert_eq!(ws.connect_result(), Some(Err("Not connected.".into())));
+        assert_eq!(ws.connect_result(), Some(Err("未连接。".into())));
     });
     pump_until(cx, "the key to be deleted", |_| !kept(&store, &entry));
 }
@@ -1739,7 +1739,7 @@ fn the_toolbar_dims_a_remote_s_controls_with_the_rule_s_words(cx: &mut TestAppCo
     ws.read_with(cx, |ws, _| {
         assert_eq!(
             crate::toolbar::gated(ws, Deed::AddEditor, "Editor"),
-            ("Not on a mirrored workspace yet".into(), true)
+            ("镜像工作区暂不支持此操作".into(), true)
         );
     });
 }
@@ -2097,18 +2097,15 @@ fn a_local_workspace_keeps_its_name_when_home_s_is_the_same(cx: &mut TestAppCont
 #[test]
 fn the_banner_tooltips_say_the_real_round_trip_and_what_isnt_mirrored() {
     let tip = crate::mirror::slow_tip(Duration::from_millis(412), "winx-desktop");
-    assert_eq!(
-        tip,
-        "Each key waits about 412 ms for winx-desktop's answer."
-    );
+    assert_eq!(tip, "每次按键需等待 winx-desktop 响应约 412 ms。");
     let tip = crate::mirror::not_mirrored_tip();
     for word in [
-        "editors",
-        "deleting a checklist",
-        "attachments",
-        "drawing",
-        "Git popup",
-        "500 blocks",
+        "编辑器",
+        "删除清单",
+        "附件",
+        "绘图",
+        "Git 弹窗",
+        "500 个区块",
     ] {
         assert!(tip.contains(word), "{word} in {tip}");
     }
@@ -2634,7 +2631,7 @@ fn a_control_share_s_press_says_once_and_selects_text(cx: &mut TestAppContext) {
     assert_eq!(
         said(&ws, cx),
         [format!(
-            "Using the mouse in a terminal needs a Full share: share again on {computer}."
+            "在终端中使用鼠标需要完全控制共享权限：请在 {computer} 上重新共享。"
         )],
         "once"
     );
@@ -2850,7 +2847,7 @@ fn typing_says_why_it_isnt_sent(cx: &mut TestAppContext) {
     press("a", cx);
     assert_eq!(
         said(&ws, cx),
-        ["Typing needs a Full share: share again on ".to_string() + &computer(&ws, cx) + "."]
+        ["输入需要完全控制共享权限：请在 ".to_string() + &computer(&ws, cx) + " 上重新共享。"]
     );
     press("b", cx);
     cx.simulate_input(handle, "c");
@@ -2880,7 +2877,7 @@ fn typing_says_why_it_isnt_sent(cx: &mut TestAppContext) {
         .unwrap();
     cx.update_window(handle, |_, window, cx| window.press("b", cx))
         .unwrap();
-    assert_eq!(said(&ws, cx), ["Not connected: what you type isn't sent."]);
+    assert_eq!(said(&ws, cx), ["未连接：输入的内容不会被发送。"]);
     let _ = (home, terminal, viewer);
 
     // Live again (as the client says it), what typing told about not being live is forgotten: a
@@ -2922,7 +2919,7 @@ fn typing_says_why_it_isnt_sent(cx: &mut TestAppContext) {
     assert_eq!(
         said(&ws, cx).last().cloned(),
         Some(format!(
-            "Typing faster than {computer} answers: some keys were dropped."
+            "输入速度快于 {computer} 的响应速度：部分按键已丢失。"
         ))
     );
 }
@@ -3308,7 +3305,7 @@ fn allow_and_plans_cross_too(cx: &mut TestAppContext) {
             panic!("an Allow");
         };
         assert!(
-            matches!(then, crate::workspace::Approved::Remote { yes, no, .. } if yes == "Allow" && no == "Deny")
+            matches!(then, crate::workspace::Approved::Remote { yes, no, .. } if yes == "允许" && no == "拒绝")
         );
         assert!(!wait.summary().is_empty());
     });
@@ -3399,7 +3396,7 @@ fn a_mirrored_request_rings_as_a_local_one(cx: &mut TestAppContext) {
     let said = ws.read_with(cx, |ws, _| ws.said.clone());
     assert_eq!(said.len(), 1, "{said:?}");
     assert!(
-        said[0].starts_with(&format!("{name} on {computer}: Asks you: Which database?")),
+        said[0].starts_with(&format!("{name}（{computer}）: 向你提问：Which database?")),
         "{said:?}"
     );
     // The mirror's own API and agents never see it.
@@ -3434,7 +3431,7 @@ fn a_request_the_share_cant_answer_is_dim_and_answers_nothing(cx: &mut TestAppCo
         let wait = &ws.waits[0];
         assert!(
             ws.remote_blocked(wait)
-                .is_some_and(|why| why.starts_with("Needs a Full share: share again on "))
+                .is_some_and(|why| why.starts_with("需要完全控制共享权限：请在 "))
         );
         ws.answer_allow(key, true, cx);
         assert!(
@@ -3445,10 +3442,7 @@ fn a_request_the_share_cant_answer_is_dim_and_answers_nothing(cx: &mut TestAppCo
     ws.update(cx, |ws, _| {
         ws.waits[0].remote.as_mut().unwrap().scope = Scope::Control;
         ws.space.remote.as_mut().unwrap().status = Status::Disconnected;
-        assert_eq!(
-            ws.remote_blocked(&ws.waits[0]).as_deref(),
-            Some("Not connected.")
-        );
+        assert_eq!(ws.remote_blocked(&ws.waits[0]).as_deref(), Some("未连接。"));
         ws.space.remote.as_mut().unwrap().status = Status::Live;
     });
 }
@@ -3827,12 +3821,12 @@ fn past_fifty_requests_the_inbox_says_how_many_more(cx: &mut TestAppContext) {
     };
     assert_eq!(
         more(&ws, cx),
-        (50, Some("And 3 more on 127.0.0.1:9.".to_string()))
+        (50, Some("在 127.0.0.1:9 上还有 3 条。".to_string()))
     );
     apply(handle, &ws, cx, state_asking(many(51)));
     assert_eq!(
         more(&ws, cx),
-        (50, Some("And 1 more on 127.0.0.1:9.".to_string()))
+        (50, Some("在 127.0.0.1:9 上还有 1 条。".to_string()))
     );
     apply(handle, &ws, cx, state_asking(many(50)));
     assert_eq!(more(&ws, cx), (50, None));
@@ -3875,7 +3869,10 @@ fn a_flood_of_requests_is_a_few_notices_and_one_of_how_many_more(cx: &mut TestAp
     });
     let told = said(&ws, cx);
     assert_eq!(told.len(), 4, "{told:?}");
-    assert!(told[3].ends_with("17 more requests ask you"), "{told:?}");
+    assert!(
+        told[3].ends_with("还有 17 条请求正在等待你回复"),
+        "{told:?}"
+    );
 }
 
 #[gpui_kit::test]
@@ -3892,7 +3889,7 @@ fn a_home_that_makes_a_request_every_state_is_one_more_notice_a_span(cx: &mut Te
     ws.read_with(cx, |ws, _| assert_eq!(ws.waits.len(), 10));
     let told = said(&ws, cx);
     assert_eq!(told.len(), 4, "{told:?}");
-    assert!(told[3].ends_with("1 more request asks you"), "{told:?}");
+    assert!(told[3].ends_with("还有 1 条请求正在等待你回复"), "{told:?}");
 }
 
 #[gpui_kit::test]
@@ -4392,7 +4389,7 @@ fn ctrl_z_stops_once_at_the_mark_then_undoes_older_moves(cx: &mut TestAppContext
             assert_eq!(
                 ws.said.last().cloned(),
                 Some(format!(
-                    "On a mirror, Ctrl+Z undoes moves only: undo the rest on {computer}."
+                    "在镜像中，Ctrl+Z 仅可撤销移动操作：请在 {computer} 上撤销其余操作。"
                 ))
             );
             assert_eq!(ws.space.undo.len(), 1, "the mark is off");
@@ -4713,7 +4710,7 @@ fn an_older_home_is_not_asked_for_its_shells_and_opens_its_default(cx: &mut Test
             assert_eq!(
                 ws.why_not(Deed::AddShell),
                 Some(format!(
-                    "{computer}'s Templum is older: update it to do this from here."
+                    "{computer} 上的 Templum 版本较旧：请更新后再从这里操作。"
                 ))
             );
             assert_eq!(ws.why_not(Deed::AddTerminal), None);
@@ -4893,7 +4890,7 @@ fn opening_an_agent_on_a_remote_sends_open_agent_and_hands_back_a_refusal(cx: &m
     let refused = ws.update(cx, |ws, cx| {
         ws.remote_open_agent("codex", "", p, |_, _, _, _| {}, cx)
     });
-    assert_eq!(refused, Err("Not connected.".to_string()));
+    assert_eq!(refused, Err("未连接。".to_string()));
     assert!(sent(&ws, cx).is_empty());
 }
 

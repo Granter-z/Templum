@@ -16,7 +16,7 @@ irm https://github.com/Granter-z/Templum/releases/latest/download/install.ps1 | 
 
 ## 下载说明
 
-**安装程序**会将 Templum 安装到系统并创建快捷方式；**便携版**下载后可直接从任意目录运行。所有版本均支持内置自动更新（对于 `.deb` 或 `PKGBUILD`，Templum 会在终端中输入安装命令供你输入密码）。
+**安装程序**会将 Templum 安装到系统并创建快捷方式；**便携版**下载后可直接从任意目录运行。所有版本均支持内置自动更新（对于 `.deb`，Templum 会在终端中输入安装命令供你输入密码）。
 
 | 系统 | 文件 | 类型 | 说明 |
 |---|---|---|---|
@@ -26,8 +26,6 @@ irm https://github.com/Granter-z/Templum/releases/latest/download/install.ps1 | 
 | macOS (Apple Silicon) | `Templum_{version}_aarch64.dmg` | 安装程序 | 打开后将 Templum 拖入“应用程序”文件夹。 |
 | macOS (Intel) | `Templum_{version}_x64.dmg` | 安装程序 | 同上，适用于 Intel 芯片 Mac。 |
 | Debian / Ubuntu 等 | `templum_{version}_amd64.deb`、`templum_{version}_arm64.deb` (ARM64) | 安装程序 | `sudo apt install ./templum_{version}_amd64.deb` |
-| Arch Linux | `PKGBUILD` | 安装程序 | 在所在目录执行 `makepkg -si`，会自动下载 `templum_{version}_x86_64.tar.gz`。 |
-| Linux | `templum_{version}_x86_64.AppImage`、`templum_{version}_aarch64.AppImage` (ARM64) | 便携版 | 跨发行版单文件：`chmod +x` 后直接运行。 |
 | Linux | `templum-x86_64-unknown-linux-gnu.tar.gz`、`templum-aarch64-unknown-linux-gnu.tar.gz` (ARM64) | 便携版 | 裸可执行文件，可放任意位置（`install.sh` 使用此包）。 |
 
 每个文件旁均附带对应的 `.sha256` 校验文件。由于尚未经过 Apple 或 Microsoft 商业签名，首次打开下载包可能会有系统提示：macOS 请前往 *系统设置 ▸ 隐私与安全性 ▸ 仍要打开*；Windows SmartScreen 请点击 *更多信息 ▸ 仍要运行*。macOS 使用一键安装脚本时不会触发该提示。

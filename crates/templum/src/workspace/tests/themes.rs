@@ -358,7 +358,7 @@ fn new_theme_copies_the_colors_and_becomes_the_modes_theme(cx: &mut TestAppConte
     frame(handle, cx);
     let path = dir.path().join("themes").join("Mine.toml");
     let text = std::fs::read_to_string(&path).unwrap();
-    assert!(text.starts_with("# Mine: a Templum theme, made from Catppuccin Latte."));
+    assert!(text.starts_with("# Mine：基于 Catppuccin Latte 创建的 Templum 主题。"));
     ws.update(cx, |ws, _| ws.save());
     ws.read_with(cx, |ws, _| {
         assert_eq!(ws.theme.name, "Mine");

@@ -350,7 +350,7 @@ fn agents_are_changed_reset_added_and_deleted_from_the_settings(cx: &mut TestApp
                 },
                 cx
             ),
-            Err("An agent needs a command")
+            Err("智能体需要启动命令")
         );
         ws.save_agent(None, &new, cx).unwrap()
     });

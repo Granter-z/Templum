@@ -518,12 +518,12 @@ pub(super) fn asks(
 fn a_wait_is_told_in_minutes_and_hours() {
     use crate::inbox::age;
     let secs = Duration::from_secs;
-    assert_eq!(age(secs(0)), "now");
-    assert_eq!(age(secs(59)), "now");
-    assert_eq!(age(secs(60)), "1m");
-    assert_eq!(age(secs(125)), "2m");
-    assert_eq!(age(secs(3600)), "1h");
-    assert_eq!(age(secs(90_000)), "1d");
+    assert_eq!(age(secs(0)), "刚刚");
+    assert_eq!(age(secs(59)), "刚刚");
+    assert_eq!(age(secs(60)), "1分钟");
+    assert_eq!(age(secs(125)), "2分钟");
+    assert_eq!(age(secs(3600)), "1小时");
+    assert_eq!(age(secs(90_000)), "1天");
 }
 
 #[gpui_kit::test]
@@ -722,7 +722,7 @@ fn a_terminal_shows_a_notice_not_a_balloon(cx: &mut TestAppContext) {
     });
     assert_eq!(
         crate::inbox::notice_text(1),
-        "Waiting for your answer",
+        "等待你的回复",
         "what it reads"
     );
 }
@@ -746,7 +746,7 @@ fn two_requests_of_one_terminal_count_on_its_notice(cx: &mut TestAppContext) {
     });
     assert_eq!(
         crate::inbox::notice_text(2),
-        "Waiting for your answer · 2",
+        "等待你的回复 · 2",
         "what it reads"
     );
     // The inbox was left on the newer one; the notice opens it at the older.
@@ -1285,7 +1285,7 @@ fn a_request_here_with_the_window_active_isnt_notified(cx: &mut TestAppContext) 
         assert_eq!(
             ws.space.terminal(a).unwrap().alert,
             Some(crate::alert::Alert::Attention(Some(
-                "Asks you: Ship it?".into()
+                "向你提问：Ship it?".into()
             ))),
             "the block keeps the alert for the workspace's dot"
         )
@@ -1509,7 +1509,7 @@ fn a_withdrawn_request_takes_its_alert_with_it(cx: &mut TestAppContext) {
     let _timed = call_later(handle, &ws, cx, &terminal, 1, "ask_user", asked);
     assert_eq!(
         alert(cx),
-        Some(Alert::Attention(Some("Asks you: Ship it?".into())))
+        Some(Alert::Attention(Some("向你提问：Ship it?".into())))
     );
     after(cx, 1100);
     assert!(listed(&ws, cx).is_empty(), "withdrawn");
@@ -1565,7 +1565,7 @@ fn the_request_left_keeps_the_dot_of_its_workspace(cx: &mut TestAppContext) {
         assert_eq!(
             ws.space.terminal(a).unwrap().alert,
             Some(crate::alert::Alert::Attention(Some(
-                "Asks you: Which?".into()
+                "向你提问：Which?".into()
             ))),
             "the other request's words"
         )

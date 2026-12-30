@@ -107,8 +107,8 @@ fn a_draft_holds_a_notice_however_long_ago_it_was_typed(cx: &mut TestAppContext)
     let (handle, ws, mine, _, _) = held(cx);
     assert!(has_draft(&ws, cx, mine));
     assert!(chip_drawn(handle, cx, mine), "the chip says it waits");
-    assert_eq!(crate::block::answers_text(1), "1 answer waiting");
-    assert_eq!(crate::block::answers_text(3), "3 answers waiting");
+    assert_eq!(crate::block::answers_text(1), "1 条回复等待中");
+    assert_eq!(crate::block::answers_text(3), "3 条回复等待中");
 }
 
 /// Claude Code says `Submitted` at its Enter, and its Enter alone ends nothing: a `\` before it

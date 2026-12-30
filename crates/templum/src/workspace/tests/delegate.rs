@@ -2429,7 +2429,7 @@ fn keys_name_who_pressed_them_for_ten_seconds(cx: &mut TestAppContext) {
     };
     assert_eq!(
         tip(&ws, cx).as_deref(),
-        Some("Working · answered by Claude Code (b7k2m)")
+        Some("工作中 · 由 Claude Code (b7k2m) 响应")
     );
     assert!(chip(cx));
     ws.update(cx, |ws, _| {
@@ -2443,7 +2443,7 @@ fn keys_name_who_pressed_them_for_ten_seconds(cx: &mut TestAppContext) {
             .1;
         *at = at.checked_sub(std::time::Duration::from_secs(11)).unwrap();
     });
-    assert_eq!(tip(&ws, cx).as_deref(), Some("Working"));
+    assert_eq!(tip(&ws, cx).as_deref(), Some("工作中"));
     assert!(!chip(cx));
 }
 
@@ -3596,12 +3596,12 @@ fn a_hooked_agent_gone_still_keeps_its_task_and_says_so(cx: &mut TestAppContext)
         assert_eq!(pane.dialogs, 1);
     });
     let (failed, text) = answered(&needs_you);
-    assert!(!failed && text.contains("it seems stuck"), "{text}");
+    assert!(!failed && text.contains("似乎已卡住"), "{text}");
     let told = notices(&ws, cx);
     assert!(
         told.len() == 1
             && told[0].1.contains(&format!(
-                "({them}) waits for its person: it seems stuck, its screen still for 30 seconds]"
+                "({them}) waits for its person: 似乎已卡住，屏幕已静止 30 秒]"
             )),
         "{told:?}"
     );

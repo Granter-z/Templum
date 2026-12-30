@@ -95,7 +95,7 @@ fn a_taken_name_is_refused_on_save(cx: &mut TestAppContext) {
     let (handle, ws) = dirs.open(cx);
     assert_eq!(
         save(handle, &ws, cx, "claude"),
-        Err("claude is one of Templum's agents".into())
+        Err("claude 是 Templum 内置智能体".into())
     );
     ws.read_with(cx, |ws, _| {
         let agents = &ws.pending.as_ref().unwrap_or(&ws.config).agents;
@@ -133,7 +133,7 @@ fn an_older_accounts_command_is_made_at_start(cx: &mut TestAppContext) {
         assert!(ws.commands["claude2"].is_ok());
         assert_eq!(
             ws.commands["test"],
-            Err("test is a word of your shell".to_string())
+            Err("test 是 shell 的保留关键字".to_string())
         );
     });
 }
@@ -148,7 +148,7 @@ fn a_file_of_someone_else_is_no_accounts_command(cx: &mut TestAppContext) {
         saved
             .as_ref()
             .unwrap_err()
-            .starts_with("claudinho is already a command: "),
+            .starts_with("claudinho 已是系统命令："),
         "{saved:?}"
     );
     assert_eq!(

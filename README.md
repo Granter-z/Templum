@@ -93,6 +93,8 @@ irm https://github.com/Granter-z/Templum/releases/latest/download/install.ps1 | 
 
 前往本仓库的 [Releases 页面](https://github.com/Granter-z/Templum/releases/latest) 下载对应系统的安装包或便携版。
 
+当前提供 Windows `.exe` / `.msi`（含便携版 `.exe`）、macOS `.dmg`（Apple Silicon / Intel）、Linux `.deb`（x64 / ARM64）与 `.tar.gz` 便携包。
+
 每个文件旁均提供 `.sha256` 校验文件。由于尚未购买 Apple / Microsoft 商业代码签名，首次打开手动下载的安装包可能需要系统放行一次：
 
 - **macOS**：首次打开提示无法验证时点击*完成*，然后前往 *系统设置 ▸ 隐私与安全性 ▸ 仍要打开*；或运行 `xattr -dr com.apple.quarantine /Applications/Templum.app`。

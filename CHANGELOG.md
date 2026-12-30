@@ -1,94 +1,95 @@
-# Changelog
+# 更新日志
 
 ## 0.2.0
 
-### Features
+### 新功能
 
-- Far away, a block's name reads past its card and hides only where names collide
-- A workspace's menu lists Edit, Stop and Delete without icons
-- A clearer Connect to a Templum dialog, where Enter connects and Cancel stops a connection
-- A calm search beside the workspaces it finds
-- Stopping the workspace you're in shows the nearest running one, or the Home when none runs
-- The Home is a screen of its own, in place of a workspace's canvas, and Templum opens on it
-- A card's description grows with what you write, and its grip gives it the height you like
-- Templum starts on a Home: what waits for you in every workspace, your workspaces and recent folders
-- A scrollbar over a terminal's history, and "N lines below" to jump back to the live screen
-- Zoom out past 25%, down to 1%, with titles still readable
-- Zoom out down to 1%, where blocks show their title, then only their shape and status dot
-- Drop the line of keys under the Templum Agent's field; Enter, Shift+Enter and Esc work as before
-- Drop the Screen section from an agent's details; Go to terminal shows its screen
-- Lay an agent's details out as the other popups: a summary card, then Work, Cost and Screen, each label beside its words
-- Show where a request comes from and why in a card, labels beside the words
-- Lay the editor out in sections, each label beside its field
-- Draw every popup alike, resizable, full screen and closed by a press outside
-- Make, edit, rename, color, reopen, close and delete notes on a mirrored workspace
-- The Git popup's folder menu on a mirrored workspace lists home's recent folders
-- Rename a checklist, reorder its items and show another one from a mirrored workspace
-- Choose any of home's shells in Add ▸ Terminal on a mirrored workspace
-- Home's agents, automations, schedules and requests on a mirror, with home's automations running only at home
-- The Git popup works on a workspace mirrored from another computer, reading and acting on home's repositories
-- Drive Git at home through the API with a scoped git tool that shares the Git popup's jobs
-- Checklists, notes and drawings of a workspace mirrored from another computer show live, and its checklists are checked and edited from the mirror
-- Boards of a workspace mirrored from another computer show live and are acted on from the mirror
-- Scroll back, find and use the mouse in a terminal mirrored from another computer
-- Add, close and wire blocks, open home's agents and hand them a task from a mirrored workspace
-- A mirrored workspace calls home through one bounded queue that says what happened to each call, shows home's notices, and dims what home or the share can't do yet
-- Type into, move and answer for a workspace mirrored from another computer, and paste a new code when its share changes
-- A workspace shared from another computer shows live on this canvas, view-only, after pasting its code in Connect to a Templum…
-- The client a Templum uses to mirror another one's workspace, over a pinned or public HTTPS link
-- Share a workspace with another computer from its Edit… dialog, with a code shown once
-- Watch a terminal live and type into it from another computer, through the Templum API
-- Reach every part of Templum from another computer or your phone, over HTTPS with tokens
-- Give the Templum Agent a new look: a quiet chat with bubbles, tool rows that open and a growing composer
-- Run them when an agent finishes or needs you, or when a command ends
-- Run a prompt, a command, an agent or a notification at the times you choose
-- See every agent of every workspace in one list: who needs you, who finished, who works
-- Write standing instructions for your agents
-- Attach files and images to a card
-- Answers from other agents wait for your unsent text and arrive in one message
-- A sidebar button counts what agents ask and pulses when a request arrives, and notifications open the inbox
-- An inbox answers what agents ask, and terminals show a notice instead of a balloon
-- An agent's question can say why it asks
-- The Templum Agent's chat goes full screen, and its model is picked from its header or Settings
-- Selected blocks move from anywhere on them, inside a box drawn around the selection, like Figma
-- The title bar's limits refresh when they're shown, the popover opens or an answer ends, and every Claude account shows by its own name
-- A long checklist shows a scrollbar, and keeps its scroll through zooms
-- A card is created only on Done, and leaving a card with changes asks to discard, save a draft or save
-- Limits say how long until they reset, "in 3 days 4 hours", and the title bar's meter shows it too
-- A Claude Code subagent opens in its own block beside its parent
-- A quiet "Copied" shows where an automatic copy was made
-- Show an agent's questions one at a time, under a tab each
-- Copy a terminal selection to the clipboard as the mouse is let go, on by default
-- A click outside an open card closes it, keeping what was typed
+- 简体中文界面与主要文档汉化，并将内置自动更新源切换至 Granter-z/Templum
+- 缩小画布至远景时，区块名称可超出卡片边界显示，仅在名称互相重叠时隐藏
+- 工作区菜单中不带图标地列出“编辑”“停止”和“删除”
+- 更清晰的“连接到 Templum”对话框：按 Enter 建立连接，点击“取消”停止连接
+- 在查找到的工作区旁显示简洁紧凑的搜索框
+- 停止当前所在工作区时，自动切换到最近运行的另一个工作区；若无运行中的工作区，则返回主页
+- 主页作为独立视图取代工作区画布，Templum 启动后默认进入主页
+- 看板卡片的描述框随输入内容自动增高，并可通过底部的拖拽手柄自由调整高度
+- Templum 启动后展示主页：汇总各工作区的待处理事项、全部工作区以及最近打开的文件夹
+- 为终端历史记录添加滚动条，并在滚动查看历史时显示“下方还有 N 行”提示以便一键回到底部实时输出
+- 画布支持缩小至 25% 以下乃至 1%，且标题依然清晰可读
+- 缩放低至 1% 时，区块先保留标题显示，进一步缩小后仅显示轮廓形状与状态点
+- 移除 Templum 智能体输入框下方的快捷键提示栏；Enter、Shift+Enter 与 Esc 功能保持不变
+- 从智能体详情中移除“屏幕”区块；点击“前往终端”即可直接跳转到对应终端屏幕
+- 统一智能体详情弹窗的布局：顶部为摘要卡片，随后依次展示“工作”“费用”和“屏幕”，标签与内容并排对齐
+- 在卡片中显示请求来源及提问原因，标签与说明文字并排展示
+- 编辑器界面分区域排版，每个标签与其对应字段并排显示
+- 统一所有弹窗的样式与交互：支持调整大小、全屏切换，且点击弹窗外部即可关闭
+- 支持在镜像工作区中新建、编辑、重命名、更改颜色、重新打开、关闭和删除笔记
+- 镜像工作区中的 Git 弹窗文件夹菜单现会列出主机端最近使用的文件夹
+- 支持在镜像工作区中重命名清单、调整清单项顺序以及切换查看其他清单
+- 在镜像工作区的“添加 ▸ 终端”中可选择主机端的任意 Shell
+- 在镜像界面显示主机端的智能体、自动化规则、定时任务和待处理请求，其中主机端的自动化规则仅在主机端运行
+- Git 弹窗支持在跨电脑镜像的工作区中使用，可直接读取并操作主机端的仓库
+- 通过带作用域限制的 Git 工具经由 API 在主机端执行 Git 操作，并与 Git 弹窗共享任务队列
+- 实时显示来自其他电脑的镜像工作区中的清单、笔记与涂鸦，并支持在镜像端勾选和编辑清单
+- 实时显示来自其他电脑的镜像工作区中的看板，并支持在镜像端操作卡片
+- 支持在来自其他电脑的镜像终端中回滚历史记录、查找文本以及使用鼠标交互
+- 支持在镜像工作区中添加、关闭与连线区块，打开主机端的智能体并向其派发任务
+- 镜像工作区通过单一有界队列向主机端发起调用，可显示每次调用的结果与主机端通知，并置灰暂不支持的操作
+- 支持在来自其他电脑的镜像工作区中输入内容、移动区块与回复请求，并在分享变更时粘贴新的连接码
+- 在“连接到 Templum…”中粘贴分享码后，即可在当前画布实时查看另一台电脑分享的工作区（只读模式）
+- 新增用于通过固定或公开 HTTPS 链接镜像另一台 Templum 工作区的客户端
+- 可在工作区的“编辑…”对话框中将工作区分享给其他电脑，并生成仅显示一次的连接码
+- 通过 Templum API 在另一台电脑上实时查看终端输出并向其输入内容
+- 支持通过带令牌的 HTTPS 从另一台电脑或手机访问 Templum 的全部功能
+- 焕新 Templum 智能体界面：采用气泡式对话、可展开的工具调用行以及自适应高度的输入框
+- 支持在智能体完成任务、需要用户介入或命令结束时自动触发执行
+- 支持按设定的时间计划自动执行提示词、命令、智能体任务或发送通知
+- 在统一列表中查看所有工作区中的全部智能体：谁在等待回复、谁已完成、谁正在运行一目了然
+- 支持为智能体编写常驻指导说明（Standing Instructions）
+- 支持为看板卡片附加文件与图片
+- 来自其他智能体的回复会等待你尚未发送的输入文本，并合并为同一条消息送达
+- 侧边栏按钮可统计智能体的待回复请求数量并在新请求到达时脉冲提示，点击通知可直接打开收件箱
+- 新增收件箱用于统一回复智能体提问，终端中改为显示提示横幅而非气泡弹窗
+- 智能体在向用户提问时可附带提问原因说明
+- Templum 智能体对话支持全屏模式，并可在顶部栏或设置中选择所用模型
+- 多选区块后，框选区域内部任意位置均可直接拖动整体移动，交互体验看齐 Figma
+- 标题栏的额度限制会在显示时、弹出气泡打开时或回复结束时自动刷新，且每个 Claude 账号都会按各自名称显示
+- 长清单新增滚动条，且在缩放画布时保持当前滚动位置
+- 仅在点击“完成”后才正式创建看板卡片；存在未保存改动时离开卡片会提示放弃、存为草稿或保存
+- 额度限制增加距离重置的剩余时间提示（例如“3 天 4 小时后重置”），标题栏计量条也会同步显示
+- Claude Code 启动的子智能体会在其父智能体旁打开独立的区块
+- 自动复制到剪贴板的位置会显示轻量的“已复制”提示
+- 以标签页形式逐一展示智能体的多个问题，每次聚焦一个问题
+- 默认开启划词自动复制：在终端中松开鼠标左键即自动将选中内容复制到剪贴板
+- 点击已打开卡片的外部区域即可关闭卡片，并保留已输入的内容
 
-### Fixes
+### 问题修复
 
-- Read a body of the wrong type before refusing it, as an oversize one
-- On macOS, show that a shell ended when something was typed into it as it ended
-- On macOS, mount the new version's disk image again while macOS says it's busy
-- A mirror's banner shows its words on the line of its buttons, a slow round trip too
-- Restart Templum by itself when its window freezes after the computer sleeps
-- Hide crowded far labels instead of piling them up
-- New workspace opens its dialog, and only Create makes the workspace
-- When every workspace was stopped, the one shown last stays stopped after a restart
-- An agent's row in the Agents view shows its folder in your home as ~/…
-- The Agents and Requests details show a folder in your home as ~/…
-- The first wheel step or Shift+PageUp back over a mirrored shell goes back once home's history has come
-- Keep an agent's name beside a long block title in its row, and the filter chips on one line
-- Put Run now, Duplicate and Delete on the selected automation's card, never over a row's words
-- Fullscreen works on a mirrored workspace from its button, its menu item and its shortcut, and keeps home's blocks where they belong
-- A terminal that runs out of memory is stopped alone, not the whole of Templum
-- The Templum Agent stops showing it works once a turn took the messages sent during it
-- An agent reading another's screen no longer takes its input's faint suggestion for text its person typed
-- A dead key cancelled with Backspace no longer freezes the terminal's typing
-- Custom's items keep their words whole when one says why it can't be shared
-- A Claude Code stays busy while its subagents work, and its task ends with its real answer
-- A task handed to an agent still starting waits until it is ready
-- Delegate presses Enter again when Codex or Copilot CLI left the task in their input
+- 拒绝类型不正确的请求体前先读取内容，使其与超大请求体的处理方式一致
+- 在 macOS 上，若在 Shell 退出瞬间向其输入了内容，仍能正确显示 Shell 已结束
+- 在 macOS 上更新版本时，若系统提示磁盘映像正忙，会自动重试挂载新版本的 DMG
+- 镜像顶部横幅在往返延迟较高时也能让状态文字与操作按钮保持在同一行
+- 电脑休眠唤醒后若窗口发生卡死，Templum 会自动重启恢复
+- 远景视角下自动隐藏过于拥挤的标签，避免文字堆叠
+- 点击新建工作区时先打开配置对话框，仅在点击“创建”后才实际创建工作区
+- 当所有工作区都已停止时，重启后最后一个显示的工作区仍保持停止状态
+- 智能体视图中的行项目将其位于用户主目录下的文件夹路径缩写为 ~/…
+- “智能体”和“请求”详情页将位于用户主目录下的文件夹路径缩写为 ~/…
+- 在镜像终端中使用滚轮或 Shift+PageUp 向上滚动时，待主机端历史记录传回后立即响应首次回滚
+- 在智能体列表行中即使区块标题很长也保留智能体名称显示，并让筛选标签保持在同一行
+- 将“立即运行”“复制”和“删除”按钮放在选中自动化规则的卡片上，避免遮挡列表文字
+- 镜像工作区可通过按钮、菜单项和快捷键正常全屏，并保持主机端区块的原有布局位置
+- 单个终端发生内存耗尽时仅终止该终端，不再导致整个 Templum 崩溃
+- 当某一轮对话接收了期间发送的消息后，Templum 智能体不再错误地一直显示为“工作中”
+- 智能体读取其他终端屏幕内容时，不再将输入框中的浅色自动补全提示误认为用户输入
+- 使用 Backspace 取消死键（Dead Key）组合输入时，不再导致终端输入冻结
+- 当自定义（Custom）项需要说明无法共享的原因时，保证文字完整显示不被截断
+- Claude Code 在其子智能体工作期间保持忙碌状态，并在得到最终真实回复后才结束任务
+- 派发给尚在启动中的智能体的任务会等待其准备就绪后再发送
+- 当 Codex 或 Copilot CLI 将派发的任务留在输入框未提交时，Delegate 会自动再次按下 Enter 提交
 
-### Performance
+### 性能优化
 
-- Settings ▸ Agents stays smooth: agents are looked for when it opens, not every frame
+- “设置 ▸ 智能体”界面保持流畅：改为仅在打开该页面时检测智能体，不再每帧重复扫描
 
 ## 0.1.4
 

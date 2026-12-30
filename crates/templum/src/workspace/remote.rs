@@ -162,7 +162,7 @@ fn waiting_of(request: &RequestView) -> Option<Waiting> {
         _ => {
             let (yes, no) = match &request.buttons {
                 Some([yes, no]) => (clean_to(yes, 24), clean_to(no, 24)),
-                None => ("Allow".into(), "Deny".into()),
+                None => ("允许".into(), "拒绝".into()),
             };
             return Some(Waiting::Allow {
                 then: Approved::Remote {
@@ -1073,10 +1073,10 @@ impl Nay {
     pub(crate) fn words(self, computer: &str) -> String {
         match self {
             Nay::NotYet => NOT_YET.into(),
-            Nay::Drawing => format!("Drawing on a mirror isn't there yet: draw on {computer}."),
-            Nay::NotConnected => "Not connected.".into(),
-            Nay::Older => format!("{computer}'s Templum is older: update it to do this from here."),
-            Nay::NeedsFull => format!("Needs a Full share: share again on {computer}."),
+            Nay::Drawing => format!("镜像暂不支持绘图：请在 {computer} 上操作。"),
+            Nay::NotConnected => "未连接。".into(),
+            Nay::Older => format!("{computer} 上的 Templum 版本较旧：请更新后再从这里操作。"),
+            Nay::NeedsFull => format!("需要完全控制共享权限：请在 {computer} 上重新共享。"),
         }
     }
 }
@@ -1097,7 +1097,7 @@ pub(super) fn command_deed(command: crate::keys::Command) -> Option<Deed> {
 }
 
 /// What typing says when the remote isn't live (the client's own sentence, said once).
-pub(crate) const NOT_CONNECTED: &str = "Not connected: what you type isn't sent.";
+pub(crate) const NOT_CONNECTED: &str = "未连接：输入的内容不会被发送。";
 /// `RemoteSpace::told`'s tags.
 const NOT_LIVE: &str = "not live";
 const NEEDS_FULL: &str = "needs full";
@@ -1121,15 +1121,15 @@ impl Act {
     /// The button's words; a retry of a remote that is still trying says "Try now".
     pub(crate) fn label(self, status: &Status) -> &'static str {
         match self {
-            Act::TryNow if matches!(status, Status::Reconnecting { .. }) => "Try now",
-            Act::TryNow => "Try again",
-            Act::Paste => "Paste a new code…",
-            Act::Forget => "Forget",
-            Act::StartIt => "Start it",
-            Act::Connect => "Connect",
-            Act::ConnectHere => "Connect here again",
-            Act::DontConnect => "Don't connect",
-            Act::ConnectAnyway => "Connect anyway",
+            Act::TryNow if matches!(status, Status::Reconnecting { .. }) => "立即重试",
+            Act::TryNow => "重试",
+            Act::Paste => "粘贴新连接码…",
+            Act::Forget => "移除",
+            Act::StartIt => "启动",
+            Act::Connect => "连接",
+            Act::ConnectHere => "在此重新连接",
+            Act::DontConnect => "不要连接",
+            Act::ConnectAnyway => "仍然连接",
         }
     }
 }
@@ -1157,10 +1157,10 @@ pub(crate) fn host_of(url: &str) -> String {
 /// "2 min ago", from whole seconds.
 fn ago(seconds: u64) -> String {
     match seconds {
-        0..60 => format!("{seconds} s ago"),
-        60..3600 => format!("{} min ago", seconds / 60),
-        3600..86_400 => format!("{} h ago", seconds / 3600),
-        _ => format!("{} d ago", seconds / 86_400),
+        0..60 => format!("{seconds} 秒前"),
+        60..3600 => format!("{} 分钟前", seconds / 60),
+        3600..86_400 => format!("{} 小时前", seconds / 3600),
+        _ => format!("{} 天前", seconds / 86_400),
     }
 }
 
@@ -1188,7 +1188,7 @@ pub(crate) fn banner_words(remote: &RemoteSpace, now: Instant, wall: SystemTime)
         .as_ref()
         .map(|h| h.name.as_str())
         .filter(|n| !n.is_empty())
-        .unwrap_or("this workspace");
+        .unwrap_or("此工作区");
     let computer = remote
         .me
         .as_ref()
@@ -1202,12 +1202,12 @@ pub(crate) fn banner_words(remote: &RemoteSpace, now: Instant, wall: SystemTime)
     };
     match &remote.status {
         Status::Live if remote.home.as_ref().is_some_and(|h| h.stopped) => said(
-            format!("{name} is stopped on {computer}."),
+            format!("{name} 已在 {computer} 上停止。"),
             &[Act::StartIt],
             false,
         ),
         Status::Live => {
-            let mut text = format!("Mirror of {name} on {computer}");
+            let mut text = format!("{computer} 上 {name} 的镜像");
             if let Some(me) = &remote.me {
                 text += &format!(" · {}", me.scope.word());
             }
@@ -1215,11 +1215,11 @@ pub(crate) fn banner_words(remote: &RemoteSpace, now: Instant, wall: SystemTime)
                 text += &format!(" · {} ms", latency.as_millis());
             }
             if let Some(left) = ends_in(remote.me.as_ref().and_then(|m| m.expires), wall) {
-                text += &format!(" · ends in {left}: share again on {computer}");
+                text += &format!(" · 将于 {left}后过期：请在 {computer} 上重新共享");
             }
             said(text, &[], false)
         }
-        Status::Connecting => said("Connecting…".into(), &[], false),
+        Status::Connecting => said("连接中…".into(), &[], false),
         Status::Reconnecting {
             attempt,
             next,
@@ -1227,77 +1227,61 @@ pub(crate) fn banner_words(remote: &RemoteSpace, now: Instant, wall: SystemTime)
         } => {
             let left = next.saturating_sub(now.saturating_duration_since(remote.since));
             let mut text = format!(
-                "Reconnecting to {computer}… try {attempt}, next in {} s.",
+                "正在重新连接 {computer}… 第 {attempt} 次尝试，{} 秒后重试。",
                 left.as_secs()
             );
             if let Some(at) = live_at.or(remote.live_at)
                 && let Ok(since) = wall.duration_since(at)
             {
-                text += &format!(" Live {}.", ago(since.as_secs()));
+                text += &format!(" 上次在线：{}。", ago(since.as_secs()));
             }
             said(text, &[Act::TryNow], true)
         }
         Status::Cut(why) => {
             let (text, acts): (String, &[Act]) = match why {
                 Why::Expired => (
-                    format!(
-                        "This share of {name} expired. Share again on {computer}, then Paste a new code…"
-                    ),
+                    format!("{name} 的此共享已过期。请在 {computer} 上重新共享，然后粘贴新连接码…"),
                     &[Act::Paste, Act::Forget],
                 ),
                 Why::Revoked => (
-                    format!(
-                        "{computer} revoked this share. Share again there, then Paste a new code…"
-                    ),
+                    format!("{computer} 已撤销此共享。请在对方电脑上重新共享，然后粘贴新连接码…"),
                     &[Act::Paste, Act::Forget],
                 ),
-                Why::Deleted => (format!("{name} was deleted on {computer}."), &[Act::Forget]),
+                Why::Deleted => (format!("{name} 已在 {computer} 上被删除。"), &[Act::Forget]),
                 Why::Replaced => (
-                    "Another computer connected with this share's code, so this one stopped. \
-                     Each computer needs its own share."
+                    "另一台电脑使用了此共享连接码，因此当前连接已停止。每台电脑需要各自的共享。"
                         .into(),
                     &[Act::ConnectHere, Act::Forget],
                 ),
                 Why::PinChanged => (
                     format!(
-                        "{computer}'s certificate changed since you connected. If you made a New \
-                         certificate there, share again and paste the new code. If you didn't, \
-                         someone may be between the two computers: don't connect."
+                        "{computer} 的证书自上次连接以来已更改。如果你在对方电脑上生成了新证书，请重新共享并粘贴新连接码；如果没有，可能存在中间人拦截，请不要连接。"
                     ),
                     &[Act::Paste, Act::Forget],
                 ),
                 Why::Certificate(bad) => {
                     let what = match bad {
-                        client::Bad::Expired => "it expired",
-                        client::Bad::Name => "it is for another name",
-                        client::Bad::Issuer | client::Bad::Alone => {
-                            "no authority this computer trusts signed it"
-                        }
-                        client::Bad::Other => "it couldn't be checked",
+                        client::Bad::Expired => "证书已过期",
+                        client::Bad::Name => "证书域名不匹配",
+                        client::Bad::Issuer | client::Bad::Alone => "签发机构不受此电脑信任",
+                        client::Bad::Other => "无法验证证书",
                     };
-                    let mut text = format!(
-                        "{host}'s certificate isn't valid: {what}. Fix it where the tunnel or \
-                         proxy runs, then Try again."
-                    );
+                    let mut text =
+                        format!("{host} 的证书无效：{what}。请在隧道或代理所在位置修复后重试。");
                     if *bad == client::Bad::Alone {
-                        text += " If it is Templum's own, share Directly instead: it is pinned.";
+                        text += " 如果这是 Templum 自建证书，请改用直连共享：直连会固定证书指纹。";
                     }
                     (text, &[Act::TryNow])
                 }
                 Why::AddedAuthority => (
                     format!(
-                        "HTTPS to {host} is signed by an authority this computer added, not a \
-                         public one. A company proxy or security program may be reading this \
-                         connection: your key, what home's terminals show and what you type. \
-                         With a Full share it could run commands on {computer}. Connect only if \
-                         you added that authority yourself (a home lab, your own proxy)."
+                        "到 {host} 的 HTTPS 连接由本机手动添加的证书颁发机构签发，而非公共机构。公司代理或安全软件可能会读取此连接：包括你的密钥、对方终端内容与你的输入。若是完全控制共享，对方还能在 {computer} 上执行命令。仅在你自行添加该机构（如家庭实验室或自有代理）时才连接。"
                     ),
                     &[Act::DontConnect, Act::ConnectAnyway],
                 ),
                 Why::Access => (
                     format!(
-                        "Cloudflare Access stands in front of {host}. Add a service token in \
-                         Paste a new code… ▸ Network, and allow it in the Access policy."
+                        "{host} 前置了 Cloudflare Access。请在“粘贴新连接码… ▸ 网络”中添加服务令牌，并在 Access 策略中放行。"
                     ),
                     &[Act::TryNow, Act::Paste],
                 ),
@@ -1311,38 +1295,35 @@ pub(crate) fn banner_words(remote: &RemoteSpace, now: Instant, wall: SystemTime)
                     };
                     (
                         format!(
-                            "{host} didn't answer as a Templum ({got}). Check that the tunnel \
-                             points at port 7411."
+                            "{host} 的响应不是 Templum（{got}）。请检查隧道是否指向端口 7411。"
                         ),
                         &[Act::TryNow],
                     )
                 }
                 Why::TooOld => (
-                    format!("{computer} runs a Templum that can't be mirrored: update it."),
+                    format!("{computer} 运行的 Templum 版本过旧，无法镜像：请先更新。"),
                     &[Act::TryNow],
                 ),
                 Why::Proxy { proxy, status } => {
                     let proxy = proxy.split_once("://").map_or(proxy.as_str(), |(_, p)| p);
                     let because = match status {
-                        407 => "407: it asks for a login Templum can't give".to_string(),
-                        0 => "it can't be used".to_string(),
+                        407 => "407：代理要求 Templum 无法提供的登录认证".to_string(),
+                        0 => "代理不可用".to_string(),
                         other => format!("HTTP {other}"),
                     };
                     (
-                        format!("The proxy {proxy} refused the connection ({because})."),
+                        format!("代理 {proxy} 拒绝了连接（{because}）。"),
                         &[Act::TryNow],
                     )
                 }
                 Why::Keyring => (
-                    "Templum couldn't read this connection's key from the keyring. Try again, \
-                     or Paste a new code…"
-                        .into(),
+                    "Templum 无法从系统密钥链读取此连接的密钥。请重试，或粘贴新连接码…".into(),
                     &[Act::TryNow, Act::Paste],
                 ),
             };
             said(text, acts, true)
         }
-        Status::Disconnected => said("Disconnected. Connect".into(), &[Act::Connect], true),
+        Status::Disconnected => said("已断开连接。请点击连接".into(), &[Act::Connect], true),
     }
 }
 
@@ -1351,7 +1332,7 @@ pub(crate) fn banner_words(remote: &RemoteSpace, now: Instant, wall: SystemTime)
 fn failure_words(remote: &RemoteSpace) -> String {
     match remote.status {
         Status::Reconnecting { .. } => {
-            format!("Couldn't reach {}.", crate::mirror::computer_of(remote))
+            format!("无法连接到 {}。", crate::mirror::computer_of(remote))
         }
         _ => banner_words(remote, Instant::now(), SystemTime::now()).text,
     }
@@ -1379,10 +1360,8 @@ fn session_of(agent: &AgentView) -> Option<templum_usage::Session> {
 }
 
 /// The banner's ⓘ: what a mirror doesn't have yet.
-pub(crate) const NOT_MIRRORED: &str = "Not mirrored yet: editors' content (a card shows each). \
-     Not on a mirrored workspace yet: editors, deleting a checklist, drawing, Move \
-     to workspace, Copy and Paste of blocks, Stop, a card's attachments, and in the Git popup \
-     Clone, Choose another folder, Generate's ⚙, Open in editor and Run in a terminal.";
+pub(crate) const NOT_MIRRORED: &str = "暂未镜像：编辑器内容（仅以卡片显示）。\
+     镜像工作区暂不支持：编辑器、删除清单、绘图、移动到工作区、复制和粘贴区块、停止、卡片附件，以及 Git 弹窗中的克隆、选择其他文件夹、生成设置的 ⚙、在编辑器中打开和在终端中运行。";
 
 /// What the Git popup's menus ask of the rule when they are built: what needs a Full share, and
 /// what the popup leaves on home for now.
@@ -1397,7 +1376,7 @@ pub(crate) const GIT_GATES: [Deed; 7] = [
 ];
 
 /// The tooltip of a control a mirrored workspace doesn't have yet.
-pub(crate) const NOT_YET: &str = "Not on a mirrored workspace yet";
+pub(crate) const NOT_YET: &str = "镜像工作区暂不支持此操作";
 
 impl Space {
     pub(crate) fn is_remote(&self) -> bool {
@@ -1423,7 +1402,7 @@ impl Space {
     /// home's automations run only at home).
     pub(crate) fn automations_there(&self) -> Option<String> {
         Some(format!(
-            "{} is a mirror of {}: its automations run there.",
+            "{} 是 {} 的镜像：其自动化规则在对方电脑上运行。",
             super::bus::clean_title(&self.name),
             self.mirror_of()?
         ))
@@ -1918,8 +1897,7 @@ impl Workspace {
                     .space_named(id)
                     .and_then(|s| s.remote.as_deref())
                     .map_or_else(|| "home".into(), crate::mirror::computer_of);
-                let sentence =
-                    format!("Typing faster than {computer} answers: some keys were dropped.");
+                let sentence = format!("输入速度快于 {computer} 的响应速度：部分按键已丢失。");
                 self.warn(sentence, window, cx);
                 return heard;
             }
@@ -2336,7 +2314,7 @@ impl Workspace {
         ));
         self.others.push(Space {
             id: id.clone(),
-            name: "Connecting…".into(),
+            name: "连接中…".into(),
             remote: Some(Box::new(space)),
             ..Space::default()
         });
@@ -2369,7 +2347,7 @@ impl Workspace {
             },
         );
         let Some(remote) = self.remote_mut(id) else {
-            return Err("This workspace is gone.".into());
+            return Err("此工作区已不存在。".into());
         };
         // Even an entry not kept yet: its Save may have been written before it was replaced.
         let old = &remote.entry;
@@ -2522,7 +2500,7 @@ impl Workspace {
                     return self.warn(words, window, cx);
                 }
                 let Some(workspace) = remote.entry.home.clone() else {
-                    return self.warn("Not connected.".into(), window, cx);
+                    return self.warn("未连接。".into(), window, cx);
                 };
                 let call = Call {
                     tool: "show".into(),
@@ -2540,7 +2518,7 @@ impl Workspace {
             }
             Act::DontConnect if pending => {
                 self.give_up_connecting(id, window, cx);
-                self.connect_done = Some(Err("Not connected.".into()));
+                self.connect_done = Some(Err("未连接。".into()));
             }
             Act::DontConnect => self.mirror_send(id, Command::Disconnect),
             Act::ConnectAnyway => {
@@ -2854,7 +2832,7 @@ impl Workspace {
             }
             Some(Nay::NeedsFull) => (
                 NEEDS_FULL,
-                format!("Typing needs a Full share: share again on {computer}."),
+                format!("输入需要完全控制共享权限：请在 {computer} 上重新共享。"),
             ),
             Some(older @ Nay::Older) => (OLDER, older.words(&computer)),
         };
@@ -2923,9 +2901,7 @@ impl Workspace {
         let (said, sentence) = match remote.why_not(Deed::Mouse) {
             Some(Nay::NeedsFull) => (
                 MOUSE_NEEDS_FULL,
-                format!(
-                    "Using the mouse in a terminal needs a Full share: share again on {computer}."
-                ),
+                format!("在终端中使用鼠标需要完全控制共享权限：请在 {computer} 上重新共享。"),
             ),
             Some(older @ Nay::Older) => (OLDER, older.words(&computer)),
             // Not live: the banner and the veil say it.
@@ -4355,12 +4331,9 @@ mod tests {
         let words = |r: &RemoteSpace, d| r.why_not(d).map(|n| n.words("winx-desktop"));
         assert_eq!(
             words(&remote, Deed::AddEditor).as_deref(),
-            Some("Not on a mirrored workspace yet")
+            Some("镜像工作区暂不支持此操作")
         );
-        assert_eq!(
-            words(&remote, Deed::Move).as_deref(),
-            Some("Not connected.")
-        );
+        assert_eq!(words(&remote, Deed::Move).as_deref(), Some("未连接。"));
         remote.status = Status::Live;
         remote.me = Some(MeView {
             scope: Scope::Control,
@@ -4373,7 +4346,7 @@ mod tests {
         );
         assert_eq!(
             words(&remote, Deed::Type).as_deref(),
-            Some("Needs a Full share: share again on winx-desktop.")
+            Some("需要完全控制共享权限：请在 winx-desktop 上重新共享。")
         );
         assert_eq!(remote.why_not(Deed::Answer(Scope::Control)), None);
         assert_eq!(
@@ -4383,7 +4356,7 @@ mod tests {
         remote.tools = Some(Tools::read(&serde_json::json!([{ "name": "show" }])));
         assert_eq!(
             words(&remote, Deed::Move).as_deref(),
-            Some("winx-desktop's Templum is older: update it to do this from here.")
+            Some("winx-desktop 上的 Templum 版本较旧：请更新后再从这里操作。")
         );
         assert_eq!(remote.why_not(Deed::Start), None);
     }
@@ -4522,7 +4495,7 @@ mod tests {
                 .why_not(Deed::Label)
                 .map(|n| n.words("winx-desktop"))
                 .as_deref(),
-            Some("winx-desktop's Templum is older: update it to do this from here.")
+            Some("winx-desktop 上的 Templum 版本较旧：请更新后再从这里操作。")
         );
     }
 
@@ -4577,7 +4550,7 @@ mod tests {
         let words = |r: &RemoteSpace, d| r.why_not(d).map(|n| n.words("winx-desktop"));
         assert_eq!(
             words(&remote, Deed::AddEditor).as_deref(),
-            Some("Not on a mirrored workspace yet")
+            Some("镜像工作区暂不支持此操作")
         );
         for add in [
             Deed::AddTerminal,
@@ -4592,7 +4565,7 @@ mod tests {
         // Deleting a note takes a Full share.
         assert_eq!(
             words(&remote, Deed::DeleteNote).as_deref(),
-            Some("Needs a Full share: share again on winx-desktop.")
+            Some("需要完全控制共享权限：请在 winx-desktop 上重新共享。")
         );
         // A home that could add a note but not type in it is older for adding one.
         let tools = |names: &[&str]| {
@@ -4613,7 +4586,7 @@ mod tests {
         remote.tools = None;
         assert_eq!(
             words(&remote, Deed::AddEditor).as_deref(),
-            Some("Not on a mirrored workspace yet")
+            Some("镜像工作区暂不支持此操作")
         );
         for add in [Deed::AddTerminal, Deed::AddKanban, Deed::AddChecklist] {
             assert_eq!(remote.why_not(add), None, "{add:?}");
@@ -4637,34 +4610,34 @@ mod tests {
         live.latency = Some(Duration::from_millis(84));
         live.me.as_mut().unwrap().expires = Some(at + 30 * 86_400);
         let text = |live: &RemoteSpace| banner_words(live, now, wall).text;
-        assert_eq!(text(&live), "Mirror of API on winx-desktop · Full · 84 ms");
+        assert_eq!(text(&live), "winx-desktop 上 API 的镜像 · Full · 84 ms");
         // The yellow round trip is the banner's own (it needs the real number, in the text).
         live.latency = Some(Duration::from_millis(312));
         assert!(text(&live).ends_with("· Full · 312 ms"));
         assert_eq!(
             crate::mirror::slow_tip(Duration::from_millis(312), "winx-desktop"),
-            "Each key waits about 312 ms for winx-desktop's answer."
+            "每次按键需等待 winx-desktop 响应约 312 ms。"
         );
         live.latency = Some(Duration::from_millis(84));
         // 2 days 3 hours left: three days; 5 hours left: 5 h; a day and a bit: two days.
         for (left, says) in [
-            (2 * 86_400 + 3 * 3600, "3 days"),
-            (86_400 + 60, "2 days"),
-            (5 * 3600 + 20, "5 h"),
-            (40 * 60, "40 min"),
+            (2 * 86_400 + 3 * 3600, "3 天"),
+            (86_400 + 60, "2 天"),
+            (5 * 3600 + 20, "5 小时"),
+            (40 * 60, "40 分钟"),
         ] {
             live.me.as_mut().unwrap().expires = Some(at + left);
             assert_eq!(
                 text(&live),
                 format!(
-                    "Mirror of API on winx-desktop · Full · 84 ms · ends in {says}: share again on winx-desktop"
+                    "winx-desktop 上 API 的镜像 · Full · 84 ms · 将于 {says}后过期：请在 winx-desktop 上重新共享"
                 ),
                 "{left} s left"
             );
         }
         // Past it, the token is cut by home; nothing to tell here.
         live.me.as_mut().unwrap().expires = Some(at + 3 * 86_400);
-        assert!(!text(&live).contains("ends in"));
+        assert!(!text(&live).contains("后过期"));
     }
 
     #[test]
@@ -4679,11 +4652,11 @@ mod tests {
             );
         };
         let mut live = remote_at("https://templum.example.com", Status::Live);
-        says(&live, "Mirror of API on winx-desktop · Full", &[], false);
+        says(&live, "winx-desktop 上 API 的镜像 · Full", &[], false);
         live.latency = Some(Duration::from_millis(84));
         says(
             &live,
-            "Mirror of API on winx-desktop · Full · 84 ms",
+            "winx-desktop 上 API 的镜像 · Full · 84 ms",
             &[],
             false,
         );
@@ -4696,7 +4669,7 @@ mod tests {
         );
         says(
             &live,
-            "Mirror of API on winx-desktop · Full · 84 ms · ends in 3 days: share again on winx-desktop",
+            "winx-desktop 上 API 的镜像 · Full · 84 ms · 将于 3 天后过期：请在 winx-desktop 上重新共享",
             &[],
             false,
         );
@@ -4708,20 +4681,20 @@ mod tests {
         );
         says(
             &live,
-            "Mirror of API on winx-desktop · Full · 84 ms",
+            "winx-desktop 上 API 的镜像 · Full · 84 ms",
             &[],
             false,
         );
         live.home.as_mut().unwrap().stopped = true;
         says(
             &live,
-            "API is stopped on winx-desktop.",
+            "API 已在 winx-desktop 上停止。",
             &[Act::StartIt],
             false,
         );
         says(
             &remote_at("https://templum.example.com", Status::Connecting),
-            "Connecting…",
+            "连接中…",
             &[],
             false,
         );
@@ -4736,7 +4709,7 @@ mod tests {
         reconnecting.since = now - Duration::from_secs(2);
         says(
             &reconnecting,
-            "Reconnecting to winx-desktop… try 3, next in 8 s. Live 2 min ago.",
+            "正在重新连接 winx-desktop… 第 3 次尝试，8 秒后重试。 上次在线：2 分钟前。",
             &[Act::TryNow],
             true,
         );
@@ -4747,52 +4720,47 @@ mod tests {
         };
         says(
             &reconnecting,
-            "Reconnecting to winx-desktop… try 1, next in 0 s.",
+            "正在重新连接 winx-desktop… 第 1 次尝试，0 秒后重试。",
             &[Act::TryNow],
             true,
         );
         says(
             &cut(Why::Expired),
-            "This share of API expired. Share again on winx-desktop, then Paste a new code…",
+            "API 的此共享已过期。请在 winx-desktop 上重新共享，然后粘贴新连接码…",
             &[Act::Paste, Act::Forget],
             true,
         );
         says(
             &cut(Why::Revoked),
-            "winx-desktop revoked this share. Share again there, then Paste a new code…",
+            "winx-desktop 已撤销此共享。请在对方电脑上重新共享，然后粘贴新连接码…",
             &[Act::Paste, Act::Forget],
             true,
         );
         says(
             &cut(Why::Deleted),
-            "API was deleted on winx-desktop.",
+            "API 已在 winx-desktop 上被删除。",
             &[Act::Forget],
             true,
         );
         says(
             &cut(Why::Replaced),
-            "Another computer connected with this share's code, so this one stopped. Each computer needs its own share.",
+            "另一台电脑使用了此共享连接码，因此当前连接已停止。每台电脑需要各自的共享。",
             &[Act::ConnectHere, Act::Forget],
             true,
         );
         says(
             &cut(Why::PinChanged),
-            "winx-desktop's certificate changed since you connected. If you made a New certificate there, share again and paste the new code. If you didn't, someone may be between the two computers: don't connect.",
+            "winx-desktop 的证书自上次连接以来已更改。如果你在对方电脑上生成了新证书，请重新共享并粘贴新连接码；如果没有，可能存在中间人拦截，请不要连接。",
             &[Act::Paste, Act::Forget],
             true,
         );
         let invalid = |what: &str| {
-            format!(
-                "templum.example.com's certificate isn't valid: {what}. Fix it where the tunnel or proxy runs, then Try again."
-            )
+            format!("templum.example.com 的证书无效：{what}。请在隧道或代理所在位置修复后重试。")
         };
         for (bad, what) in [
-            (client::Bad::Expired, "it expired"),
-            (client::Bad::Name, "it is for another name"),
-            (
-                client::Bad::Issuer,
-                "no authority this computer trusts signed it",
-            ),
+            (client::Bad::Expired, "证书已过期"),
+            (client::Bad::Name, "证书域名不匹配"),
+            (client::Bad::Issuer, "签发机构不受此电脑信任"),
         ] {
             says(
                 &cut(Why::Certificate(bad)),
@@ -4804,21 +4772,21 @@ mod tests {
         says(
             &cut(Why::Certificate(client::Bad::Alone)),
             &format!(
-                "{} If it is Templum's own, share Directly instead: it is pinned.",
-                invalid("no authority this computer trusts signed it")
+                "{} 如果这是 Templum 自建证书，请改用直连共享：直连会固定证书指纹。",
+                invalid("签发机构不受此电脑信任")
             ),
             &[Act::TryNow],
             true,
         );
         says(
             &cut(Why::AddedAuthority),
-            "HTTPS to templum.example.com is signed by an authority this computer added, not a public one. A company proxy or security program may be reading this connection: your key, what home's terminals show and what you type. With a Full share it could run commands on winx-desktop. Connect only if you added that authority yourself (a home lab, your own proxy).",
+            "到 templum.example.com 的 HTTPS 连接由本机手动添加的证书颁发机构签发，而非公共机构。公司代理或安全软件可能会读取此连接：包括你的密钥、对方终端内容与你的输入。若是完全控制共享，对方还能在 winx-desktop 上执行命令。仅在你自行添加该机构（如家庭实验室或自有代理）时才连接。",
             &[Act::DontConnect, Act::ConnectAnyway],
             true,
         );
         says(
             &cut(Why::Access),
-            "Cloudflare Access stands in front of templum.example.com. Add a service token in Paste a new code… ▸ Network, and allow it in the Access policy.",
+            "templum.example.com 前置了 Cloudflare Access。请在“粘贴新连接码… ▸ 网络”中添加服务令牌，并在 Access 策略中放行。",
             &[Act::TryNow, Act::Paste],
             true,
         );
@@ -4827,7 +4795,7 @@ mod tests {
                 status: 404,
                 kind: "text/html".into(),
             }),
-            "templum.example.com didn't answer as a Templum (HTTP 404, text/html). Check that the tunnel points at port 7411.",
+            "templum.example.com 的响应不是 Templum（HTTP 404, text/html）。请检查隧道是否指向端口 7411。",
             &[Act::TryNow],
             true,
         );
@@ -4843,12 +4811,12 @@ mod tests {
         assert!(long.text.chars().count() < 200, "{}", long.text.len());
         says(
             &cut(Why::TooOld),
-            "winx-desktop runs a Templum that can't be mirrored: update it.",
+            "winx-desktop 运行的 Templum 版本过旧，无法镜像：请先更新。",
             &[Act::TryNow],
             true,
         );
         for (status, because) in [
-            (407, "407: it asks for a login Templum can't give"),
+            (407, "407：代理要求 Templum 无法提供的登录认证"),
             (403, "HTTP 403"),
         ] {
             says(
@@ -4856,20 +4824,20 @@ mod tests {
                     proxy: "http://proxy.corp:8080".into(),
                     status,
                 }),
-                &format!("The proxy proxy.corp:8080 refused the connection ({because})."),
+                &format!("代理 proxy.corp:8080 拒绝了连接（{because}）。"),
                 &[Act::TryNow],
                 true,
             );
         }
         says(
             &cut(Why::Keyring),
-            "Templum couldn't read this connection's key from the keyring. Try again, or Paste a new code…",
+            "Templum 无法从系统密钥链读取此连接的密钥。请重试，或粘贴新连接码…",
             &[Act::TryNow, Act::Paste],
             true,
         );
         says(
             &remote_at("https://templum.example.com", Status::Disconnected),
-            "Disconnected. Connect",
+            "已断开连接。请点击连接",
             &[Act::Connect],
             true,
         );
@@ -4878,7 +4846,7 @@ mod tests {
         assert!(
             banner_words(&pinned, now, wall)
                 .text
-                .contains("in front of 192.168.1.5:7411.")
+                .contains("192.168.1.5:7411 前置了")
         );
         assert_eq!(
             host_of("https://templum.example.com:443/x"),

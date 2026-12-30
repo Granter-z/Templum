@@ -926,7 +926,7 @@ fn an_agents_hooks_set_its_state_and_its_dot(cx: &mut TestAppContext) {
         })
     };
     event(handle, &ws, cx, &terminal, json!({ "event": "submitted" }));
-    assert_eq!(dot(&ws, cx).as_deref(), Some("Working"));
+    assert_eq!(dot(&ws, cx).as_deref(), Some("工作中"));
     event(
         handle,
         &ws,
@@ -934,10 +934,7 @@ fn an_agents_hooks_set_its_state_and_its_dot(cx: &mut TestAppContext) {
         &terminal,
         json!({ "event": "needs_you", "message": "Allow Bash?" }),
     );
-    assert_eq!(
-        dot(&ws, cx).as_deref(),
-        Some("Waiting for you: Allow Bash?")
-    );
+    assert_eq!(dot(&ws, cx).as_deref(), Some("等待你的回复：Allow Bash?"));
     let (_, list) = call(handle, &ws, cx, &terminal, "list_blocks", json!({}));
     assert!(
         list.lines()

@@ -121,9 +121,7 @@ fn list(
     let chips = Show::ALL.into_iter().zip(counts).map(|(show, count)| {
         let chosen = ws.agents_show == show;
         div()
-            .id(ElementId::Name(
-                format!("agents-chip-{}", show.name()).into(),
-            ))
+            .id(ElementId::Name(format!("agents-chip-{}", show.id()).into()))
             .flex()
             .gap(px(4.0))
             .px(px(6.0))

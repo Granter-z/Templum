@@ -326,7 +326,7 @@ pub(crate) fn when_words(when: &When, today: NaiveDate) -> String {
             days.sort_unstable();
             days.dedup();
             let days: Vec<String> = days.into_iter().map(ordinal).collect();
-            format!("每月 {} {}", list(&days, "和"), at.format("%H:%M"))
+            format!("每月 {} {}", list(&days, "和 "), at.format("%H:%M"))
         }
         When::Cron { expr } => format!("按 cron “{expr}”"),
         When::Agent { .. } | When::Command { .. } => {

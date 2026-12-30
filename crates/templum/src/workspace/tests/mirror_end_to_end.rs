@@ -578,7 +578,7 @@ fn a_terminal_added_on_the_mirror_is_there_at_home_has_the_keyboard_and_closes_t
         assert_eq!(
             ws.said.last().cloned(),
             Some(format!(
-                "On a mirror, Ctrl+Z undoes moves only: undo the rest on {computer}."
+                "在镜像中，Ctrl+Z 仅可撤销移动操作：请在 {computer} 上撤销其余操作。"
             ))
         );
     });
@@ -1256,10 +1256,7 @@ fn on_a_control_share_discard_is_dimmed_and_send_to_lists_no_local_terminal(
     let (repo, _root) = git_mirrored(handle, &ws, cx, dir.path(), Scope::Control);
     ws.read_with(cx, |ws, _| {
         let why = ws.why_not(Deed::Git("discard")).expect("refused");
-        assert!(
-            why.starts_with("Needs a Full share: share again on "),
-            "{why}"
-        );
+        assert!(why.starts_with("需要完全控制共享权限：请在 "), "{why}");
     });
     cx.update_window(handle, |_, window, cx| {
         ws.update(cx, |ws, cx| ws.discard(vec!["a.txt".into()], window, cx))
@@ -1270,7 +1267,7 @@ fn on_a_control_share_discard_is_dimmed_and_send_to_lists_no_local_terminal(
             ws.said
                 .last()
                 .unwrap()
-                .starts_with("Needs a Full share: share again on ")
+                .starts_with("需要完全控制共享权限：请在 ")
         );
     });
     cx.update_window(handle, |_, window, cx| {
@@ -1381,7 +1378,10 @@ fn a_home_rule_switched_and_run_from_the_mirror_runs_at_home_once(cx: &mut TestA
             .count();
         assert_eq!(notices, 1, "home ran it once");
         let last = ws.automations.get(id).unwrap().last.clone().unwrap();
-        assert_eq!((last.went, last.about.as_str()), (Went::Ran, "Notified."));
+        assert_eq!(
+            (last.went, last.about.as_str()),
+            (Went::Ran, "已发送通知。")
+        );
         assert!(ws.automation_runs.keys().all(|k| *k < HOME_KEYS));
         assert_eq!(ws.said.iter().filter(|s| **s == title).count(), 1);
     });
@@ -1419,7 +1419,7 @@ fn a_home_rule_edited_and_duplicated_on_the_mirror_is_saved_at_home(cx: &mut Tes
             ws.automations
                 .automations
                 .iter()
-                .any(|a| a.name == "Evening review (copy)" && !a.on)
+                .any(|a| a.name == "Evening review (副本)" && !a.on)
         })
     });
 }
@@ -1850,7 +1850,7 @@ fn a_note_made_renamed_colored_closed_and_reopened_on_the_mirror_is_home_s(
         ws.read_with(cx, |ws, _| {
             crate::note::note_rows(ws, "r1", "")
                 .iter()
-                .any(|r| r.id == id && r.detail.ends_with("Closed"))
+                .any(|r| r.id == id && r.detail.ends_with("已关闭"))
         })
     });
     cx.update_window(handle, |_, window, cx| {
@@ -1870,7 +1870,11 @@ fn a_note_made_renamed_colored_closed_and_reopened_on_the_mirror_is_home_s(
     })
     .unwrap();
     ws.read_with(cx, |ws, _| {
-        assert!(ws.said.iter().any(|s| s.starts_with("Needs a Full share")));
+        assert!(
+            ws.said
+                .iter()
+                .any(|s| s.starts_with("需要完全控制共享权限"))
+        );
     });
     home.read_with(cx, |ws, _| assert!(ws.notes.get(id).is_some()));
     ws.update(cx, |ws, cx| ws.save_canvas_now(cx));

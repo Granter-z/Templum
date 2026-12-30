@@ -1,13 +1,12 @@
-# Security Policy
+# 安全策略
 
-## Supported versions
+## 受支持的版本
 
-Only the latest release receives security fixes.
+仅最新发布版本会接收安全修复。
 
-## Reporting a vulnerability
+## 报告安全漏洞
 
-Please **do not** open a public issue. Report it privately through GitHub:
-[report a vulnerability](https://github.com/KingDasWinx/Templum/security/advisories/new).
+请**不要**提交公开 Issue。请通过 GitHub 私下报告：
+[提交漏洞报告](https://github.com/Granter-z/Templum/security/advisories/new)。
 
-We aim to acknowledge reports within a week. Once a fix ships, the advisory is published with credit to you,
-unless you prefer to stay anonymous.
+我们力争在一周内确认收到报告。修复发布后，安全公告将在征得你同意的前提下署名为你致谢（除非你希望保持匿名）。

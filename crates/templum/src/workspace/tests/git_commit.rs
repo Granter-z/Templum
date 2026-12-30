@@ -16,7 +16,7 @@ fn a_failure_that_wanted_a_key_or_a_password_says_so() {
         crate::workspace::git_error_message(&err(
             "git@github.com: Permission denied (publickey).\nfatal: Could not read from remote repository.\n"
         )),
-        "git@github.com: Permission denied (publickey). Git needs your key or password: run it in a terminal."
+        "git@github.com: Permission denied (publickey). Git 需要你的密钥或密码：请在终端中运行。"
     );
     assert_eq!(
         crate::workspace::git_error_message(&err("fatal: not a git repository\n")),
@@ -103,10 +103,7 @@ fn a_commit_of_one_file_needs_no_message_and_the_field_says_what_it_will_be(
     // A second file: a message is needed again, and the field is the plain one.
     std::fs::write(repo.path().join("new.txt"), "n\n").unwrap();
     settle_read(handle, &ws, cx);
-    assert_eq!(
-        empty_summary(&ws, cx),
-        (false, "Commit message".to_string())
-    );
+    assert_eq!(empty_summary(&ws, cx), (false, "提交信息".to_string()));
     // Staging one of the two is a commit of one file: "Add new.txt" (the row of the new file).
     click_row_button(
         handle,
@@ -179,10 +176,7 @@ fn a_file_that_appeared_after_the_status_was_read_is_not_committed_under_the_one
     );
     assert_eq!(notification_count(handle, cx), 1, "it says why");
     // Both are staged now, the field is the plain one, and a message commits them.
-    assert_eq!(
-        empty_summary(&ws, cx),
-        (false, "Commit message".to_string())
-    );
+    assert_eq!(empty_summary(&ws, cx), (false, "提交信息".to_string()));
     let summary = git_of(&ws, cx, |g| g.summary.clone());
     cx.update_window(handle, |_, window, cx| {
         assert!(summary.read(cx).focus_handle(cx).is_focused(window));
@@ -259,7 +253,7 @@ fn an_amend_still_needs_its_message(cx: &mut TestAppContext) {
     settle(handle, cx);
     // Its files aren't known, and the fields hold the last commit's message.
     git_of(&ws, cx, |g| assert_eq!(g.generic_summary(), None));
-    assert_eq!(empty_summary(&ws, cx).1, "Commit message");
+    assert_eq!(empty_summary(&ws, cx).1, "提交信息");
 }
 
 #[gpui_kit::test]
@@ -282,10 +276,7 @@ fn during_a_merge_the_prepared_message_is_not_replaced_by_the_generic_one(cx: &m
         assert_eq!(g.generic_summary(), None);
     });
     // The merge's own message is what a commit uses; a sentence made up here would replace it.
-    assert_eq!(
-        empty_summary(&ws, cx),
-        (false, "Commit message".to_string())
-    );
+    assert_eq!(empty_summary(&ws, cx), (false, "提交信息".to_string()));
 }
 
 #[gpui_kit::test]
@@ -694,7 +685,7 @@ fn commit_all_changes_takes_every_change_new_files_included(cx: &mut TestAppCont
     let (handle, ws) = open(cx);
     open_git(handle, &ws, cx, repo.path());
     git_of(&ws, cx, |g| {
-        assert_eq!(g.commit_label(), "Commit all changes (2 files)")
+        assert_eq!(g.commit_label(), "提交全部更改 (2 个文件)")
     });
     let summary = git_of(&ws, cx, |g| g.summary.clone());
     cx.update_window(handle, |_, window, cx| {

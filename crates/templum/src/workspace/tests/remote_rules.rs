@@ -220,7 +220,7 @@ fn a_stale_rule_for_a_remote_workspace_is_skipped_at_start_at_its_time_and_by_ru
         let last = ws.automations.get(1).unwrap().last.clone().unwrap();
         assert_eq!(
             (last.went, last.about.as_str()),
-            (Went::Missed, "Templum was closed.")
+            (Went::Missed, "Templum 当时已关闭。")
         );
     });
     apply(handle, &ws, cx, terminal_of_home(None));
@@ -237,7 +237,7 @@ fn a_stale_rule_for_a_remote_workspace_is_skipped_at_start_at_its_time_and_by_ru
             Some(SystemTime::now() - Duration::from_secs(1));
     });
     looks(cx, 1);
-    let words = "Target missing: API is a mirror of 127.0.0.1:9: its automations run there.";
+    let words = "缺少目标：API 是 127.0.0.1:9 的镜像：其自动化规则在对方电脑上运行。";
     ws.read_with(cx, |ws, _| {
         let last = ws.automations.get(1).unwrap().last.clone().unwrap();
         assert_eq!((last.went, last.about.as_str()), (Went::Skipped, words));
@@ -317,7 +317,7 @@ fn the_mirror_s_own_rules_never_list_target_or_default_to_a_remote_workspace(
         );
         assert_eq!(
             ws.save_automation(NEW, cx),
-            Err("API is a mirror of 127.0.0.1:9: its automations run there.".to_string())
+            Err("API 是 127.0.0.1:9 的镜像：其自动化规则在对方电脑上运行。".to_string())
         );
         assert!(ws.automations.automations.is_empty());
     });
@@ -515,11 +515,11 @@ fn home_s_rules_are_listed_in_their_group_after_the_mirror_s_own(cx: &mut TestAp
         let groups = ws.rule_groups(cx);
         assert_eq!(groups.len(), 1);
         assert_eq!(groups[0].space, "r1");
-        assert_eq!(groups[0].title, "On 127.0.0.1:9 · API");
+        assert_eq!(groups[0].title, "位于 127.0.0.1:9 · API");
         assert_eq!(groups[0].keys, [key(1), key(2)]);
         assert_eq!(
             groups[0].foot,
-            "Rules for all of 127.0.0.1:9's workspaces aren't shown here."
+            "适用于 127.0.0.1:9 所有工作区的规则不会在此显示。"
         );
         let now = SystemTime::now();
         let next = ws.home_rule(key(1)).unwrap().1.next.unwrap();
@@ -528,7 +528,7 @@ fn home_s_rules_are_listed_in_their_group_after_the_mirror_s_own(cx: &mut TestAp
             chrono::DateTime::<chrono::Local>::from(now).naive_local(),
         );
         assert_eq!(ws.next_words(key(1), now), want);
-        assert_eq!(ws.next_words(key(2), now), "Never");
+        assert_eq!(ws.next_words(key(2), now), "从不");
         assert_eq!(ws.home_unseen(), 1);
         assert_eq!(ws.automations_unseen(), 0);
     });
@@ -562,7 +562,7 @@ fn a_home_key_never_reaches_the_local_engine(cx: &mut TestAppContext) {
             (
                 "save_automation".to_string(),
                 json!({"automation": {
-                    "name": "Rule 1 (copy)", "on": false, "workspace": "w1",
+                    "name": "Rule 1 (副本)", "on": false, "workspace": "w1",
                     "when": raw.when, "do": raw.act, "cooldown": COOLDOWN,
                 }})
             ),
@@ -616,7 +616,7 @@ fn a_home_rule_s_acts_ask_the_rule_first(cx: &mut TestAppContext) {
     assert!(
         said_now
             .iter()
-            .all(|line| line == "Needs a Full share: share again on 127.0.0.1:9."),
+            .all(|line| line == "需要完全控制共享权限：请在 127.0.0.1:9 上重新共享。"),
         "{said_now:?}"
     );
     assert!(!said_now.is_empty());
@@ -650,10 +650,7 @@ fn a_home_rule_s_acts_ask_the_rule_first(cx: &mut TestAppContext) {
     let sent_before = sent(&ws, cx).len();
     act(&ws, cx, key(2));
     assert_eq!(sent(&ws, cx).len(), sent_before);
-    assert_eq!(
-        said(&ws, cx).last().map(String::as_str),
-        Some("Not connected.")
-    );
+    assert_eq!(said(&ws, cx).last().map(String::as_str), Some("未连接。"));
 }
 
 #[gpui_kit::test]
@@ -691,8 +688,8 @@ fn a_home_schedule_is_listed_and_cancelled_at_home(cx: &mut TestAppContext) {
             groups[0].schedules,
             [(
                 "s3".to_string(),
-                "s3 from Claude Code (b7k2m) to k9x1d".to_string(),
-                format!("every 10 min · next {clock} · Check the deploy"),
+                "s3 由 Claude Code (b7k2m) 发往 k9x1d".to_string(),
+                format!("每 10 分钟 · 下次 {clock} · Check the deploy"),
             )]
         );
     });
@@ -834,7 +831,7 @@ fn a_new_home_rule_starts_on_home_s_workspace_and_lists_home_s_blocks(cx: &mut T
             .collect();
         assert_eq!(
             places,
-            [("w1".to_string(), "API on 127.0.0.1:9".to_string())]
+            [("w1".to_string(), "API（位于 127.0.0.1:9）".to_string())]
         );
         let labels = |agents: bool| {
             crate::automations_view::editor::blocks(ws, draft, agents, cx)
@@ -855,7 +852,7 @@ fn a_new_home_rule_starts_on_home_s_workspace_and_lists_home_s_blocks(cx: &mut T
         assert_eq!(kinds, [("claude".to_string(), "Claude Code".to_string())]);
     });
     // A blank text is the form's refusal; with text it is sent, without an id.
-    assert_eq!(save(&ws, cx, new), Err("Write the text.".to_string()));
+    assert_eq!(save(&ws, cx, new), Err("请填写通知内容。".to_string()));
     assert!(sent(&ws, cx).is_empty());
     ws.update(cx, |ws, cx| {
         ws.edit_automation(
@@ -905,7 +902,7 @@ fn a_command_rule_needs_a_full_share_to_be_saved_from_the_mirror(cx: &mut TestAp
     });
     assert_eq!(
         save(&ws, cx, new),
-        Err("Needs a Full share: share again on 127.0.0.1:9.".to_string())
+        Err("需要完全控制共享权限：请在 127.0.0.1:9 上重新共享。".to_string())
     );
     assert!(sent(&ws, cx).is_empty());
 }
@@ -1012,7 +1009,7 @@ fn a_rule_saved_and_run_from_the_mirror_is_home_s_alone(cx: &mut TestAppContext)
             home.automations.get(made).is_some_and(|a| {
                 a.last
                     .as_ref()
-                    .is_some_and(|l| (l.went, l.about.as_str()) == (Went::Ran, "Notified."))
+                    .is_some_and(|l| (l.went, l.about.as_str()) == (Went::Ran, "已发送通知。"))
             })
         })
     });
@@ -1056,7 +1053,7 @@ fn this_computer_s_own_api_saves_no_rule_for_a_remote_workspace(cx: &mut TestApp
     );
     let (refused, words) = (line["error"].is_object() || said(&line).0, line.to_string());
     assert!(refused, "{words}");
-    assert!(words.contains("its automations run there"), "{words}");
+    assert!(words.contains("其自动化规则在对方电脑上运行"), "{words}");
     ws.read_with(cx, |ws, _| assert!(ws.automations.automations.is_empty()));
 }
 
@@ -1161,7 +1158,7 @@ fn a_home_rule_the_copy_had_to_cut_is_not_saved_from_the_mirror(cx: &mut TestApp
         });
         assert_eq!(
             save(&ws, cx, key(id)),
-            Err("This rule is longer than a mirror shows: edit it on 127.0.0.1:9.".to_string())
+            Err("此规则超出镜像可显示的长度：请在 127.0.0.1:9 上编辑。".to_string())
         );
     }
     assert!(sent(&ws, cx).is_empty());

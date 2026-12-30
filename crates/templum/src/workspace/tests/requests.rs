@@ -219,7 +219,7 @@ fn ask_user_waits_for_the_persons_answer(cx: &mut TestAppContext) {
     assert!(answers.try_recv().is_err(), "it waits for the person");
     assert_eq!(
         dot_text(&ws, cx, first).as_deref(),
-        Some("Waiting for you: Ship it?")
+        Some("等待你的回复：Ship it?")
     );
     let key = last_wait(&ws, cx);
     pick(handle, &ws, cx, key, 0, 0);
@@ -460,7 +460,7 @@ fn an_agent_that_quits_takes_its_questions_away(cx: &mut TestAppContext) {
     });
     assert_eq!(
         dot_text(&ws, cx, first).as_deref(),
-        Some("Waiting for you: Three?")
+        Some("等待你的回复：Three?")
     );
 }
 
@@ -498,7 +498,7 @@ fn a_notification_counts_the_other_questions(cx: &mut TestAppContext) {
     assert_eq!(
         ws.read_with(cx, |ws, _| ws.space.terminal(mine).unwrap().alert.clone()),
         Some(crate::alert::Alert::Attention(Some(
-            "Asks you: Which database should the service use? (and 1 more)".into()
+            "向你提问：Which database should the service use?（另有 1 个问题）".into()
         )))
     );
 }
@@ -703,7 +703,7 @@ fn allow_wires_the_blocks_and_deny_refuses(cx: &mut TestAppContext) {
     assert!(answers.try_recv().is_err(), "it waits for the person");
     assert_eq!(
         dot_text(&ws, cx, mine),
-        Some(format!("Waiting for you: connect to {k}"))
+        Some(format!("等待你的回复：连接到 {k}"))
     );
     let key = last_wait(&ws, cx);
     ws.update(cx, |ws, cx| ws.answer_allow(key, true, cx));
@@ -2396,7 +2396,7 @@ fn a_plan_in_the_background_says_it_asks_for_an_approval(cx: &mut TestAppContext
     assert_eq!(
         ws.read_with(cx, |ws, _| ws.space.terminal(mine).unwrap().alert.clone()),
         Some(crate::alert::Alert::Attention(Some(
-            "Asks you to approve a plan: Move the bus".into()
+            "请求你批准计划：Move the bus".into()
         )))
     );
 }

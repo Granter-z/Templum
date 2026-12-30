@@ -52,7 +52,7 @@ pub(crate) fn commits(n: u32) -> String {
 pub(crate) fn unmerged(count: Option<u32>) -> String {
     match count {
         Some(0) => "其提交也存在于其他分支中，将保留在历史记录里。".to_string(),
-        Some(n) => format!("其中有 {} 尚未合并到任何分支，删除后将会丢失。", commits(n)),
+        Some(n) => format!("其中有 {}尚未合并到任何分支，删除后将会丢失。", commits(n)),
         None => "Git 提示此分支尚未合并，其提交可能会丢失。".to_string(),
     }
 }

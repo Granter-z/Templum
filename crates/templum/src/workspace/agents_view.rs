@@ -83,6 +83,16 @@ impl Show {
         Show::Idle,
     ];
 
+    pub(crate) fn id(self) -> &'static str {
+        match self {
+            Show::All => "All",
+            Show::NeedsYou => "Needs you",
+            Show::Working => "Working",
+            Show::Done => "Done",
+            Show::Idle => "Idle",
+        }
+    }
+
     pub(crate) fn name(self) -> &'static str {
         match self {
             Show::All => "全部",

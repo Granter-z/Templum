@@ -1,118 +1,90 @@
-# Using Templum
+# Templum 使用指南
 
-Everything Templum does, feature by feature. New here? Start with the [README](../README.md); the specs in
-[specs/](specs/) go deeper still.
+按功能逐项介绍 Templum 的全部特性。初次接触？建议先阅读 [README](../README.md)；若想了解更深入的细节，可参阅 [specs/](specs/) 中的设计规格文档。
 
-## The basics
+## 基础操作
 
-The first time Templum opens, a welcome lets you pick a theme, a shell and your AI agents, and shows the keys worth
-knowing. **Welcome** in the settings panel's footer shows it again.
+首次打开 Templum 时，欢迎引导会让你选择主题、默认 Shell 以及常用的 AI 智能体，并展示值得了解的常用快捷键。在设置面板底部的 **欢迎** 按钮可以随时重新打开该引导。
 
-| Mouse | Result |
+| 鼠标操作 | 效果 |
 |---|---|
-| Drag a title bar / the bottom-right handle | Move / resize the block |
-| Drag a block near another | It snaps to the other's edges or center within 8 px, and a line shows which |
-| Scroll while dragging a block | The canvas moves under it, the block staying under the pointer |
-| Drag empty canvas, or scroll over it | Pan |
-| Hold Alt (Option on macOS), then drag or scroll anywhere | A drag pans and the wheel zooms, even over blocks: they don't react while Alt is held |
-| Drag with the middle button, anywhere | Pan |
-| Scroll over a terminal | Scroll its history; a scrollbar shows at its right while you scroll or point there |
-| Drag a terminal's scrollbar, or click its track | Go to that place in its history |
-| Click *120 lines below* in a scrolled-back terminal | Back to its live screen (typing goes back too) |
-| Click, drag or scroll in a program that uses the mouse (htop, vim, Claude Code full screen) | The program gets it, its last columns too (no scrollbar over them); hold Shift to select text, or to scroll the history, instead |
-| Ctrl+scroll, or pinch | Zoom, from 1% to 300%: far out, blocks show their titles, then only their shapes and a terminal's status dot |
-| Drag in a terminal (double-click: word, triple-click: line) | Select text, copied to the clipboard as you let go (Settings ▸ Terminal turns that off) |
-| Right-click empty canvas | Menu: **AI agent ▸** (Claude Code, Codex, Gemini CLI and 17 more) or **Add ▸** Terminal, Kanban board, Note, Checklist or Editor, where you clicked |
-| Right-click a block, card, column, board or workspace tile | Its menu (copy, paste, move to another workspace, edit, stop, delete, close…) |
-| With a drawing tool on, drag the canvas | Draw; Shift keeps lines at 45° and makes squares and circles |
+| 拖动标题栏 / 右下角手柄 | 移动 / 调整区块大小 |
+| 将区块拖到另一个区块附近 | 8 px 范围内会自动吸附到对方边缘或中心，并显示对齐辅助线 |
+| 拖动区块的同时滚动滚轮 | 下方画布随之移动，区块始终保持在光标下方 |
+| 在空白画布上拖动，或在其上滚动滚轮 | 平移画布 |
+| 按住 Alt（macOS 为 Option），在任意位置拖动或滚动 | 拖动即可平移、滚轮即可缩放，即使光标在区块上方也一样：按住 Alt 期间区块不会响应这些操作 |
+| 按住鼠标中键在任意位置拖动 | 平移画布 |
+| 在终端上滚动滚轮 | 浏览历史输出；滚动或悬停时右侧会出现滚动条 |
+| 拖动终端滚动条，或点击滚动条轨道 | 跳转到历史输出中的对应位置 |
+| 在向上翻阅历史时点击 *下方还有 120 行* | 回到实时屏幕（直接输入字符也会自动跳回） |
+| 在启用鼠标支持的程序（htop、vim、全屏模式下的 Claude Code）中点击、拖动或滚动 | 事件会直接传递给该程序，最右侧几列也不例外（不会在其上方显示滚动条）；按住 Shift 可改为选中文本或滚动历史 |
+| Ctrl+滚轮，或双指捏合 | 缩放画布（1% 至 300%）：缩小到较远距离时，区块先仅显示标题，再进一步缩小为仅显示轮廓与终端状态点 |
+| 在终端中拖动（双击：选词，三击：选行） | 选中文本，松开鼠标后自动复制到剪贴板（可在 **设置 ▸ 终端** 中关闭） |
+| 右键空白画布 | 打开菜单：在点击位置新建 **AI 智能体 ▸**（Claude Code、Codex、Gemini CLI 等共 20 款）或 **添加 ▸** 终端、看板、笔记、清单、编辑器 |
+| 右键区块、卡片、列、看板或工作区磁贴 | 打开对应的右键菜单（复制、粘贴、移动到其他工作区、编辑、停止、删除、关闭等） |
+| 开启绘图工具后在画布上拖动 | 进行绘制；按住 Shift 可将直线锁定为 45° 倍数角度，或画出正方形与正圆 |
 
-| Linux / Windows | macOS | Action |
+| Linux / Windows | macOS | 操作 |
 |---|---|---|
-| Ctrl+Shift+T | Cmd+T | New terminal |
-| Ctrl+Shift+K | Cmd+Shift+K | New kanban board block |
-| Ctrl+Shift+M | Cmd+Shift+M | New note |
-| Ctrl+Shift+E | Cmd+Shift+E | New editor (asks for a folder) |
-| Ctrl+Shift+G | Cmd+Shift+G | Show or hide the Git popup |
-| Ctrl+S | Cmd+S | Save the file (in an editor) |
-| Ctrl+W | Ctrl+W | Close the file's tab (in an editor) |
-| Ctrl+G | Cmd+G | Go to line (in an editor) |
-| Ctrl+Shift+W | Cmd+W | Close the focused terminal |
-| Ctrl+Shift+C / V | Cmd+C / V | Copy / paste |
-| Ctrl+= / Ctrl+- | Cmd+= / Cmd+- | Zoom in / out |
-| Ctrl+0 | Cmd+0 | Zoom 100% |
-| Ctrl+Shift+1 | Cmd+Shift+1 | Fit all blocks |
-| Ctrl+Shift+Enter | Cmd+Shift+Enter | Fullscreen: the focused block, or the selected ones tiled, fill the window; again to go back |
-| Ctrl+, | Cmd+, | Settings |
-| Ctrl+Shift+P | Cmd+Shift+P | Theme picker |
-| Ctrl+Shift+Space | Cmd+Shift+Space | Ask the Templum Agent |
-| Ctrl+Shift+A | Cmd+Shift+A | Go to the terminal waiting for you |
-| Ctrl+Shift+F | Cmd+F | Find in the terminal |
-| Ctrl+P | Cmd+P | Open a file by name (in an editor) |
-| Ctrl+Tab / Ctrl+Shift+Tab | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous workspace |
-| Ctrl+1 … Ctrl+9 | Cmd+1 … Cmd+9 | Workspace 1 to 9 |
-| Ctrl+Shift+N | Cmd+Shift+N | New workspace |
-| Ctrl+Shift+O | Cmd+Shift+O | Home |
-| Ctrl+Shift+Q, twice | Cmd+Q, twice | Quit (the first press only asks for the second) |
+| Ctrl+Shift+T | Cmd+T | 新建终端 |
+| Ctrl+Shift+K | Cmd+Shift+K | 新建看板区块 |
+| Ctrl+Shift+M | Cmd+Shift+M | 新建笔记 |
+| Ctrl+Shift+E | Cmd+Shift+E | 新建编辑器（需选择一个文件夹） |
+| Ctrl+Shift+G | Cmd+Shift+G | 显示或隐藏 Git 弹窗 |
+| Ctrl+S | Cmd+S | 保存文件（在编辑器中） |
+| Ctrl+W | Ctrl+W | 关闭当前文件标签页（在编辑器中） |
+| Ctrl+G | Cmd+G | 跳转到指定行（在编辑器中） |
+| Ctrl+Shift+W | Cmd+W | 关闭当前聚焦的终端 |
+| Ctrl+Shift+C / V | Cmd+C / V | 复制 / 粘贴 |
+| Ctrl+= / Ctrl+- | Cmd+= / Cmd+- | 放大 / 缩小 |
+| Ctrl+0 | Cmd+0 | 缩放到 100% |
+| Ctrl+Shift+1 | Cmd+Shift+1 | 适配所有区块 |
+| Ctrl+Shift+Enter | Cmd+Shift+Enter | 全屏：将当前聚焦区块或所选多个区块平铺填满窗口；再按一次返回画布 |
+| Ctrl+, | Cmd+, | 打开设置 |
+| Ctrl+Shift+P | Cmd+Shift+P | 打开主题选择器 |
+| Ctrl+Shift+Space | Cmd+Shift+Space | 向 Templum 智能体提问 |
+| Ctrl+Shift+A | Cmd+Shift+A | 跳转到正在等待你处理的终端 |
+| Ctrl+Shift+F | Cmd+F | 在终端中查找 |
+| Ctrl+P | Cmd+P | 按文件名打开文件（在编辑器中） |
+| Ctrl+Tab / Ctrl+Shift+Tab | Ctrl+Tab / Ctrl+Shift+Tab | 下一个 / 上一个工作区 |
+| Ctrl+1 … Ctrl+9 | Cmd+1 … Cmd+9 | 切换到工作区 1 至 9 |
+| Ctrl+Shift+N | Cmd+Shift+N | 新建工作区 |
+| Ctrl+Shift+O | Cmd+Shift+O | 返回主页 |
+| Ctrl+Shift+Q，连按两次 | Cmd+Q，连按两次 | 退出应用（第一次按下仅作确认提示） |
 
-In a terminal taken over by a program (full screen, an AI agent, or one that asked for the mouse or the kitty
-keyboard), zoom, settings, the theme picker and the prompt jumps leave their keys to it: Ctrl+- undoes in Claude Code.
-Shift+Enter is a new line in Claude Code and Codex.
+当终端被全屏程序、AI 智能体或请求鼠标/Kitty 键盘协议的程序接管时，缩放、设置、主题选择器以及提示词跳转等快捷键会让位给该程序：例如在 Claude Code 中 `Ctrl+-` 用于撤销，`Shift+Enter` 在 Claude Code 和 Codex 中用于换行。
 
-## Workspaces
+## 工作区
 
-Each workspace is a whole canvas of its own, such as one per project. The sidebar on the left shows them all: click
-one to switch, drag one to reorder, **+** to add one. The button at the left of the title bar hides or shows the
-sidebar. Terminals in the workspaces you aren't looking at keep running, so an agent keeps working while you look
-elsewhere; a green dot on a tile means Claude Code or Codex is running in it.
+每个工作区都是一张独立的画布，例如可以按项目划分。左侧边栏列出了所有工作区：点击切换，拖动排序，点击 **+** 新建。标题栏左侧的按钮可隐藏或显示侧边栏。切换到其他工作区时，未查看的工作区中的终端仍在后台持续运行，因此智能体可以继续工作；磁贴上的绿点表示其中有 Claude Code 或 Codex 正在运行。
 
-- **Home** is where Templum starts: a screen of its own, in place of a workspace's canvas (the workspaces keep
-  running unseen). Choose a workspace to go to it: its card, its tile, Ctrl+1–9 or Ctrl+Tab. It shows
-  what waits for you across every workspace (agents that need you or finished, requests, automations that went
-  wrong: press one to open it where it is), a card per workspace with what it holds ("3 terminals · 1 note", "2
-  Claude Code running", "Opened 3 h ago"), and recent folders to start a workspace from. Type to find a workspace by
-  name or folder (Esc empties the search), Up/Down and Enter to open it, drag cards to reorder. The house atop the
-  sidebar, the workspace's name in the title bar and Ctrl+Shift+O show it again. Agents, Automations and Settings
-  open over it; Requests and Git take you to a workspace.
-- **Edit…** (right-click a tile or a card) names a workspace and gives it a color, a Lucide icon or an image, and a
-  folder: new terminals start there. Its **Share…** lets another computer's Templum mirror the workspace live and work in it.
-- **Connect to a Templum…** (the plug under **+**) pastes a share's code and opens another computer's workspace here:
-  its blocks and terminals live, where you can type, move blocks and answer its agents. See
-  [api.md](api.md#templum-to-templum).
-- **Stop** ends every program of a workspace (shells, agents, servers) and keeps its layout; opening it starts its
-  terminals again, agents resumed. Stopping the one you're in takes you to the nearest running workspace above it,
-  else below; when none runs (the only one too), to the Home. A stopped workspace stays stopped across restarts and
-  costs nothing at launch.
-- **Move to workspace ▸** (right-click a block or a selection) sends blocks to another workspace while they run: an
-  agent keeps working there.
+- **主页** 是 Templum 启动时呈现的界面，它替代工作区画布显示（各工作区仍在后台静默运行）。你可以通过卡片、侧边栏磁贴、`Ctrl+1–9` 或 `Ctrl+Tab` 进入任意工作区。主页汇总了所有工作区中等待你处理的事项（需要你介入或已完成的智能体、待处理请求、出错的自动化任务：点击即可跳转到对应位置）、每个工作区的概览卡片（如“3 个终端 · 1 篇笔记”、“2 个 Claude Code 运行中”、“3 小时前打开”），以及用于快速新建工作区的最近文件夹。直接输入字符可按名称或文件夹搜索工作区（`Esc` 清空搜索），使用上/下方向键和 `Enter` 打开，拖动卡片即可调整顺序。点击侧边栏顶部的小房子图标、标题栏中的工作区名称，或按 `Ctrl+Shift+O` 均可随时回到主页。智能体面板、自动化和设置会覆盖在主页上方打开；请求与 Git 则会带你进入对应工作区。
+- **编辑…**（右键工作区磁贴或卡片）可设置工作区名称、颜色、Lucide 图标或图片，以及默认文件夹：新建终端将从该目录启动。其中的 **共享…** 可让另一台电脑上的 Templum 实时镜像该工作区并协同操作。
+- **连接到 Templum…**（位于 **+** 下方的插头图标）通过粘贴共享连接码，在本地打开另一台电脑的工作区：其中的区块与终端实时同步，你可以直接输入内容、移动区块或回复智能体。详见 [api.md](api.md#templum-to-templum)。
+- **停止** 会终止该工作区内的所有程序（Shell、智能体、服务进程）并保留原有布局；重新打开该工作区时，终端会自动重新启动并恢复智能体会话。停止当前所在工作区后，会自动切换到上方最近的运行中工作区（若无则切换至下方）；若已无任何运行中的工作区（或仅此一个），则回到主页。已停止的工作区在重启应用后仍保持停止状态，启动时不会占用额外资源。
+- **移动到工作区 ▸**（右键单个区块或框选的多个区块）可在不中断运行的情况下将区块转移到另一个工作区：智能体会在目标工作区继续执行任务。
 
-## Themes
+## 主题
 
-Templum follows your system's light or dark mode. Click the **palette** button in the title bar to pick a theme: hovering or the
-arrow keys preview it, and a click or Enter keeps it for the current mode. The default is Catppuccin: Latte in
-light mode, Mocha in dark mode.
+Templum 会自动跟随系统的浅色或深色模式。点击标题栏的 **调色板** 按钮即可选择主题：鼠标悬停或使用方向键可实时预览效果，点击或按 `Enter` 会将该主题保存为当前模式（浅色或深色）的配色。默认主题为 Catppuccin：浅色模式为 Latte，深色模式为 Mocha。
 
-**Get more themes…**, at the bottom of the picker, opens a gallery of the themes of
-[alacritty-theme](https://github.com/alacritty/alacritty-theme): hover one to see it on the whole window, click it to
-install it. Any other theme in [Alacritty's format](https://alacritty.org/config-alacritty.html#colors) works too:
-put its `.toml` file in the `themes` folder, and it shows up under "My themes" the next time you open the picker:
+选择器底部的 **获取更多主题…** 会打开 [alacritty-theme](https://github.com/alacritty/alacritty-theme) 主题库：悬停即可在整个窗口预览，点击即可安装。任何符合 [Alacritty 颜色格式](https://alacritty.org/config-alacritty.html#colors) 的主题也都可以使用：将其 `.toml` 文件放入 `themes` 文件夹，下次打开选择器时就会出现在“我的主题”下：
 
-| OS | Folder |
+| 操作系统 | 文件夹 |
 |---|---|
-| Linux, macOS | `~/.config/templum/themes/` (or `$XDG_CONFIG_HOME/templum/themes/`) |
+| Linux, macOS | `~/.config/templum/themes/`（或 `$XDG_CONFIG_HOME/templum/themes/`） |
 | Windows | `%APPDATA%\templum\themes\` |
 
-To make your own, open Settings ▸ Appearance: **Duplicate…** copies the theme in use into that folder, with
-comments that say what each color paints. **Open file** opens it in an editor block, and saving it there (or in any
-editor) shows the change at once. Besides Alacritty's colors, a theme can set three of Templum's:
+如果想自定义主题，请打开 **设置 ▸ 外观**：点击 **创建副本…** 会将当前使用的主题复制到上述文件夹中，并附带各颜色项的用途注释。点击 **打开文件** 即可在编辑器区块中打开它，保存修改后会立即看到效果（使用任意外部编辑器保存同样即时生效）。除 Alacritty 的颜色定义外，主题还可以额外设置以下三项 Templum 专属颜色：
 
 ```toml
 [templum]
-accent = "#ff8800"  # the focused block's border
-canvas = "#101018"  # behind the blocks
-dots = "#303040"    # the dot grid
+accent = "#ff8800"  # 聚焦区块的边框
+canvas = "#101018"  # 区块后方的画布
+dots = "#303040"    # 点阵网格
 ```
 
-Your choice is saved in `config.toml`, one folder up:
+你的主题选择会保存在上一级目录的 `config.toml` 中：
 
 ```toml
 [theme]
@@ -120,232 +92,98 @@ light = "Catppuccin Latte"
 dark = "Catppuccin Mocha"
 ```
 
-## Settings
+## 设置
 
-Press **Ctrl+,** (**Cmd+,** on macOS), or the ⚙ in the title bar, to open the settings panel on the right. It has
-Appearance (light/dark mode and themes), Font (with a preview), Terminal (cursor and
-scrollback, system notifications, copying a selection as you make it), Shell (for new terminals: pick one of the shells found on your computer, shell
-integration), Tools (the `git` program), Agents, Usage (notifications about agents' plan limits) and Shortcuts. The terminals stay usable next to it, so you see each change
-as you make it.
+按下 **Ctrl+,**（macOS 为 **Cmd+,**），或点击标题栏上的 ⚙ 按钮，即可在右侧打开设置面板。面板包含外观（浅色/深色模式与主题）、字体（带实时预览）、终端（光标与回滚行数、系统通知、选中即复制）、Shell（作用于新建终端：可从本机已安装的 Shell 中选择，并配置 Shell 集成）、工具（`git` 程序路径）、智能体、用量（智能体套餐限额提醒）以及快捷键。设置面板打开时旁边的终端仍可正常使用，因此你可以实时看到每项改动的效果。
 
-- Every change applies at once and is saved to `config.toml` a moment later, keeping your comments. Numbers apply
-  when you press Enter or leave the field. A field's ↺ button puts it back to its default, and **Reset all** does
-  the whole section, by removing their lines from the file.
-- To change a shortcut, click it and press the new one, with Ctrl, Alt or Super (Cmd on macOS), or an F key. Esc
-  cancels, Backspace leaves the command without a shortcut, and a shortcut another command already has is refused
-  with its name. A reset that would give a shortcut to two commands is refused the same way.
-- Shortcuts keep working while the panel has the focus, except copy, paste and close terminal, which need a terminal
-  to have it.
-- Edits you make by hand to `config.toml` show up in the panel.
+- 每项更改都会立即生效，并在片刻后写入 `config.toml`，同时保留文件中的注释。数字类选项会在按下 `Enter` 或离开输入框后生效。输入框旁的 ↺ 按钮可恢复该项默认值，**全部重置** 则会从配置文件中移除该分区的对应配置行。
+- 修改快捷键时，点击对应项并按下新的组合键（需包含 Ctrl、Alt 或 Super——macOS 为 Cmd——或使用功能键 F1–F12）。按 `Esc` 取消，按 `Backspace` 可清除该命令的快捷键；若新快捷键已被其他命令占用，系统会提示冲突并拒绝修改。重置操作若会导致快捷键冲突，同样会被拒绝。
+- 焦点在设置面板时全局快捷键依然有效，唯独复制、粘贴和关闭终端需要终端处于聚焦状态才可触发。
+- 手动编辑 `config.toml` 的改动也会实时反映到设置面板中。
 
-## Templum Agent
+## Templum 智能体
 
-**Ctrl+Shift+Space** (**Cmd+Shift+Space** on macOS), or a click on the pill at the bottom of the canvas, asks the
-Templum Agent: a Claude Code of yours, run in the background with your login, that builds and runs the canvas for
-you. "Make a workspace for ~/proj with a kanban of 4 cards and a Claude Code per card" makes the workspace, the
-board and its cards, and opens the agents wired to it with their prompts. It doesn't write code: every agent it opens
-is a block you can watch, type into or stop. Each of its actions is a row in the chat; a click shows its block.
-Closing a block where something of yours runs, typing into a terminal or pressing keys in one waits for your
-**Allow once**, **Allow for this conversation** or **Deny**. Settings ▸ Templum Agent picks its model, its effort
-and hides the pill. The conversation is kept across restarts; **New chat** starts another.
+按下 **Ctrl+Shift+Space**（macOS 为 **Cmd+Shift+Space**），或点击画布底部的胶囊按钮，即可唤醒 **Templum 智能体**：它是一个使用你本机登录凭据在后台运行的 Claude Code，专门负责为你搭建与调度画布。例如输入“为 `~/proj` 创建一个工作区，包含 4 张卡片的看板，每张卡片分配一个 Claude Code”，它就会自动创建该工作区、看板和卡片，并打开已连线到看板且带有对应提示词的智能体。它本身不直接编写代码：由它打开的每个智能体都是画布上可见的区块，你可以随时查看、输入或终止它们。它的每一步操作都会作为一行记录显示在对话中，点击即可定位到对应区块。关闭正在运行任务的区块、向终端输入内容或在终端中按键等敏感操作会等待你的确认：**允许一次**、**本次对话均允许** 或 **拒绝**。在 **设置 ▸ Templum 智能体** 中可以选择其模型、推理强度，或隐藏底部胶囊按钮。对话记录在重启后仍会保留；点击 **新建对话** 可开启新会话。
 
-## Kanban boards
+## 看板
 
-The toolbar's board button (or Ctrl+Shift+K) puts a kanban block on the canvas, Trello-style. Create a board
-in it (it starts with To do, Doing and Done), or open one. Drag cards between columns and columns by their titles,
-click a card to edit its title, description and colored labels, and right-click a column or the block to rename or
-delete it. The description grows with what you write; drag the grip at its bottom-right corner to give it the height
-you like, which every card's dialog keeps. The button at the left of the block's header opens the Boards dialog: find
-a board, open it in the block, or delete it with its trash. Boards aren't tied to a canvas: any block, in any
-workspace, can show any board, and blocks showing the same board stay in sync. Boards are kept in `boards.json`, next to
-the `workspaces` folder.
+点击工具栏的看板按钮（或按 `Ctrl+Shift+K`）会在画布上添加一个 Trello 风格的看板区块。你可以在其中新建看板（默认包含待办、进行中、已完成三列）或打开已有看板。支持跨列拖拽卡片、拖动列标题调整列序；点击卡片可编辑标题、描述与彩色标签；右键列或区块可进行重命名或删除。描述框会随输入内容自动增高，也可以拖动其右下角手柄设定你喜欢的高度，所有卡片弹窗都会记住该高度。点击区块标题栏左侧的按钮可打开看板管理弹窗：搜索看板、在当前区块中打开，或通过垃圾桶图标删除。看板并不绑定于某一个画布：任意工作区中的任意区块都可以显示任意看板，显示同一看板的区块会保持实时同步。看板数据保存在 `workspaces` 文件夹旁的 `boards.json` 中。
 
-## Notes
+## 笔记
 
-The toolbar's note button (or Ctrl+Shift+M) puts a note on the canvas. Write Markdown in it: headings, lists (Tab
-indents an item), code. The eye button at the left of its header shows it rendered, and back; the first heading is
-the note's title. Notes are kept app-wide, like boards: a note block shows some of them as tabs, closing a tab or a
-block never loses one, and **Notes…** in the canvas menu finds every note again.
+点击工具栏的笔记按钮（或按 `Ctrl+Shift+M`）会在画布上添加一个笔记区块。你可以在其中撰写 Markdown：标题、列表（按 `Tab` 缩进列表项）、代码块等。点击标题栏左侧的眼睛图标可在源码与渲染预览之间切换；首个标题会作为笔记的标题。笔记与看板一样在全应用范围内共享：一个笔记区块可以标签页形式打开多篇笔记，关闭标签页或整个区块都不会丢失笔记，随时可通过画布右键菜单中的 **笔记…** 找回所有笔记。
 
-## Checklists
+## 清单
 
-The toolbar's checklist button, or **Add ▸ Checklist** in the canvas menu, puts a checklist on the canvas: items you
-tick off, with its progress in the title ("Deploy 2/5"). Checklists are kept app-wide too, and **Checklists…** in the
-canvas menu finds them. An agent wired to one reads it, ticks items as it finishes them and adds new ones. See
-[specs/checklist.md](specs/checklist.md).
+点击工具栏的清单按钮，或在画布右键菜单中选择 **添加 ▸ 清单**，会在画布上放置一个清单区块：你可以逐项勾选完成，标题栏会实时显示完成进度（如“Deploy 2/5”）。清单同样在全应用范围内共享，可通过画布右键菜单中的 **清单…** 查找。与清单连线的智能体可以读取清单内容、在完成任务时自动勾选条目并追加新条目。详见 [specs/checklist.md](specs/checklist.md)。
 
-## Fullscreen
+## 全屏
 
-**Ctrl+Shift+Enter** (**Cmd+Shift+Enter** on macOS), the button left of a block's close button, or **Fullscreen** in
-its menu fills the window with the focused block, at its real size; with blocks selected (Shift+drag, Shift+click on
-a title), they fill it tiled side by side. The same key goes back to the canvas, every block where it was. Ctrl+Alt+arrows
-move the keyboard between tiles. See [specs/grid.md](specs/grid.md).
+按下 **Ctrl+Shift+Enter**（macOS 为 **Cmd+Shift+Enter**），或点击区块关闭按钮左侧的按钮，或在右键菜单中选择 **全屏**，即可让当前聚焦区块按实际尺寸填满整个窗口；如果选中了多个区块（`Shift+拖动` 或 `Shift+点击` 区块标题），它们会以平铺网格的形式并排填满窗口。再次按下相同快捷键即可返回画布，所有区块都会回到原位。使用 `Ctrl+Alt+方向键` 可在平铺区块间切换键盘焦点。详见 [specs/grid.md](specs/grid.md)。
 
-## Editor
+## 编辑器
 
-The toolbar's editor button (or Ctrl+Shift+E) asks for a folder and puts an editor on it: a file tree on the
-left (folders are read when you open them), tabs of open files, and a code editor with line numbers and syntax
-highlighting for the usual languages. Ctrl+S saves (the file keeps its line endings), Ctrl+W closes the tab,
-Ctrl+F searches, Ctrl+H replaces, Ctrl+G goes to a line; Markdown files get the note's preview button. A file
-changed by another program is reloaded while you haven't edited it, and flagged with Reload / Keep mine when you
-have. Right-click the tree for new files and folders, rename, delete, reveal in the file manager, and a terminal
-in that folder beside the editor. Closing a block, a workspace or the window, or quitting, asks about unsaved
-files first. A file that isn't UTF-8, or is over 4 MB, opens read-only, so its bytes never change; Tab indents
-as the language wants it (a real tab in Makefiles and Go).
+点击工具栏的编辑器按钮（或按 `Ctrl+Shift+E`）会提示你选择一个文件夹，并在画布上打开代码编辑器：左侧为文件树（展开文件夹时按需读取），顶部为已打开的文件标签页，主区域提供带行号与常见语言语法高亮的代码编辑功能。快捷键方面：`Ctrl+S` 保存（保留文件原有的换行符格式）、`Ctrl+W` 关闭标签页、`Ctrl+F` 查找、`Ctrl+H` 替换、`Ctrl+G` 跳转到行；打开 Markdown 文件时还会出现与笔记相同的预览按钮。如果文件被外部程序修改，当你尚未在编辑器中改动它时会自动重新加载；若你已有未保存修改，则会提示 **重新加载** / **保留我的修改**。右键文件树可新建文件/文件夹、重命名、删除、在系统文件管理器中显示，或在编辑器旁直接打开位于该文件夹的终端。关闭区块、工作区、窗口或退出应用时，会先提示保存未保存的文件。非 UTF-8 编码或超过 4 MB 的文件会以只读模式打开，确保其原始字节不被改写；按 `Tab` 会按对应语言的习惯进行缩进（例如在 Makefile 和 Go 文件中插入真实制表符）。
 
 ## Git
 
-The Git button at the bottom of the sidebar (or Ctrl+Shift+G) opens the workspace's Git in a popup over the
-canvas's bottom-left corner, with what GitHub Desktop and the editors' Git panels do; Esc or its ✕ closes it. Each
-workspace has its own. The first time, it opens on the repository the focused terminal works in (else another
-terminal's, else the workspace's folder, else the newest recent one; with none it asks for a folder). The ▾ beside
-the repository's name switches to another: one a terminal of the workspace works in, a recent folder, or any
-folder. **Changes** lists what is staged and what isn't; a row shows its diff, and its buttons stage, unstage,
-discard (after asking) or open the file in an editor.
-Below, a summary, a description, **Amend** and **Commit** (Ctrl+Enter from either field; with no author set, the
-popup asks for `user.name` and `user.email`). **History** lists the commits with their files and diffs, filtered
-as you type; right-click one to check it out, make a branch or a tag from it, revert it or copy its hash.
-**Branches** checks out on a click, makes, renames, merges, deletes and publishes them, and offers **Stash and
-switch** when local changes are in the way. **Stashes** stashes, applies, pops and drops. The top bar has the
-branch, ↑↓ against its upstream, **Fetch**, **Pull** (fast-forward only; otherwise it offers Merge or Rebase) and
-**Push** (a branch with no upstream asks before publishing); while one runs, its button cancels it. During a merge, rebase, cherry-pick or revert a banner
-offers Abort and, once nothing conflicts, Continue; a conflicted file has Use ours, Use theirs and Mark resolved.
+点击侧边栏底部的 Git 按钮（或按 `Ctrl+Shift+G`），会在画布左下角以弹窗形式打开当前工作区的 Git 面板，涵盖 GitHub Desktop 与主流编辑器 Git 面板的常用功能；按 `Esc` 或点击 ✕ 关闭。每个工作区拥有各自独立的 Git 面板。首次打开时，它会定位到当前聚焦终端所在的仓库（若无则依次回退到其他终端所在仓库、工作区默认文件夹、最新打开的最近文件夹；若均无则提示选择文件夹）。点击仓库名称旁的 ▾ 可切换到其他仓库：工作区内终端正在使用的仓库、最近文件夹或任意目录。**更改** 视图列出已暂存与未暂存的文件；点击行可查看 diff，右侧按钮支持暂存、取消暂存、丢弃（会先二次确认）或在编辑器中打开文件。
 
-Everything runs through your own `git`, in the background, without ever waiting for input: a command that fails
-shows git's message, with **Details** and **Run in a terminal**, which opens a terminal in the middle of the view
-with the command typed in, for you to read and run, so your credential helper or SSH agent does what it does in any
-terminal. The popup refreshes every 2 seconds while it is open, after each action, and when a terminal of the
-workspace finishes a command in the repository, so `git add` in a terminal shows at once. Settings ▸ Tools names
-the `git` program.
+下方提供提交摘要、详细描述、**撤销提交/修改（Amend）** 与 **提交**（在摘要或描述框中按 `Ctrl+Enter` 即可提交；若尚未配置作者信息，弹窗会提示填写 `user.name` 和 `user.email`）。**历史** 视图列出提交记录及其改动文件与 diff，支持按输入实时过滤；右键任意提交可执行检出、基于该提交创建分支或标签、撤销此提交或复制哈希。**分支** 视图支持点击直接切换分支，以及新建、重命名、合并、删除和发布分支，当本地存在未提交更改阻碍切换时还会提供 **暂存并切换**。**贮藏** 视图支持创建、应用、弹出和删除贮藏。顶部栏显示当前分支、与上游分支的领先/落后提交数（↑↓），以及 **获取**、**拉取**（仅快进模式；若无法快进会提示选择合并或变基）和 **推送**（无上游分支时会询问是否发布）；操作执行期间，对应按钮变为取消按钮。在合并、变基、遴选或撤销过程中，顶部横幅会提供 **中止** 以及在所有冲突解决后提供的 **继续**；对于冲突文件，支持选择 **使用当前（Use ours）**、**使用传入（Use theirs）** 与 **标记为已解决**。
 
-**Generate ✨**, beside the summary, has an AI agent write the commit message: Claude Code (`claude -p`) and
-Codex (`codex exec`) work as they are, any other agent once its generate command is set in Settings ▸ Agents.
-It gets the diff of what you commit (cut past 60 KB, the list of files always whole), the last 10 commit
-summaries and your rules (Settings ▸ Git, or a repository's own from the ⚙ beside it), and only fills the
-summary and the description, for you to read and commit. A second click stops it, and a message you typed
-meanwhile is kept. The first time, it asks before sending your diff to the agent's provider. Settings ▸ Git
-chooses the agent and its model, and **Try it** runs it on a sample change.
+所有操作均在后台直接调用你本机安装的 `git` 执行，且绝不会阻塞等待交互输入：若命令执行失败，会展示 git 返回的错误信息，并提供 **详情** 与 **在终端中运行** 按钮——点击后者会在视图中央打开一个终端并预先填入该命令，供你确认后手动执行，从而像平时在终端中一样正常触发你的凭据助手或 SSH 代理。弹窗打开期间每 2 秒自动刷新一次，并在每次面板操作以及工作区内终端完成该仓库下的命令后立即刷新，因此在终端中执行 `git add` 也会实时同步显示。可在 **设置 ▸ 工具** 中指定所使用的 `git` 程序。
 
-## The toolbar
+提交摘要旁的 **生成 ✨** 按钮可让 AI 智能体为你撰写提交信息：Claude Code（`claude -p`）和 Codex（`codex exec`）开箱即用，其他任意智能体只要在 **设置 ▸ 智能体** 中配置好生成命令即可使用。它会将本次待提交的 diff（超过 60 KB 会截断，但文件列表始终完整保留）、最近 10 条提交摘要以及你的规则（可在 **设置 ▸ Git** 中配置全局规则，或点击旁的 ⚙ 为当前仓库配置专属规则）发送给智能体，仅填充摘要与描述框，供你审阅后再提交。再次点击按钮可停止生成，生成期间你自行输入的内容不会被覆盖。首次使用时会询问是否允许将 diff 发送给智能体的服务提供商。在 **设置 ▸ Git** 中可选择用于生成的智能体与模型，并可通过 **试一下** 在示例更改上测试效果。
 
-The bar at the bottom of the canvas holds the tools: **Select** and **Hand** (move the canvas by dragging anywhere,
-over blocks too; Esc goes back to Select), then a button for each kind of block (terminal, note, kanban board, editor) and
-the AI agents, then the drawing tools.
+## 工具栏
 
-## Drawing
+画布底部的工具栏包含所有常用工具：**选择** 与 **抓手**（在任意位置拖动即可平移画布，越过区块时同样生效；按 `Esc` 切回选择工具），随后是各类区块的快捷创建按钮（终端、笔记、看板、编辑器）与 AI 智能体入口，最右侧为绘图工具组。
 
-The toolbar's pen, highlighter, shapes (line, arrow, rectangle, ellipse) and eraser draw on the canvas, over
-the blocks. A pill above the toolbar picks the color (seven, from the theme) and the width. Esc goes back to
-Select; then a click on a drawing selects it, a drag moves it, Delete removes it, and Ctrl+Z / Ctrl+Shift+Z
-(Cmd on macOS) undo and redo while a drawing tool is on or a drawing is selected. Drawings are saved with the
-canvas.
+## 绘图
 
-## Your canvas is kept
+工具栏中的画笔、荧光笔、形状（直线、箭头、矩形、椭圆）和橡皮擦可以直接在画布及区块上方进行绘制标注。工具栏上方弹出的胶囊条可选择颜色（7 种，取自当前主题）与线宽。按 `Esc` 切回 **选择** 工具后，点击绘图元素可选中、拖动可移动、按 `Delete` 可删除；在启用绘图工具或选中绘图元素时，可使用 `Ctrl+Z` / `Ctrl+Shift+Z`（macOS 为 `Cmd`）撤销与重做。绘图内容会随画布一起保存。
 
-Templum saves every workspace as you go (every few seconds, and when it quits) and brings them back when it opens:
-the view, every terminal's place and size, and a new shell in each terminal's last folder. What was on screen
-doesn't come back. The files are in `~/.local/share/templum/workspaces/`
-(`~/Library/Application Support/Templum/workspaces/` on macOS, `%APPDATA%\templum\workspaces\` on Windows): one
-per workspace, and `index.json` listing them. If Templum can't read a file, it keeps it as `.bak` and starts that
-canvas fresh.
+## 画布持久化
 
-If an AI agent was open in a terminal, Templum brings it back there: Claude Code with `claude --continue`, Codex
-with `codex resume --last`, and so on for the 20 agents it knows, continuing that folder's latest conversation (or
-a new one, for agents that can't resume by folder).
+Templum 会随时保存所有工作区状态（每隔几秒自动保存一次，退出时也会保存），并在下次打开时恢复：包括视角位置、每个终端的位置与大小，以及在各终端最后所在的目录中重新启动一个新的 Shell。屏幕上的历史输出内容不会恢复。状态文件保存在 `~/.local/share/templum/workspaces/`（macOS 为 `~/Library/Application Support/Templum/workspaces/`，Windows 为 `%APPDATA%\templum\workspaces\`）：每个工作区对应一个文件，并由 `index.json` 维护列表。若某个文件损坏无法读取，Templum 会将其备份为 `.bak` 并重新初始化该画布。
 
-## AI agents
+如果某终端中此前运行着 AI 智能体，Templum 也会在恢复时自动重新拉起它：例如 Claude Code 使用 `claude --continue`，Codex 使用 `codex resume --last`，其余所支持的 20 款智能体同理，自动续接该文件夹下的最近一次对话（对于不支持按目录恢复的智能体，则会启动新对话）。
 
-Right-click the canvas, **AI agent ▸**, and pick one: Claude Code, Codex, Gemini CLI, GitHub Copilot CLI, Cursor
-CLI, OpenCode, Amp, Kiro, Qwen Code, Grok Build, Kimi Code, Mistral Vibe, Aider, Goose, Crush, Droid, Auggie, Kilo
-Code, Cline or Pi. Templum asks which folder it runs in: one of this workspace's recent folders, a folder you choose,
-or a path you type. It opens a terminal there and starts the agent; agents you haven't installed are greyed out, and Settings ▸ Agents
-shows their install command. **Settings ▸ Agents** changes any agent's command or resume command (↺ puts it back), hides
-the ones you don't use from the menu, and adds your own agents. **Settings ▸ Agents ▸ Accounts** adds another
-login of an agent by a name you type (`claudinho`, on your work plan): it is a command in every terminal of your
-computer, and in the same menu. Choose what it shares with the first: settings, instructions, skills, plugins,
-sessions, never the login, and Templum opens a terminal to log in ([specs/accounts.md](specs/accounts.md)). The full list, with how each one resumes, is in [specs/agents.md](specs/agents.md).
+## AI 智能体
 
-A terminal running Claude Code or Codex shows its session in its header: how much of the context is used, and the
-cost or the tokens. The title bar shows each agent's plan limits in turn (the 5-hour and weekly windows of a Claude
-or ChatGPT plan; **Settings ▸ Usage** picks which agents); click it for every agent's limits, when each resets, and
-the open sessions. Templum asks Claude Code for its limits every 5 minutes (its `/usage`, which costs nothing). Templum tells
-you when a limit nears its end and when one you reached resets (**Settings ▸ Usage**). Claude Code hands its limits
-to its status line, so the Claude Code Templum opens gets `--settings` naming Templum's: your own status line still
-shows. Templum reads only what the agents write, never their login. See [specs/usage.md](specs/usage.md).
+在画布上右键选择 **AI 智能体 ▸**，即可从以下 20 款智能体中任选一款启动：Claude Code、Codex、Gemini CLI、GitHub Copilot CLI、Cursor CLI、OpenCode、Amp、Kiro、Qwen Code、Grok Build、Kimi Code、Mistral Vibe、Aider、Goose、Crush、Droid、Auggie、Kilo Code、Cline 或 Pi。Templum 会询问在哪个文件夹中运行：可选当前工作区最近使用过的文件夹、浏览选择文件夹，或直接输入路径。随后会在该目录打开终端并启动智能体；本机未安装的智能体呈灰色显示，并在 **设置 ▸ 智能体** 中展示其安装命令。在 **设置 ▸ 智能体** 中可以修改任意智能体的启动命令或恢复命令（点击 ↺ 还原默认），隐藏菜单中不常用的智能体，或添加自定义智能体。通过 **设置 ▸ 智能体 ▸ 账号** 还可以为同一智能体添加多个登录账号，只需输入一个名称（例如用于工作账号的 `claudinho`）：它会自动注册为全系统所有终端可用的命令，并出现在同一启动菜单中。你可以自由选择该账号与主账号共享哪些内容（设置、指令、技能、插件、会话），登录凭据则始终完全隔离，Templum 会打开终端引导你完成登录（参见 [specs/accounts.md](specs/accounts.md)）。完整智能体列表及各自的恢复方式见 [specs/agents.md](specs/agents.md)。
 
-## Agents that talk to the canvas
+运行 Claude Code 或 Codex 的终端会在其标题栏显示当前会话的上下文占用比例，以及费用或 Token 消耗。应用顶部标题栏会轮流展示各智能体的套餐限额（Claude 或 ChatGPT 套餐的 5 小时窗口与每周窗口；可在 **设置 ▸ 用量** 中选择要显示的智能体）；点击即可查看所有智能体的限额详情、各自重置时间以及正在进行的会话。Templum 每 5 分钟向 Claude Code 查询一次限额（调用其不计费的 `/usage` 命令），并在临近上限或达到上限后恢复可用时发出提醒（可在 **设置 ▸ 用量** 中配置）。由于 Claude Code 是通过 status line 接口上报限额，因此 Templum 启动 Claude Code 时会通过 `--settings` 传入 Templum 的配置，同时你原有的 status line 依然正常显示。Templum 仅读取智能体主动输出的状态信息，绝不会读取其登录凭据。详见 [specs/usage.md](specs/usage.md)。
 
-The Claude Code and Codex you open from **AI agent ▸** get Templum's MCP server, for that session only: your own
-settings files stay as they are. Wire blocks together with the Wire tool (the cable in the toolbar) or a block's
-**Connect to ▸**: an agent reads and types into the terminals wired to it. They can ask which block they are, list
-the workspace's blocks, read and type into their own terminal, and send you a notification. An agent can ask you a
-question, or to be wired to another block, in the requests inbox (the button above Git in the sidebar). The Agents
-button above it (Ctrl+Shift+L) lists every agent of every workspace with its state, marks the ones that finished
-while you weren't looking, and takes you to any of them. An agent can hand a task to an agent wired to it and get its
-answer back (a dot travels along the wire meanwhile), and open another agent beside itself, in a new Git worktree if
-it likes. An agent wired to a kanban reads its cards and creates, moves, comments on and claims them; it reads a
-wired note and adds to it, and opens a file at a line in an editor. The dot before a Claude Code terminal's title
-shows it working (accent) or waiting for you (yellow, "Waiting for you: …"). In any Templum terminal,
-`templum blocks`, `templum whoami`, `templum read <block> -n 50`, `templum notify <text>`, `templum ask`,
-`templum delegate`, `templum spawn`, `templum kanban`, `templum note` and `templum open` do the same from the
-command line.
-Every block has a short id (`b7k2m`) that lasts through restarts. Turn it off with `[connections] enabled = false`. See [specs/connections.md](specs/connections.md).
+## 智能体与画布通信
 
-## The API
+从 **AI 智能体 ▸** 启动的 Claude Code 和 Codex 会自动注入 Templum 的 MCP 服务器（仅对当前会话生效，不会改动你本机的任何配置文件）。使用工具栏的 **连线** 工具（线缆图标）或区块菜单中的 **连接到 ▸** 将区块连线后，智能体即可读取并向与其相连的终端输入内容。智能体还可以查询自己所在的区块、列出当前工作区的所有区块、读写自身所在的终端，以及向你发送通知。智能体也能在请求收件箱（侧边栏中 Git 按钮上方）中向你提问，或请求连线到另一个区块。再往上的 **智能体** 按钮（`Ctrl+Shift+L`）会列出所有工作区中的全部智能体及其状态，高亮标记在你离开期间已完成的智能体，并支持点击一键跳转。智能体还可以将任务委派给与之连线的另一个智能体并等待回传结果（委派期间连线上会有光点流动），或者在身旁启动一个新的子智能体（如需要，还可自动创建新的 Git worktree）。连线到看板的智能体可读取卡片并创建、移动、评论或认领卡片；连线到笔记的智能体可读取并追加笔记内容；智能体还可以直接在编辑器中打开指定文件的指定行。Claude Code 终端标题前的圆点颜色代表其状态：主题强调色表示正在工作，黄色表示正在等待你（提示“等待你的回复：…”）。在任意 Templum 终端中，你也可以直接运行命令行工具 `templum blocks`、`templum whoami`、`templum read <block> -n 50`、`templum notify <text>`、`templum ask`、`templum delegate`、`templum spawn`、`templum kanban`、`templum note` 和 `templum open` 来完成同样的操作。
+每个区块都拥有一个跨重启保持不变的短 ID（例如 `b7k2m`）。如需关闭该连接能力，可在配置中设置 `[connections] enabled = false`。详见 [specs/connections.md](specs/connections.md)。
 
-Settings ▸ **API** opens a door to your Templum for a phone, a dashboard or another computer: off until you turn it on,
-and then it answers only to the **tokens** you make there (read, control or full; an expiry; optionally only some
-workspaces). It serves every tool the Templum Agent has, the things a dashboard lists and a live stream of what changes.
-Templum runs no server of its own: point a tunnel (cloudflared), a VPN or a proxy at its port, 7411. Off this computer
-it needs HTTPS (Templum's certificate, with a fingerprint to pin, or yours). A title-bar pill shows while it is on, and
-Settings lists who is connected. A terminal can be watched live (its screen, as it changes) and typed into through the API, and the canvas's camera follows too. See [api.md](api.md).
+## API
 
-## Automations
+**设置 ▸ API** 可为手机、外部仪表盘或其他电脑开放访问 Templum 的接口：该功能默认关闭，开启后仅响应你在设置中生成的 **Token**（支持只读、控制或完全控制权限，可设置有效期，并可限定仅访问指定工作区）。API 提供了 Templum 智能体可用的全部工具、仪表盘所需的列表数据以及实时变更事件流。Templum 本身不提供公网穿透服务：请将隧道（如 `cloudflared`）、VPN 或反向代理指向其监听端口 `7411`。在非本机访问时强制要求使用 HTTPS（可使用 Templum 自带证书及用于校验的指纹，也可配置你自己的证书）。API 开启期间标题栏会显示状态胶囊，设置页面也会列出当前已连接的客户端。通过 API 还可以实时观看终端画面（随内容变化即时推流）并向终端输入内容，画布视角也会同步跟随。详见 [api.md](api.md)。
 
-The clock button in the sidebar's foot, above Git (Ctrl+Shift+J), opens **Automations**: rules that run at a time and
-do one thing. **New** writes one: when it runs (once at a date and time, every N minutes or hours, every day at a time,
-on chosen weekdays or days of the month, or a cron expression) and what it does (type a prompt into an agent, run a
-command in a terminal or a new one, start an agent, or notify you). Each row tells when it runs next and how its last
-run went. A prompt waits while its agent works, asks you something or while you type in it, and is never typed into a
-shell; a time that passes while Templum is closed is marked Missed, not run. What agents asked for with `schedule` is
-listed under **Asked by agents**, where you can cancel it.
+## 自动化
 
-A rule can also wait for an **event** instead of a time: **When an agent finishes its turn**, **When an agent needs
-you**, or **When a command ends** (in a terminal you choose, all exits or failures only). **Who** is one agent, several
-(**Any of them**, or for a turn's end **All of them**: the last to finish fires it once the others are idle) or **any
-agent of a kind**, like every Claude Code. The rule's **Cooldown** (5 minutes unless you change it, 0 to 1440) is
-counted for each agent that fires it, so an agent that finishes again soon doesn't run it twice. A prompt can go to
-**The agent that fired it**: two Claudes that finish together each get their own, and one that is busy or has your
-half-written message waits without holding up the other. New terminals and agents open beside the agent that fired
-the rule, and a click on its notification shows that agent. The editor warns when a rule can loop (a prompt that ends
-a turn of the agent it hears, an agent it starts that it hears again, a command that ends where it runs). Nothing runs
-for what happened before the rule was turned on or Templum started.
+侧边栏底部、Git 上方的时钟按钮（`Ctrl+Shift+J`）用于打开 **自动化**：可按设定时间触发，或由特定事件触发执行指定动作。点击 **新建** 可创建规则：设定触发时机（在指定日期时间执行一次、每隔 N 分钟或 N 小时、每天指定时间、每周指定星期或每月指定日期，或使用 cron 表达式）以及执行动作（向智能体发送提示词、在指定或新建终端中运行命令、启动智能体，或发送通知）。每条规则都会显示下次运行时间以及上次执行结果。当目标智能体正在工作、正在等待你回复或你正在该终端中输入时，待发送的提示词会暂缓等待，且绝不会误输入到普通 Shell 中；在 Templum 关闭期间错过的定时任务会标记为 **已错过**，重启后不会补跑。智能体通过 `schedule` 工具创建的计划任务也会列在 **智能体请求的计划** 下，你可以随时取消。
 
-## Shell integration
+规则除了定时触发，还可以监听 **事件**：**当智能体完成当前轮次时**、**当智能体需要你处理时**，或 **当命令结束时**（在选定终端中，可设为所有退出状态或仅失败时触发）。**目标范围** 可指定单个智能体、多个智能体（**其中任意一个**，或针对轮次结束选择 **全部完成**：当最后一个智能体结束且其余均为空闲时触发）或 **某类任意智能体**（例如所有 Claude Code）。规则的 **冷却时间**（默认为 5 分钟，可设为 0 至 1440 分钟）按触发该规则的单个智能体分别计时，防止同一个智能体短时间内连续完成时重复触发。提示词动作的目标也可以选择 **触发它的智能体**：如果两个 Claude 同时完成任务，它们会各自收到属于自己的提示词；若其中一个正忙或你正在其中输入半截内容，它会自动等待，且不会阻塞另一个智能体。新建终端或新启动的智能体会打开在触发规则的智能体身旁，点击通知也会直接跳转到该智能体。编辑器在检测到规则可能形成死循环时会发出警告（例如发送提示词导致所监听的智能体再次结束轮次、启动了自身正在监听的智能体，或在监听命令结束的同一终端中运行命令）。规则启用前或 Templum 启动前发生的事件不会补发触发。
 
-Templum loads a small script into bash, zsh, fish and PowerShell (Git Bash and Windows PowerShell included), as
-Ghostty, Kitty and VS Code do, so the shell tells it its folder and when each command starts and ends. Your shell and
-its files stay as they are: they are read as usual. With it:
+## Shell 集成
 
-- the dot before a terminal's title shows a command running, and red when the last one failed;
-- a terminal you aren't looking at that ends a command of 5 seconds or more, or asks for attention (a bell, or an
-  agent's notification), gets a dot on its block and on its workspace's tile, and a notification; click it to go
-  there. With Templum in the background it's also a system notification (Settings ▸ Terminal ▸ System
-  notifications);
-- new terminals open in the focused one's folder in PowerShell too;
-- each command gets a dot in the terminal's left margin, green or red by how it ended, and **Ctrl+Shift+↑** /
-  **Ctrl+Shift+↓** (**Cmd+↑** / **Cmd+↓** on macOS) jump to the previous or next command's prompt.
+与 Ghostty、Kitty 和 VS Code 类似，Templum 会在 bash、zsh、fish 和 PowerShell（含 Git Bash 与 Windows PowerShell）中自动加载一段轻量脚本，用于向 Templum 汇报当前工作目录以及每条命令的起止状态。你本机的 Shell 与配置文件完全保持原样，一切按常读取。启用后可获得以下特性：
 
-Codex rings the bell when it needs you. For Claude Code, set `"preferredNotifChannel": "terminal_bell"` in its
-settings. Turn the integration off in Settings ▸ Shell. Details: [specs/shell-integration.md](specs/shell-integration.md).
+- 终端标题前的圆点可指示命令正在运行；若上一条命令执行失败，圆点变为红色；
+- 当你未查看的终端完成一条耗时 5 秒以上的命令，或主动请求关注（触发响铃 bell 或智能体发出通知）时，该终端区块和所属工作区磁贴都会亮起提示点并弹出通知，点击通知即可直接跳转。若 Templum 处于后台，还会发送系统通知（可在 **设置 ▸ 终端 ▸ 系统通知** 中配置）；
+- 在 PowerShell 中新建终端时，同样会继承当前聚焦终端的工作目录；
+- 终端左侧边距会为每条命令显示状态点（绿色表示成功，红色表示失败），按 **Ctrl+Shift+↑** / **Ctrl+Shift+↓**（macOS 为 **Cmd+↑** / **Cmd+↓**）可快速跳转到上一条或下一条命令的提示符位置。
 
-## Configuration
+Codex 在需要你处理时会自动触发终端响铃。对于 Claude Code，可在其配置中设置 `"preferredNotifChannel": "terminal_bell"`。如需关闭此功能，前往 **设置 ▸ Shell** 即可。技术细节见 [specs/shell-integration.md](specs/shell-integration.md)。
 
-Everything is in `config.toml`, in the folder from [Themes](#themes) (`~/.config/templum/` on Linux and macOS,
-`%APPDATA%\templum\` on Windows). Press **Ctrl+,** (**Cmd+,** on macOS), or the ⚙ in the title bar, to open the
-settings panel; every change applies at once and is saved to the file, comments included. Its **Edit config.toml**
-button opens the file in your editor: if it doesn't exist yet, Templum writes it first with every option commented
-out. Uncomment a line and save, and it applies at once.
+## 配置
+
+所有配置项均存储在 `config.toml` 中，位于 [主题](#主题) 一节所述的配置目录（Linux 和 macOS 为 `~/.config/templum/`，Windows 为 `%APPDATA%\templum\`）。按 **Ctrl+,**（macOS 为 **Cmd+,**）或点击标题栏中的 ⚙ 可打开设置面板；所有修改均即时生效并自动保存回该文件，且保留原有注释。点击设置面板中的 **编辑 config.toml** 可在编辑器中打开配置文件：若文件尚不存在，Templum 会先为你生成一份包含所有注释示例的默认文件，取消注释任意一行并保存即可立即生效。
 
 ```toml
 [font]
@@ -358,8 +196,8 @@ mode = "system"   # "system" | "light" | "dark"
 [shell]
 program = "fish"
 args = ["--login"]
-working_directory = "inherit"   # "inherit" (the focused terminal's folder) | "~" | a path
-integration = true              # see Shell integration
+working_directory = "inherit"   # "inherit"（当前聚焦终端的文件夹）| "~" | 指定路径
+integration = true              # 参见 Shell 集成
 
 [cursor]
 shape = "block"   # "block" | "bar" | "underline"
@@ -367,63 +205,44 @@ blink = false
 
 [terminal]
 scrollback = 10000
-notifications = true   # system notifications while Templum is in the background
-copy_on_select = true   # text selected with the mouse goes to the clipboard as you let go
+notifications = true   # Templum 处于后台时发送系统通知
+copy_on_select = true   # 鼠标选中文本并松开时自动复制到剪贴板
 
 [canvas]
-focus_follows_pointer = true   # the block under the pointer takes the keyboard, no click needed
+focus_follows_pointer = true   # 光标所在区块自动获得键盘焦点，无需点击
 
 [usage]
-reset = "reached"      # when a plan limit's reset is notified: "off" | "reached" | "half" | "always"
-warn = 90              # notify once at this much of a limit: 0 (never) | 80 | 90 | 95
-claude_limits = true   # Templum asks Claude Code for its limits
-hide = ["codex"]       # agents whose limits the title bar doesn't show
+reset = "reached"      # 套餐限额重置通知时机："off" | "reached" | "half" | "always"
+warn = 90              # 达到该用量百分比时提醒一次：0（从不）| 80 | 90 | 95
+claude_limits = true   # Templum 主动向 Claude Code 查询限额
+hide = ["codex"]       # 不在标题栏显示限额的智能体
 
 [updates]
-check = true   # look for a new version at start and once a day, and download it
+check = true   # 启动时及每天检查一次新版本并自动下载
 
 [git]
-program = "git"   # the Git popup's program: a name on PATH, or a path
+program = "git"   # Git 弹窗使用的程序：PATH 中的名称或完整路径
 
-[git.commit_message]   # Generate ✨: an AI agent writes the commit message
-agent = "claude"       # an agent with a generate command (Settings ▸ Agents)
+[git.commit_message]   # 生成 ✨：由 AI 智能体撰写提交信息
+agent = "claude"       # 配置了生成命令的智能体（设置 ▸ 智能体）
 model = "haiku"
 instructions = "Conventional Commits, English, imperative."
 
 [keys]
-new_terminal = "ctrl-shift-t"   # one shortcut, a list, or [] to disable
+new_terminal = "ctrl-shift-t"   # 单个快捷键、快捷键列表，或设为 [] 以禁用
 ```
 
-A mistake in the file (a typo, a value out of range) shows a notification saying where, and Templum keeps the
-last working settings. On Windows, new terminals run Git Bash when Git for Windows is installed, else PowerShell 7,
-else Windows PowerShell; Settings ▸ Shell lists every shell found (Git Bash, PowerShell 7, Windows PowerShell, WSL,
-Nushell, Command Prompt). The full list is in [specs/config.md](specs/config.md).
+若配置文件中存在错误（如拼写错误或数值超出范围），Templum 会弹出通知指出具体出错位置，同时继续沿用上一次有效的设置。在 Windows 上，新建终端默认在已安装 Git for Windows 时使用 Git Bash，否则依次回退为 PowerShell 7、Windows PowerShell；**设置 ▸ Shell** 会列出检测到的全部可用 Shell（Git Bash、PowerShell 7、Windows PowerShell、WSL、Nushell、命令提示符）。完整配置项列表见 [specs/config.md](specs/config.md)。
 
-## Updates
+## 更新
 
-Templum looks for a new release at start and once a day, downloads the file made for your system and for the way
-you installed it (an AppImage replaces the AppImage, the installer runs again, and so on), checks it against the
-SHA-256 GitHub lists, and asks before restarting into it: **Restart to update** in the title bar. Templum installed
-with a `.deb` or the release's `PKGBUILD` gets the install command typed in a terminal, for your password. Installed
-from the AUR ([`templum-bin`](https://aur.archlinux.org/packages/templum-bin)), it is only told a version is out:
-your AUR helper (`yay`, `paru`) updates it. Run from the disk image on macOS, it is only told too; a build from source
-checks only on demand. **Settings ▸ Updates** checks on demand and turns the automatic check off
-([specs/updates.md](specs/updates.md)).
+Templum 会在启动时以及每天检查一次新版本，下载适配你当前系统与安装方式的文件（例如重新运行安装程序或替换便携版等；注：当前汉化版在 Linux 下仅提供 `.deb` 和 `.tar.gz` 格式），并与 GitHub 上列出的 SHA-256 校验值核对一致，随后在标题栏显示 **重启以更新** 询问你是否重启切换。通过 `.deb` 安装的 Templum 会在终端中自动填入安装命令，等待你输入密码完成升级。通过 AUR（[`templum-bin`](https://aur.archlinux.org/packages/templum-bin)）安装时，仅会收到新版本提示，需由你的 AUR 助手（`yay`、`paru`）执行更新。在 macOS 上直接从磁盘映像运行时同样仅作提示；从源码编译的版本则仅支持手动检查更新。在 **设置 ▸ 更新** 中可手动立即检查，或关闭自动检查（参见 [specs/updates.md](specs/updates.md)）。
 
-## Sleep and NVIDIA
+## 休眠与 NVIDIA 显卡
 
-On Linux, an NVIDIA graphics driver can wake from a sleep without finishing the frame Templum had asked it to draw.
-Templum's window then stops answering: it keeps the same picture, keys and Close do nothing, and agents wait. After
-30 seconds Templum restarts by itself: the canvas comes back from its last save (at most 5 seconds before it
-stopped), its agents resume as when you reopen Templum, and a notice says what happened. Commands that were running
-in its terminals end, as on any restart. If the new Templum stops answering too, it quits instead of restarting
-again: reopen it once the computer is awake, or restart the computer if nothing that uses the graphics card draws.
+在 Linux 上，NVIDIA 显卡驱动有时在系统休眠唤醒后未能完成 Templum 此前请求绘制的那一帧，会导致 Templum 窗口停止响应：画面定格、按键与关闭按钮均无反应，智能体也会停滞等待。30 秒后 Templum 会自动重启：画布将从最近一次保存的状态恢复（最多丢失停止响应前 5 秒内的布局变化），AI 智能体也会像正常重开应用时一样自动恢复会话，同时会弹出提示说明原因。与常规重启一样，终端中此前正在运行的普通命令会终止。若重启后的新进程依然无法响应，则会直接退出而不再循环重启：此时请在系统完全唤醒后手动重新打开 Templum，若所有调用显卡的程序都无法正常绘制，请重启电脑。
 
-The driver should keep the graphics card's memory through a sleep. Check with
-`grep -E 'PreserveVideoMemoryAllocations|UseKernelSuspendNotifiers' /proc/driver/nvidia/params`:
+显卡驱动应当在系统休眠期间保留显存数据。可运行以下命令检查驱动参数：`grep -E 'PreserveVideoMemoryAllocations|UseKernelSuspendNotifiers' /proc/driver/nvidia/params`：
 
-- With NVIDIA's open kernel modules (`nvidia-open`), `UseKernelSuspendNotifiers: 1` keeps it, with nothing else to
-  do. Arch's `nvidia-utils` sets it; the `nvidia-suspend`, `nvidia-hibernate` and `nvidia-resume` services then do
-  nothing, enabled or not.
-- With the proprietary modules, or `UseKernelSuspendNotifiers: 0`, `PreserveVideoMemoryAllocations: 1` needs those
-  services: `sudo systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service`.
+- 使用 NVIDIA 开源内核模块（`nvidia-open`）时，只要 `UseKernelSuspendNotifiers: 1` 即可自动保留显存，无需额外配置。Arch Linux 的 `nvidia-utils` 已默认启用该项；此时 `nvidia-suspend`、`nvidia-hibernate` 与 `nvidia-resume` 服务无论是否启用均不起作用。
+- 使用闭源专有驱动模块，或 `UseKernelSuspendNotifiers: 0` 时，需要启用上述服务来配合 `PreserveVideoMemoryAllocations: 1`：`sudo systemctl enable nvidia-suspend.service nvidia-hibernate.service nvidia-resume.service`。

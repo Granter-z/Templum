@@ -857,35 +857,38 @@ impl Items {
             }
             Items::GitMore { busy, trash, gates } => menu
                 .item(
-                    item(ws, "Fetch", None, move |ws, window, cx| {
+                    item(ws, "获取 (Fetch)", None, move |ws, window, cx| {
                         ws.fetch(window, cx)
                     })
                     .disabled(busy),
                 )
                 .item(
-                    item(ws, "Pull", None, move |ws, window, cx| {
+                    item(ws, "拉取 (Pull)", None, move |ws, window, cx| {
                         ws.pull(templum_git::Pull::FastForward, window, cx)
                     })
                     .disabled(busy),
                 )
                 .item(
-                    item(ws, "Push", Some(IconName::Upload), move |ws, window, cx| {
-                        ws.push(window, cx)
-                    })
+                    item(
+                        ws,
+                        "推送 (Push)",
+                        Some(IconName::Upload),
+                        move |ws, window, cx| ws.push(window, cx),
+                    )
                     .disabled(busy),
                 )
                 .separator()
                 .when(trash, |menu| {
                     menu.item(item(
                         ws,
-                        "Recently discarded…",
+                        "最近丢弃的更改…",
                         Some(IconName::ArchiveRestore),
                         move |ws, window, cx| ws.show_discarded(window, cx),
                     ))
                 })
                 .item(gated_item(
                     ws,
-                    "Clone a repository…",
+                    "克隆仓库…",
                     None,
                     gates.why(Deed::GitLeftOut),
                     move |ws, window, cx| ws.ask_clone(window, cx),
@@ -895,8 +898,7 @@ impl Items {
                 branch,
                 remotes,
             } => remotes.into_iter().fold(menu, |menu, remote| {
-                let (branch, label, at) =
-                    (branch.clone(), format!("Publish to {remote}"), at.clone());
+                let (branch, label, at) = (branch.clone(), format!("发布到 {remote}"), at.clone());
                 menu.item(item(
                     ws,
                     label,
@@ -918,7 +920,7 @@ impl Items {
                 .item(
                     item(
                         ws,
-                        format!("{label} & Push"),
+                        format!("{label}并推送"),
                         Some(IconName::Upload),
                         move |ws, window, cx| ws.git_commit(true, window, cx),
                     )
@@ -926,7 +928,7 @@ impl Items {
                 )
                 .separator()
                 .item(
-                    item(ws, "Amend the last commit", None, move |ws, window, cx| {
+                    item(ws, "修补上一次提交", None, move |ws, window, cx| {
                         ws.set_amend(!amend, window, cx)
                     })
                     .checked(amend),
@@ -946,7 +948,7 @@ impl Items {
                 let menu = if listed { menu.separator() } else { menu };
                 menu.item(item(
                     ws,
-                    "Instructions for this repository…",
+                    "此仓库的提示说明…",
                     None,
                     move |ws, window, cx| ws.ask_repo_instructions(window, cx),
                 ))
@@ -969,14 +971,14 @@ impl Items {
                             .when(!remote, |menu| {
                                 menu.item(item(
                                     ws,
-                                    "Open in editor",
+                                    "在编辑器中打开",
                                     Some(IconName::FileCode),
                                     move |ws, window, cx| ws.open_from_git(&open, window, cx),
                                 ))
                             })
                             .item(item(
                                 ws,
-                                format!("Use the version from {first}"),
+                                format!("采用 {first} 的版本"),
                                 None,
                                 move |ws, window, cx| {
                                     ws.resolve_file(
@@ -989,7 +991,7 @@ impl Items {
                             ))
                             .item(item(
                                 ws,
-                                format!("Use the version from {second}"),
+                                format!("采用 {second} 的版本"),
                                 None,
                                 move |ws, window, cx| {
                                     ws.resolve_file(
@@ -1002,7 +1004,7 @@ impl Items {
                             ))
                             .item(item(
                                 ws,
-                                "Mark resolved",
+                                "标记为已解决",
                                 Some(IconName::Check),
                                 move |ws, window, cx| {
                                     ws.mark_resolved(resolved.clone(), window, cx)
@@ -1016,7 +1018,7 @@ impl Items {
                             let stage = path.clone();
                             menu = menu.item(item(
                                 ws,
-                                "Stage",
+                                "暂存",
                                 Some(IconName::Plus),
                                 move |ws, window, cx| ws.stage(vec![stage.clone()], window, cx),
                             ));
@@ -1025,7 +1027,7 @@ impl Items {
                             let unstage = path.clone();
                             menu = menu.item(item(
                                 ws,
-                                "Unstage",
+                                "取消暂存",
                                 Some(IconName::Minus),
                                 move |ws, window, cx| ws.unstage(vec![unstage.clone()], window, cx),
                             ));
@@ -1034,7 +1036,7 @@ impl Items {
                             let discard = path.clone();
                             menu = menu.item(gated_item(
                                 ws,
-                                "Discard changes…",
+                                "丢弃更改…",
                                 Some(IconName::Undo2),
                                 gates.why(Deed::Git("discard")),
                                 move |ws, window, cx| ws.discard(vec![discard.clone()], window, cx),
@@ -1044,7 +1046,7 @@ impl Items {
                         if !remote {
                             menu = menu.item(item(
                                 ws,
-                                "Open",
+                                "打开",
                                 Some(IconName::FileCode),
                                 move |ws, window, cx| ws.open_from_git(&open, window, cx),
                             ));
@@ -1056,21 +1058,21 @@ impl Items {
                 {
                     let (history, blame) = (path.clone(), path.clone());
                     menu = menu
-                        .item(item(ws, "File history", None, move |ws, window, cx| {
+                        .item(item(ws, "文件历史", None, move |ws, window, cx| {
                             ws.file_history(history.clone(), window, cx)
                         }))
-                        .item(item(ws, "Blame", None, move |ws, window, cx| {
+                        .item(item(ws, "追溯 (Blame)", None, move |ws, window, cx| {
                             ws.blame_file(blame.clone(), None, window, cx)
                         }));
                 }
                 let (copy, ignore) = (path.clone(), path.clone());
                 menu.item(item(
                     ws,
-                    "Copy path",
+                    "复制路径",
                     Some(IconName::Copy),
                     move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(copy.clone())),
                 ))
-                .item(item(ws, "Ignore", None, move |ws, window, cx| {
+                .item(item(ws, "忽略", None, move |ws, window, cx| {
                     ws.ignore_path(ignore.clone(), window, cx)
                 }))
             }
@@ -1088,22 +1090,22 @@ impl Items {
                 let copy = selection.unwrap_or_default();
                 let menu = menu
                     .item(
-                        item(ws, "Copy", Some(IconName::Copy), move |_, _, cx| {
+                        item(ws, "复制", Some(IconName::Copy), move |_, _, cx| {
                             cx.write_to_clipboard(ClipboardItem::new_string(copy.clone()))
                         })
                         .disabled(!has),
                     )
-                    .item(item(ws, "Copy line", None, move |_, _, cx| {
+                    .item(item(ws, "复制行", None, move |_, _, cx| {
                         cx.write_to_clipboard(ClipboardItem::new_string(line_text.clone()))
                     }))
-                    .item(item(ws, "Copy hunk", None, move |_, _, cx| {
+                    .item(item(ws, "复制代码块", None, move |_, _, cx| {
                         cx.write_to_clipboard(ClipboardItem::new_string(hunk_text.clone()))
                     }));
                 let menu = send_to(ws, menu, send, window, cx);
                 menu.when(working && !remote, |menu| {
                     menu.separator().item(item(
                         ws,
-                        "Open in editor at this line",
+                        "在编辑器中定位到此行",
                         Some(IconName::FileCode),
                         move |ws, window, cx| ws.open_from_git_at(&path, Some(line), window, cx),
                     ))
@@ -1128,12 +1130,12 @@ impl Items {
                 } else {
                     format!("{}\n\n{}", commit.subject, commit.body)
                 };
-                menu.item(item(ws, "Checkout…", None, move |ws, window, cx| {
+                menu.item(item(ws, "检出…", None, move |ws, window, cx| {
                     ws.checkout_commit(checkout.clone(), window, cx)
                 }))
                 .item(item(
                     ws,
-                    "New branch here…",
+                    "在此新建分支…",
                     Some(IconName::GitBranchPlus),
                     move |ws, window, cx| {
                         ws.open_branch_dialog(
@@ -1145,33 +1147,33 @@ impl Items {
                 ))
                 .item(item(
                     ws,
-                    "Create tag…",
+                    "创建标签…",
                     Some(IconName::Tag),
                     move |ws, window, cx| ws.tag_commit(tag.clone(), window, cx),
                 ))
                 .item(item(
                     ws,
-                    "Revert…",
+                    "还原…",
                     Some(IconName::Undo2),
                     move |ws, window, cx| ws.revert_commit(revert.clone(), window, cx),
                 ))
                 .when(undo, |menu| {
                     menu.item(item(
                         ws,
-                        "Undo this commit",
+                        "撤销此提交",
                         Some(IconName::Undo2),
                         move |ws, window, cx| ws.undo_commit(short.clone(), None, window, cx),
                     ))
                 })
                 .item(item(
                     ws,
-                    "Copy hash",
+                    "复制哈希",
                     Some(IconName::Copy),
                     move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(copy.clone())),
                 ))
                 .item(item(
                     ws,
-                    "Copy message",
+                    "复制提交信息",
                     Some(IconName::Copy),
                     move |_, _, cx| {
                         cx.write_to_clipboard(ClipboardItem::new_string(message.clone()))
@@ -1180,7 +1182,7 @@ impl Items {
                 .when_some(restore, |menu, then| {
                     menu.item(gated_item(
                         ws,
-                        "Restore this version…",
+                        "恢复此版本…",
                         Some(IconName::Undo2),
                         gates.why(Deed::Git("restore_version")),
                         move |ws, window, cx| {
@@ -1191,15 +1193,15 @@ impl Items {
             }
             Items::GitCommitFile { hash, path } => {
                 let (history, blame) = (path.clone(), path.clone());
-                menu.item(item(ws, "File history", None, move |ws, window, cx| {
+                menu.item(item(ws, "文件历史", None, move |ws, window, cx| {
                     ws.file_history(history.clone(), window, cx)
                 }))
-                .item(item(ws, "Blame", None, move |ws, window, cx| {
+                .item(item(ws, "追溯 (Blame)", None, move |ws, window, cx| {
                     ws.blame_file(blame.clone(), Some(hash.clone()), window, cx)
                 }))
                 .item(item(
                     ws,
-                    "Copy path",
+                    "复制路径",
                     Some(IconName::Copy),
                     move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(path.clone())),
                 ))
@@ -1217,7 +1219,7 @@ impl Items {
                     let compare = name.clone();
                     menu = menu.item(item(
                         ws,
-                        format!("Compare with {}", git_block::words::local_name(&base)),
+                        format!("与 {} 比较", git_block::words::local_name(&base)),
                         Some(IconName::GitCompare),
                         move |ws, window, cx| ws.compare_branch(compare.clone(), window, cx),
                     ));
@@ -1226,14 +1228,14 @@ impl Items {
                     let merge = name.clone();
                     menu = menu.item(item(
                         ws,
-                        format!("Merge into {into}…"),
+                        format!("合并到 {into}…"),
                         Some(IconName::GitMerge),
                         move |ws, window, cx| ws.merge_branch(merge.clone(), window, cx),
                     ));
                 }
                 if !branch.remote {
                     let rename = name.clone();
-                    menu = menu.item(item(ws, "Rename…", None, move |ws, window, cx| {
+                    menu = menu.item(item(ws, "重命名…", None, move |ws, window, cx| {
                         ws.rename_branch(rename.clone(), window, cx)
                     }));
                 }
@@ -1241,7 +1243,7 @@ impl Items {
                     let delete = name.clone();
                     menu = menu.item(gated_item(
                         ws,
-                        "Delete…",
+                        "删除…",
                         Some(IconName::Delete),
                         gates.why(Deed::Git("delete_branch")),
                         move |ws, window, cx| ws.delete_branch(delete.clone(), false, window, cx),
@@ -1252,35 +1254,35 @@ impl Items {
                     let publish = name.clone();
                     menu = menu.item(item(
                         ws,
-                        "Publish",
+                        "发布",
                         Some(IconName::Upload),
                         move |ws, window, cx| ws.publish_branch(publish.clone(), window, cx),
                     ));
                 }
                 menu.item(item(
                     ws,
-                    "Copy name",
+                    "复制名称",
                     Some(IconName::Copy),
                     move |_, _, cx| cx.write_to_clipboard(ClipboardItem::new_string(name.clone())),
                 ))
             }
             Items::GitStash { index, gates } => menu
-                .item(item(ws, "Apply", None, move |ws, window, cx| {
+                .item(item(ws, "应用", None, move |ws, window, cx| {
                     ws.stash_apply(index, false, window, cx)
                 }))
-                .item(item(ws, "Pop", None, move |ws, window, cx| {
+                .item(item(ws, "弹出 (Pop)", None, move |ws, window, cx| {
                     ws.stash_apply(index, true, window, cx)
                 }))
                 .item(gated_item(
                     ws,
-                    "Drop…",
+                    "丢弃…",
                     Some(IconName::Delete),
                     gates.why(Deed::Git("stash_drop")),
                     move |ws, window, cx| ws.stash_drop(index, window, cx),
                 ))
                 .item(item(
                     ws,
-                    "Show",
+                    "查看",
                     Some(IconName::FileDiff),
                     move |ws, window, cx| ws.show_stash(index, window, cx),
                 )),
@@ -1307,21 +1309,21 @@ impl Items {
                 let menu = if listed { menu.separator() } else { menu };
                 menu.item(gated_item(
                     ws,
-                    "Choose another folder…",
+                    "选择其他文件夹…",
                     Some(IconName::FolderOpen),
                     gates.why(Deed::GitLeftOut),
                     move |ws, window, cx| ws.choose_git_folder(window, cx),
                 ))
                 .item(item(
                     ws,
-                    "Refresh",
+                    "刷新",
                     Some(IconName::RefreshCw),
                     move |ws, window, cx| ws.refresh_git_now(window, cx),
                 ))
                 .when_some(root, |menu, root| {
                     menu.item(gated_item(
                         ws,
-                        "Open a terminal here",
+                        "在此打开终端",
                         Some(IconName::SquareTerminal),
                         gates.why(Deed::AddTerminal),
                         move |ws, window, cx| ws.open_terminal_at_home(root.clone(), window, cx),
@@ -1347,20 +1349,20 @@ impl Items {
                 let menu = if listed { menu.separator() } else { menu };
                 menu.item(item(
                     ws,
-                    "Choose another folder…",
+                    "选择其他文件夹…",
                     Some(IconName::FolderOpen),
                     move |ws, window, cx| ws.choose_git_folder(window, cx),
                 ))
                 .item(item(
                     ws,
-                    "Refresh",
+                    "刷新",
                     Some(IconName::RefreshCw),
                     move |ws, window, cx| ws.refresh_git(window, cx),
                 ))
                 .when_some(folder.filter(|f| f.is_dir()), |menu, folder| {
                     menu.item(item(
                         ws,
-                        "Open a terminal here",
+                        "在此打开终端",
                         Some(IconName::SquareTerminal),
                         move |ws, window, cx| {
                             if let Some(id) = ws.terminal_beside(None, &folder, None, window, cx) {
@@ -1380,16 +1382,16 @@ impl Items {
             } => menu
                 .item(item(
                     ws,
-                    "Change folder…",
+                    "更改文件夹…",
                     Some(IconName::FolderOpen),
                     move |ws, window, cx| ws.choose_editor_folder(block, window, cx),
                 ))
                 .item(item(
                     ws,
                     if tree {
-                        "Hide the file tree"
+                        "隐藏文件树"
                     } else {
-                        "Show the file tree"
+                        "显示文件树"
                     },
                     Some(IconName::PanelLeft),
                     move |ws, _, cx| ws.toggle_tree(block, cx),
@@ -1397,9 +1399,9 @@ impl Items {
                 .item(item(
                     ws,
                     if wrap {
-                        "Turn soft wrap off"
+                        "关闭自动换行"
                     } else {
-                        "Turn soft wrap on"
+                        "开启自动换行"
                     },
                     None,
                     move |ws, window, cx| ws.toggle_wrap(block, window, cx),
@@ -1413,22 +1415,22 @@ impl Items {
             }
             Items::Ink { index } => menu.item(item(
                 ws,
-                "Delete",
+                "删除",
                 Some(IconName::Delete),
                 move |ws, _, cx| ws.delete_ink(index, cx),
             )),
             Items::Wire { wire, gates } => menu
                 .item(gated_item(
                     ws,
-                    "Rename wire…",
+                    "重命名连线…",
                     None,
                     gates.why(Deed::Label),
                     move |ws, window, cx| {
                         let label = ws.space.label(wire).unwrap_or_default().to_string();
                         let (entity, space) = (cx.entity(), ws.space.id.clone());
                         prompt::ask_text(
-                            "Rename wire",
-                            "Rename",
+                            "重命名连线",
+                            "重命名",
                             label,
                             move |text, window, cx| {
                                 entity.update(cx, |ws, cx| {
@@ -1445,7 +1447,7 @@ impl Items {
                 ))
                 .item(gated_item(
                     ws,
-                    "Disconnect",
+                    "断开连接",
                     Some(IconName::Unplug),
                     gates.why(Deed::Unwire),
                     move |ws, _, cx| {
@@ -1461,7 +1463,7 @@ impl Items {
             } => menu
                 .item(gated_item(
                     ws,
-                    "All notes…",
+                    "所有笔记…",
                     Some(IconName::NotebookText),
                     gates.why(Deed::OpenNote),
                     move |ws, window, cx| {
@@ -1471,14 +1473,14 @@ impl Items {
                 .when_some(rename, |menu, (note, name)| {
                     menu.item(gated_item(
                         ws,
-                        "Rename…",
+                        "重命名…",
                         None,
                         gates.why(Deed::EditNote),
                         move |ws, window, cx| {
                             let (entity, space) = (cx.entity(), ws.space.id.clone());
                             prompt::ask_text(
-                                "Rename note",
-                                "Rename",
+                                "重命名笔记",
+                                "重命名",
                                 name.clone(),
                                 move |text, window, cx| {
                                     entity.update(cx, |ws, cx| {
@@ -1495,13 +1497,19 @@ impl Items {
                     ))
                 })
                 .item(
-                    item(ws, "Copy all", Some(IconName::Copy), move |ws, _, cx| {
-                        if let Some(note) = ws.space.blocks.get(&block).and_then(|b| b.note_view())
-                        {
-                            let text = note.text(cx);
-                            cx.write_to_clipboard(ClipboardItem::new_string(text));
-                        }
-                    })
+                    item(
+                        ws,
+                        "全部复制",
+                        Some(IconName::Copy),
+                        move |ws, _, cx| {
+                            if let Some(note) =
+                                ws.space.blocks.get(&block).and_then(|b| b.note_view())
+                            {
+                                let text = note.text(cx);
+                                cx.write_to_clipboard(ClipboardItem::new_string(text));
+                            }
+                        },
+                    )
                     .disabled(color.is_none()),
                 )
                 .map(|menu| send_to(ws, menu, send, window, cx))
@@ -1509,7 +1517,7 @@ impl Items {
                     if let Some(why) = gates.why(Deed::EditNote) {
                         return menu.item(gated_item(
                             ws,
-                            "Color",
+                            "颜色",
                             Some(IconName::Palette),
                             Some(why),
                             |_, _, _| {},
@@ -1518,17 +1526,23 @@ impl Items {
                     let ws = ws.clone();
                     menu.submenu_with_icon(
                         Some(Icon::new(IconName::Palette)),
-                        "Color",
+                        "颜色",
                         window,
                         cx,
                         move |menu, _, _| {
-                            let none = item(&ws, "None", None, move |ws, window, cx| {
+                            let none = item(&ws, "无", None, move |ws, window, cx| {
                                 ws.set_note_color(block, None, window, cx)
                             })
                             .checked(color.is_none());
                             Label::ALL.into_iter().fold(menu.item(none), |menu, label| {
-                                let name = label.name();
-                                let title = format!("{}{}", name[..1].to_uppercase(), &name[1..]);
+                                let title = match label {
+                                    Label::Red => "红色",
+                                    Label::Yellow => "黄色",
+                                    Label::Green => "绿色",
+                                    Label::Cyan => "青色",
+                                    Label::Blue => "蓝色",
+                                    Label::Magenta => "洋红",
+                                };
                                 menu.item(
                                     item(&ws, title, None, move |ws, window, cx| {
                                         ws.set_note_color(block, Some(label), window, cx)
@@ -1549,14 +1563,14 @@ impl Items {
             } => menu
                 .item(gated_item(
                     ws,
-                    "Rename…",
+                    "重命名…",
                     None,
                     gates.why(Deed::EditColumn),
                     move |ws, window, cx| {
                         let (entity, space) = (cx.entity(), ws.space.id.clone());
                         prompt::ask_text(
-                            "Rename column",
-                            "Rename",
+                            "重命名列",
+                            "重命名",
                             title.clone(),
                             move |text, window, cx| {
                                 let title = text.trim().to_string();
@@ -1581,9 +1595,9 @@ impl Items {
                 .item(gated_item(
                     ws,
                     if draft {
-                        "Continue draft"
+                        "继续编辑草稿"
                     } else {
-                        "Add a card"
+                        "添加卡片"
                     },
                     Some(IconName::Plus),
                     gates.why(Deed::CreateCard),
@@ -1592,7 +1606,7 @@ impl Items {
                 .separator()
                 .item(gated_item(
                     ws,
-                    "Delete",
+                    "删除",
                     Some(IconName::Delete),
                     gates.why(Deed::EditColumn),
                     move |ws, window, cx| {
@@ -1604,9 +1618,9 @@ impl Items {
                         }
                         let entity = cx.entity();
                         prompt::confirm(
-                            "Delete this column?",
+                            "确定删除此列？",
                             cards(n),
-                            "Delete",
+                            "删除",
                             move |window, cx| {
                                 entity.update(cx, |ws, cx| {
                                     let act = BoardAct::DeleteColumn { board, column };
@@ -1624,14 +1638,14 @@ impl Items {
                 send,
                 gates,
             } => menu
-                .item(item(ws, "Open", None, move |ws, window, cx| {
+                .item(item(ws, "打开", None, move |ws, window, cx| {
                     kanban::open_card(ws, board, card, window, cx);
                 }))
                 .map(|menu| send_to(ws, menu, send, window, cx))
                 .separator()
                 .item(gated_item(
                     ws,
-                    "Delete card",
+                    "删除卡片",
                     Some(IconName::Delete),
                     gates.why(Deed::DeleteCard),
                     move |ws, window, cx| {
@@ -1642,9 +1656,9 @@ impl Items {
                             .map_or_else(String::new, |c| c.title.clone());
                         let entity = cx.entity();
                         prompt::confirm(
-                            "Delete this card?",
+                            "确定删除此卡片？",
                             title,
-                            "Delete",
+                            "删除",
                             move |window, cx| {
                                 entity.update(cx, |ws, cx| {
                                     let act = BoardAct::DeleteCard { board, card };
@@ -1660,24 +1674,24 @@ impl Items {
                 let (open_id, edit_id, toggle_id, forget_id) =
                     (id.clone(), id.clone(), id.clone(), id);
                 menu.item(
-                    item(ws, "Open", None, move |ws, window, cx| {
+                    item(ws, "打开", None, move |ws, window, cx| {
                         if let Some(at) = ws.order().iter().position(|s| s.id == open_id) {
                             ws.switch_to(at, window, cx);
                         }
                     })
                     .disabled(active),
                 )
-                .item(item(ws, "Edit…", None, move |ws, window, cx| {
+                .item(item(ws, "编辑…", None, move |ws, window, cx| {
                     crate::space_dialog::open(ws, &edit_id, window, cx)
                 }))
                 .item(item(
                     ws,
-                    if live { "Disconnect" } else { "Connect" },
+                    if live { "断开连接" } else { "连接" },
                     None,
                     move |ws, window, cx| ws.toggle_remote(&toggle_id, window, cx),
                 ))
                 .separator()
-                .item(item(ws, "Forget…", None, move |ws, window, cx| {
+                .item(item(ws, "移除…", None, move |ws, window, cx| {
                     crate::mirror::forget_dialog(ws, &forget_id, window, cx);
                 }))
             }
@@ -1694,38 +1708,38 @@ impl Items {
                 let delete_id = id.clone();
                 let delete_name = name.clone();
                 // What closing it loses, as closing blocks says.
-                let mut why = "Its terminals will close.".to_string();
+                let mut why = "其中的终端将会关闭。".to_string();
                 for b in &busy {
                     why = format!("{why} {b}");
                 }
                 let open_id = id.clone();
                 menu.item(
-                    item(ws, "Open", None, move |ws, window, cx| {
+                    item(ws, "打开", None, move |ws, window, cx| {
                         if let Some(at) = ws.order().iter().position(|s| s.id == open_id) {
                             ws.switch_to(at, window, cx);
                         }
                     })
                     .disabled(active),
                 )
-                .item(item(ws, "Edit…", None, move |ws, window, cx| {
+                .item(item(ws, "编辑…", None, move |ws, window, cx| {
                     crate::space_dialog::open(ws, &id, window, cx)
                 }))
                 .separator()
                 .item(
-                    item(ws, "Stop", None, move |ws, window, cx| {
+                    item(ws, "停止", None, move |ws, window, cx| {
                         ws.stop_space(&stop_id, window, cx)
                     })
                     .disabled(!stoppable),
                 )
                 .item(
-                    item(ws, "Delete…", None, move |_, window, cx| {
+                    item(ws, "删除…", None, move |_, window, cx| {
                         let ws = cx.entity();
                         let id = delete_id.clone();
                         if unsaved.is_empty() {
                             prompt::confirm(
-                                format!("Delete {delete_name}?"),
+                                format!("确定删除“{delete_name}”？"),
                                 why.clone(),
-                                "Delete",
+                                "删除",
                                 move |window, cx| {
                                     ws.update(cx, |ws, cx| ws.delete_space(&id, window, cx))
                                 },
@@ -1737,8 +1751,8 @@ impl Items {
                         // Its editors have changed files: save them, or not, first.
                         let (saver, save_id) = (ws.clone(), id.clone());
                         prompt::save_or_discard(
-                            format!("Delete {delete_name}?"),
-                            format!("{why} Unsaved: {}", unsaved.join(", ")),
+                            format!("确定删除“{delete_name}”？"),
+                            format!("{why} 未保存：{}", unsaved.join("、")),
                             move |window, cx| {
                                 saver.update(cx, |ws, cx| {
                                     let saved = ws.save_spaces(Some(&save_id), window, cx);

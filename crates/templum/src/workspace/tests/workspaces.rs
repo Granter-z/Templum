@@ -88,7 +88,7 @@ fn a_new_workspace_is_empty_and_the_first_keeps_running(cx: &mut TestAppContext)
     .unwrap();
     ws.read_with(cx, |ws, _| {
         assert_eq!((ws.active, ws.others.len()), (1, 1));
-        assert_eq!(ws.space.name, "Workspace 2");
+        assert_eq!(ws.space.name, "工作区 2");
         assert!(ws.space.canvas.blocks().is_empty(), "a new one is empty");
         assert_eq!(ws.others[0].name, "Main");
     });
@@ -204,7 +204,7 @@ fn every_workspace_comes_back_in_order(cx: &mut TestAppContext) {
     let (_, again) = open_in(cx, None, Some(data.path().to_path_buf()));
     again.read_with(cx, |ws, _| {
         let names: Vec<&str> = ws.order().iter().map(|s| s.name.as_str()).collect();
-        assert_eq!(names, ["Main", "Side project", "Workspace 3"]);
+        assert_eq!(names, ["Main", "Side project", "工作区 3"]);
         assert_eq!(ws.active, 1);
         assert!(!ws.sidebar);
         assert_eq!(ws.space.canvas.blocks().len(), 2);
@@ -351,7 +351,7 @@ fn every_new_workspace_button_opens_its_dialog_and_cancel_and_esc_make_nothing(
                     window.render_frame(cx);
                     assert!(window.has_active_dialog(cx), "{way} opens it");
                     let ok = window.within("dialog").find("ok");
-                    assert_eq!(ok.label(), Some("Create"), "{way}");
+                    assert_eq!(ok.label(), Some("创建"), "{way}");
                     assert!(window.try_find("space-share").is_none(), "nothing to share");
                     assert_eq!(names(&ws, cx), ["Main"], "{way} makes nothing yet");
                     if close == "cancel" {
@@ -382,7 +382,7 @@ fn create_makes_the_new_workspace_with_its_defaults_and_shows_it(cx: &mut TestAp
         window.render_frame(cx);
         let ws = ws.read(cx);
         assert_eq!(ws.active, 1, "shown");
-        assert_eq!(ws.space.name, "Workspace 2");
+        assert_eq!(ws.space.name, "工作区 2");
         assert_eq!(ws.space.look, Look::default());
         assert_eq!(ws.space.folder, None);
     })
@@ -435,7 +435,7 @@ fn create_takes_a_folder_and_refuses_one_that_isnt(cx: &mut TestAppContext) {
             let why = ws
                 .create_space("Gone", Look::default(), Some(gone.clone()), window, cx)
                 .unwrap_err();
-            assert_eq!(why, format!("{} isn't a folder", gone.display()));
+            assert_eq!(why, format!("{} 不是一个文件夹", gone.display()));
             assert_eq!(ws.others.len(), 0, "nothing made");
             let why = ws.create_space("  ", Look::default(), None, window, cx);
             assert!(why.is_err() && ws.others.is_empty(), "an empty name");
@@ -533,7 +533,7 @@ fn stopping_a_workspace_ends_its_programs_and_keeps_its_canvas(cx: &mut TestAppC
         let w2 = &ws.others[0];
         assert!(w2.stopped, "nothing at work: stopped at once");
         assert!(w2.blocks.is_empty() && w2.canvas.blocks().is_empty());
-        assert_eq!(ws.counts(w2).line(), "Stopped · 1 terminal");
+        assert_eq!(ws.counts(w2).line(), "已停止 · 1 个终端");
     });
     ended(pid);
     assert_eq!(saved_blocks(data.path(), "w2"), 1);
@@ -712,7 +712,7 @@ fn stopping_the_last_running_workspace_shows_the_home(cx: &mut TestAppContext) {
         assert!(
             ws.order()
                 .iter()
-                .all(|s| ws.counts(s).line() == "Stopped · 1 terminal")
+                .all(|s| ws.counts(s).line() == "已停止 · 1 个终端")
         );
         let state = ws.api_state(cx);
         assert_eq!(state.app.shown, None);

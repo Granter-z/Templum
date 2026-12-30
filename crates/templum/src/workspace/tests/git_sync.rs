@@ -120,10 +120,7 @@ fn without_a_remote_publish_says_so(cx: &mut TestAppContext) {
         .unwrap();
     settle(handle, cx);
     assert_eq!(notification_count(handle, cx), 1);
-    assert_eq!(
-        told_so_far(),
-        ["No remote: add one to publish this branch."]
-    );
+    assert_eq!(told_so_far(), ["没有远程仓库：请添加一个以发布此分支。"]);
     git_of(&ws, cx, |g| assert_eq!(g.status.upstream, None));
 }
 
@@ -139,10 +136,7 @@ fn a_gone_upstream_offers_publish_not_sync(cx: &mut TestAppContext) {
     open_git(handle, &ws, cx, repo.path());
     git_of(&ws, cx, |g| {
         assert!(g.status.gone);
-        assert_eq!(
-            crate::git_block::words::server_state(&g.status).0,
-            "not published"
-        );
+        assert_eq!(crate::git_block::words::server_state(&g.status).0, "未发布");
     });
     cx.update_window(handle, |_, window, cx| window.click("git-sync", cx))
         .unwrap();

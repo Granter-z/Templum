@@ -586,7 +586,7 @@ mod tests {
             (
                 kind_of(idle, "claude"),
                 None,
-                "当 任意 Claude Code 完成当前轮次时",
+                "当任意 Claude Code 完成当前轮次时",
             ),
             (
                 agent(idle, &["abc12", "k9x1d"], false),

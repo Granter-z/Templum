@@ -139,7 +139,7 @@ impl Workspace {
                 if !state.ignored.is_empty() {
                     refused.push_str(&format!(
                         " Removing it also deletes files git ignores: {}.",
-                        listed(&state.ignored)
+                        listed_en(&state.ignored)
                     ));
                 }
                 refused
@@ -147,7 +147,7 @@ impl Workspace {
                 format!(
                     "{name} has files git ignores, which removing it deletes: {}. discard: true \
                      deletes them.",
-                    listed(&state.ignored)
+                    listed_en(&state.ignored)
                 )
             };
             return Outcome::Now(Reply::err(refused));
@@ -190,12 +190,22 @@ impl Workspace {
     }
 }
 
-/// `files` for a sentence: the first few, then how many more.
+/// `files` for a sentence: the first few, then how many more (Chinese UI approval prompts).
 pub(super) fn listed(files: &[String]) -> String {
     const SHOWN: usize = 5;
     let mut said = files[..files.len().min(SHOWN)].join(", ");
     if files.len() > SHOWN {
         said.push_str(&format!(" 等其余 {} 个", files.len() - SHOWN));
+    }
+    said
+}
+
+/// `files` for an English MCP reply: the first few, then how many more.
+fn listed_en(files: &[String]) -> String {
+    const SHOWN: usize = 5;
+    let mut said = files[..files.len().min(SHOWN)].join(", ");
+    if files.len() > SHOWN {
+        said.push_str(&format!(" and {} more", files.len() - SHOWN));
     }
     said
 }
@@ -227,7 +237,7 @@ fn merge_refusal(
     } else if !state.overwrites.is_empty() {
         Some(format!(
             "The merge would overwrite {}, ignored in {}: move it first.",
-            listed(&state.overwrites),
+            listed_en(&state.overwrites),
             repo.root.display()
         ))
     } else {

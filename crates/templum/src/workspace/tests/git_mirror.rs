@@ -298,7 +298,7 @@ fn the_popup_on_a_remote_opens_on_the_focused_terminal_s_folder_then_another_the
             ws.said
                 .last()
                 .unwrap()
-                .starts_with("No folder to open Git in on ")
+                .ends_with("上没有可打开 Git 的文件夹。")
         );
         assert!(ws.calls.is_empty());
     });
@@ -441,7 +441,7 @@ fn a_popup_on_a_remote_that_isnt_live_polls_nothing(cx: &mut TestAppContext) {
     });
     assert!(waiting(&ws, cx).is_empty());
     git_state(&ws, cx, |g| {
-        assert_eq!(g.error.as_deref(), Some("Not connected."))
+        assert_eq!(g.error.as_deref(), Some("未连接。"))
     });
 }
 
@@ -455,7 +455,7 @@ fn a_malformed_answer_from_home_is_told_and_frees_the_popup(cx: &mut TestAppCont
             g.error
                 .as_deref()
                 .unwrap_or_default()
-                .starts_with("git: The answer couldn't be read"),
+                .starts_with("git: 无法读取响应"),
             "{:?}",
             g.error
         );
@@ -713,7 +713,7 @@ fn an_act_on_a_remote_that_isnt_live_says_not_connected_and_sends_nothing(cx: &m
     assert!(waiting(&ws, cx).is_empty());
     ws.read_with(cx, |ws, _| {
         let said: Vec<_> = ws.said.iter().rev().take(3).collect();
-        assert!(said.iter().all(|s| *s == "Not connected."), "{said:?}");
+        assert!(said.iter().all(|s| *s == "未连接。"), "{said:?}");
     });
     git_state(&ws, cx, |g| {
         assert_eq!(g.acting, 0);
@@ -965,7 +965,7 @@ fn a_control_share_reaches_no_full_operation(cx: &mut TestAppContext) {
         assert_eq!(said.len(), 6, "{said:?}");
         assert!(
             said.iter()
-                .all(|s| s.starts_with("Needs a Full share: share again on ")),
+                .all(|s| s.starts_with("需要完全控制共享权限：请在 ")),
             "{said:?}"
         );
     });
@@ -1516,10 +1516,7 @@ fn a_malformed_answer_that_quotes_a_huge_string_is_told_in_a_short_line(cx: &mut
     reply(handle, &ws, cx, json!({"status": "x".repeat(1_000_000)}));
     git_state(&ws, cx, |g| {
         let error = g.error.as_deref().unwrap_or_default();
-        assert!(
-            error.starts_with("git: The answer couldn't be read"),
-            "{error}"
-        );
+        assert!(error.starts_with("git: 无法读取响应"), "{error}");
         assert!(error.chars().count() <= 300, "{} characters", error.len());
     });
 }
@@ -1535,7 +1532,7 @@ fn a_root_with_control_characters_is_refused_not_altered(cx: &mut TestAppContext
         json!({"root": "/home/ada/\u{1b}[31mapp", "main_tree": null}),
     );
     git_state(&ws, cx, |g| {
-        assert!(matches!(&g.found, Found::Refused(why) if why.contains("can't show")));
+        assert!(matches!(&g.found, Found::Refused(why) if why.contains("无法在此电脑上显示")));
     });
     assert!(
         waiting(&ws, cx).is_empty(),
@@ -1608,7 +1605,7 @@ fn a_find_the_rule_refuses_says_so_and_asks_again_when_told(cx: &mut TestAppCont
         ws.set_home_git_folder("/home/ada/other".into(), window, cx)
     });
     git_state(&ws, cx, |g| {
-        assert!(matches!(&g.found, Found::Refused(why) if why == "Not connected."));
+        assert!(matches!(&g.found, Found::Refused(why) if why == "未连接。"));
     });
     assert!(waiting(&ws, cx).is_empty());
     go_live(&ws, &mut *cx, Scope::Control);

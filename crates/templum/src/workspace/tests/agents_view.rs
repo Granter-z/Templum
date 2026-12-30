@@ -45,19 +45,19 @@ fn doing(ws: &Entity<Workspace>, cx: &mut TestAppContext, id: BlockId) -> Doing 
 
 #[test]
 fn a_states_words() {
-    assert_eq!(Doing::NeedsYou("Allow Bash?".into()).label(), "Needs you");
-    assert_eq!(Doing::Working(0).label(), "Working");
-    assert_eq!(Doing::Working(1).label(), "Working · 1 subagent");
-    assert_eq!(Doing::Working(2).label(), "Working · 2 subagents");
-    assert_eq!(Doing::AwaitsSubagents(1).label(), "Waiting for 1 subagent");
-    assert_eq!(Doing::AwaitsSubagents(3).label(), "Waiting for 3 subagents");
+    assert_eq!(Doing::NeedsYou("Allow Bash?".into()).label(), "需要你处理");
+    assert_eq!(Doing::Working(0).label(), "工作中");
+    assert_eq!(Doing::Working(1).label(), "工作中 · 1 个子智能体");
+    assert_eq!(Doing::Working(2).label(), "工作中 · 2 个子智能体");
+    assert_eq!(Doing::AwaitsSubagents(1).label(), "等待 1 个子智能体");
+    assert_eq!(Doing::AwaitsSubagents(3).label(), "等待 3 个子智能体");
     assert_eq!(
         (
             Doing::Done.label(),
             Doing::Idle.label(),
             Doing::Starting.label()
         ),
-        ("Done".into(), "Idle".into(), "Starting".into())
+        ("完成".into(), "空闲".into(), "启动中".into())
     );
     assert!(Show::Working.shows(&Doing::AwaitsSubagents(1)) && Show::Idle.shows(&Doing::Starting));
     assert!(!Show::Done.shows(&Doing::Idle));
@@ -555,7 +555,7 @@ fn rows_list_every_running_agent_but_stopped_ones_and_subagents(cx: &mut TestApp
         want.sort_unstable();
         assert_eq!(listed, want);
         let row = rows.iter().find(|r| r.terminal == x).unwrap();
-        assert_eq!(row.space_name, "Workspace 2");
+        assert_eq!(row.space_name, "工作区 2");
     });
 }
 
@@ -1069,25 +1069,28 @@ fn only_the_rows_in_view_are_drawn(cx: &mut TestAppContext) {
 #[test]
 fn a_group_header_counts_who_needs_you() {
     assert_eq!(header_text("Templum", 0), "Templum");
-    assert_eq!(header_text("Templum", 1), "Templum · 1 needs you");
-    assert_eq!(header_text("Templum", 2), "Templum · 2 need you");
+    assert_eq!(header_text("Templum", 1), "Templum · 1 个等待处理");
+    assert_eq!(header_text("Templum", 2), "Templum · 2 个等待处理");
 }
 
 #[test]
 fn the_empty_list_says_whether_an_agent_runs() {
-    assert_eq!(empty_words(0), "No agent is running");
-    assert_eq!(empty_words(3), "No agent matches");
+    assert_eq!(empty_words(0), "没有运行中的智能体");
+    assert_eq!(empty_words(3), "没有匹配的智能体");
 }
 
 #[test]
 fn the_details_say_since_when_and_who_handed_the_task() {
-    assert_eq!(held_words(Duration::from_secs(20)), "just now");
-    assert_eq!(held_words(Duration::from_secs(12 * 60)), "for 12m");
+    assert_eq!(held_words(Duration::from_secs(20)), "刚刚");
+    assert_eq!(held_words(Duration::from_secs(12 * 60)), "已持续 12分钟");
     assert_eq!(
         handed_words(Some("t7"), Some("Codex · Main"), Duration::ZERO),
-        "t7, from Codex · Main, just now"
+        "t7，来自 Codex · Main，刚刚"
     );
-    assert_eq!(handed_words(None, None, Duration::from_secs(120)), "2m ago");
+    assert_eq!(
+        handed_words(None, None, Duration::from_secs(120)),
+        "2分钟前"
+    );
 }
 
 #[test]

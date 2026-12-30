@@ -361,7 +361,7 @@ fn with_a_conflict_commit_never_takes_every_change(cx: &mut TestAppContext) {
     // `git add --all` would mark the conflict resolved.
     git_of(&ws, cx, |g| {
         assert!(!g.commit_all());
-        assert_eq!(g.commit_label(), "Commit");
+        assert_eq!(g.commit_label(), "提交");
     });
 }
 
@@ -384,7 +384,7 @@ fn a_file_staged_in_part_shows_a_dash_and_its_box_stages_the_rest(cx: &mut TestA
         assert_eq!(Check::of(g.status.files()[0]), Check::Partial);
         assert_eq!(
             g.commit_label(),
-            "Commit (1 file)",
+            "提交 (1 个文件)",
             "a file checked in part counts"
         );
     });
@@ -419,7 +419,5 @@ fn the_commit_button_counts_the_files_checked(cx: &mut TestAppContext) {
     git_run(repo.path(), &["add", "a.txt", "b.txt"]);
     let (handle, ws) = open(cx);
     open_git(handle, &ws, cx, repo.path());
-    git_of(&ws, cx, |g| {
-        assert_eq!(g.commit_label(), "Commit (2 files)")
-    });
+    git_of(&ws, cx, |g| assert_eq!(g.commit_label(), "提交 (2 个文件)"));
 }

@@ -129,7 +129,7 @@ fn a_task_ends_with_the_turn_after_its_subagents_reports(cx: &mut TestAppContext
     );
     assert_eq!(
         dot(&ws, cx, theirs).as_deref(),
-        Some("Working: 2 subagents")
+        Some("工作中：2 个子智能体")
     );
     let listed = ws.read_with(cx, |ws, _| {
         super::super::bus::agent_state(&ws.space, theirs)
@@ -143,7 +143,10 @@ fn a_task_ends_with_the_turn_after_its_subagents_reports(cx: &mut TestAppContext
     );
     hook(handle, &ws, cx, &worker, stopped("a1", &["a2"]));
     hook(handle, &ws, cx, &worker, report("a1"));
-    assert_eq!(dot(&ws, cx, theirs).as_deref(), Some("Working: 1 subagent"));
+    assert_eq!(
+        dot(&ws, cx, theirs).as_deref(),
+        Some("工作中：1 个子智能体")
+    );
     // The other stops during the turn that takes the first's report, which ends before its own.
     hook(handle, &ws, cx, &worker, stopped("a2", &[]));
     hook(
@@ -154,7 +157,7 @@ fn a_task_ends_with_the_turn_after_its_subagents_reports(cx: &mut TestAppContext
         stop("Waiting for the other.", &[]),
     );
     assert!(answers.try_recv().is_err(), "a report is still to come");
-    assert_eq!(dot(&ws, cx, theirs).as_deref(), Some("Working"));
+    assert_eq!(dot(&ws, cx, theirs).as_deref(), Some("工作中"));
     hook(handle, &ws, cx, &worker, report("a2"));
     after(cx, 6_000);
     if let Ok(early) = answers.try_recv() {
@@ -286,7 +289,7 @@ fn a_task_isnt_held_by_subagents_started_before_it(cx: &mut TestAppContext) {
     assert_eq!(answered(&answers), (false, "Review: ok".to_string()));
     assert_eq!(
         dot(&ws, cx, theirs).as_deref(),
-        Some("Working: 1 subagent"),
+        Some("工作中：1 个子智能体"),
         "it still awaits the earlier one"
     );
 }
@@ -333,7 +336,7 @@ fn a_subagents_dialog_stays_until_its_own_tool_ends(cx: &mut TestAppContext) {
     let asks = json!({ "hook_event_name": "PermissionRequest", "tool_name": "Bash",
         "agent_id": "a1", "agent_type": "Explore" });
     hook(handle, &ws, cx, &worker, asks);
-    let waiting = Some("Waiting for you: Allow Bash?".to_string());
+    let waiting = Some("等待你的回复：Allow Bash?".to_string());
     assert_eq!(dot(&ws, cx, theirs), waiting);
     hook(handle, &ws, cx, &worker, tool(Some("a2")));
     assert_eq!(dot(&ws, cx, theirs), waiting, "another subagent's tool");
@@ -342,7 +345,7 @@ fn a_subagents_dialog_stays_until_its_own_tool_ends(cx: &mut TestAppContext) {
     hook(handle, &ws, cx, &worker, tool(Some("a1")));
     assert_eq!(
         dot(&ws, cx, theirs).as_deref(),
-        Some("Working: 2 subagents")
+        Some("工作中：2 个子智能体")
     );
 }
 
@@ -362,12 +365,12 @@ fn a_gone_subagents_dialog_doesnt_keep_its_parent_waiting(cx: &mut TestAppContex
             "agent_type": "Explore" })
     };
     hook(handle, &ws, cx, &worker, asks("a1"));
-    let waiting = Some("Waiting for you: Allow Bash?".to_string());
+    let waiting = Some("等待你的回复：Allow Bash?".to_string());
     assert_eq!(dot(&ws, cx, theirs), waiting);
     hook(handle, &ws, cx, &worker, stop("Started two.", &["a2"]));
     assert_eq!(
         dot(&ws, cx, theirs).as_deref(),
-        Some("Working: 1 subagent"),
+        Some("工作中：1 个子智能体"),
         "a1 is gone, and its dialog with it"
     );
     hook(handle, &ws, cx, &worker, asks("a2"));
@@ -375,7 +378,7 @@ fn a_gone_subagents_dialog_doesnt_keep_its_parent_waiting(cx: &mut TestAppContex
     hook(handle, &ws, cx, &worker, report("a2"));
     assert_eq!(
         dot(&ws, cx, theirs).as_deref(),
-        Some("Working"),
+        Some("工作中"),
         "its report taken"
     );
 }
@@ -517,10 +520,7 @@ fn a_subagents_block_shows_its_transcript_as_it_grows(cx: &mut TestAppContext) {
         assert!(term.shells().is_empty());
     });
     let (text, title) = shown(cx);
-    assert!(
-        text.starts_with("A subagent of Claude Code, read-only"),
-        "{text}"
-    );
+    assert!(text.starts_with("Claude Code 的子智能体（只读）"), "{text}");
     assert_eq!(title, "Explore");
     let file = dir
         .path()
@@ -659,10 +659,10 @@ fn a_finished_subagent_closes_a_minute_later_unless_read(cx: &mut TestAppContext
     hook(handle, &ws, cx, &worker, started("a2", "Plan"));
     let opened = followers(&ws, cx, &worker);
     let (first, second) = (opened[0].0, opened[1].0);
-    assert_eq!(dot(&ws, cx, first).as_deref(), Some("Working"));
+    assert_eq!(dot(&ws, cx, first).as_deref(), Some("运行中"));
     hook(handle, &ws, cx, &worker, stopped("a1", &["a2"]));
     hook(handle, &ws, cx, &worker, stopped("a2", &[]));
-    assert_eq!(dot(&ws, cx, first).as_deref(), Some("Done"));
+    assert_eq!(dot(&ws, cx, first).as_deref(), Some("已完成"));
     // The person reads the second.
     cx.update_window(handle, |_, window, cx| {
         ws.update(cx, |ws, cx| ws.focus_block(second, window, cx))
@@ -732,10 +732,10 @@ fn a_subagents_block_says_where_its_dialog_is(cx: &mut TestAppContext) {
     hook(handle, &ws, cx, &worker, asks);
     assert_eq!(
         dot(&ws, cx, block).as_deref(),
-        Some("Waiting for you: Allow Bash? Answer in its Claude Code.")
+        Some("等待你的回复：Allow Bash? 请在对应的 Claude Code 中回复。")
     );
     hook(handle, &ws, cx, &worker, tool(Some("a1")));
-    assert_eq!(dot(&ws, cx, block).as_deref(), Some("Working"));
+    assert_eq!(dot(&ws, cx, block).as_deref(), Some("运行中"));
 }
 
 /// Closing the parent closes its subagents' blocks; its session ending finishes them.
@@ -749,7 +749,7 @@ fn a_subagents_block_goes_with_its_parent(cx: &mut TestAppContext) {
     let end = json!({ "hook_event_name": "SessionEnd", "reason": "other" });
     hook(handle, &ws, cx, &asker, end);
     let mine_left = followers(&ws, cx, &asker)[0].0;
-    assert_eq!(dot(&ws, cx, mine_left).as_deref(), Some("Done"));
+    assert_eq!(dot(&ws, cx, mine_left).as_deref(), Some("已完成"));
     cx.update_window(handle, |_, window, cx| {
         ws.update(cx, |ws, cx| ws.remove_block(theirs, window, cx))
     })

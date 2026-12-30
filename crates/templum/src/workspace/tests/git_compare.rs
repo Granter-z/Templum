@@ -130,7 +130,7 @@ fn compare_shows_what_a_branch_has_and_narrows_to_one_commit(cx: &mut TestAppCon
         let c = g.compare.as_ref().unwrap();
         assert_eq!((c.branch.as_str(), c.base.as_str()), ("feature", "main"));
         assert_eq!(c.commits.len(), 2);
-        assert_eq!(g.diff().title(), "feature vs main · 2 commits · 2 files");
+        assert_eq!(g.diff().title(), "feature 对比 main · 2 个提交 · 2 个文件");
     });
     assert_eq!(shown_paths(&ws, cx), ["f0.txt", "f1.txt"]);
     // The newest commit alone (f1.txt), then all of them again.

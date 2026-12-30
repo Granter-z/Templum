@@ -720,8 +720,8 @@ fn deleting_the_person_s_card_asks_and_its_own_doesnt(cx: &mut TestAppContext) {
     assert!(answers.try_recv().is_err(), "it waits for the person");
     let asks = waiting(&ws, cx);
     assert_eq!(asks.len(), 1);
-    assert_eq!(asks[0].0, format!("Delete card {card} \"New card\""));
-    assert_eq!(asks[0].1, "On board \"Board 1\", in To do.");
+    assert_eq!(asks[0].0, format!("删除卡片 {card} \"New card\""));
+    assert_eq!(asks[0].1, "位于看板 \"Board 1\"，To do 列。");
     ws.read_with(cx, |ws, _| assert!(ws.boards.card(board, card).is_some()));
     let (_, said) = control(
         handle,
@@ -800,8 +800,8 @@ fn deleting_a_board_or_a_column_with_the_person_s_cards_asks(cx: &mut TestAppCon
     assert_eq!(
         waiting(&ws, cx),
         [(
-            "Delete board \"Board 1\"".to_string(),
-            "Its 2 cards are deleted too.".to_string()
+            "删除看板 \"Board 1\"".to_string(),
+            "其中的 2 张卡片也将被删除。".to_string()
         )]
     );
     let todo = ws.read_with(cx, |ws, _| ws.boards.board(board).unwrap().columns[0].id);
@@ -816,7 +816,7 @@ fn deleting_a_board_or_a_column_with_the_person_s_cards_asks(cx: &mut TestAppCon
     assert!(answers.try_recv().is_err());
     assert_eq!(
         waiting(&ws, cx)[1].0,
-        "Delete column \"To do\" of \"Board 1\""
+        "删除看板 \"Board 1\" 中的列 \"To do\""
     );
     ws.read_with(cx, |ws, _| assert!(ws.boards.board(board).is_some()));
     // A board no kanban shows asks the same; an empty one of the person's goes at once.

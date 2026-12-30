@@ -123,7 +123,7 @@ fn in_the_background_a_bell_is_a_system_notification_unless_turned_off(cx: &mut 
     let shown = cx.shown_system_notifications();
     assert_eq!(shown.len(), 1, "{shown:?}");
     assert_eq!(shown[0].title.as_ref(), "cat");
-    assert_eq!(shown[0].body.as_ref(), "Needs your attention");
+    assert_eq!(shown[0].body.as_ref(), "需要你的注意");
     bell(3, cx);
     assert_eq!(
         cx.shown_system_notifications().len(),

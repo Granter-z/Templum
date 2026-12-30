@@ -26,9 +26,9 @@ jobs:
           - { os: macos-latest, target: aarch64-apple-darwin, formats: dmg }
           - { os: macos-latest, target: x86_64-apple-darwin, formats: dmg }
           # Oldest supported Ubuntu runners: older glibc means the binaries run on more distros.
-          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, formats: "deb,appimage,pacman" }
-          # No pacman here: its PKGBUILD has a fixed name, which the x86_64 one already takes.
-          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, formats: "deb,appimage" }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, formats: "deb" }
+          # Only .deb packages are published for Linux (plus the .tar.gz portable build for install.sh).
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu, formats: "deb" }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, formats: "nsis,wix" }
     runs-on: ${{ matrix.os }}
     steps:
@@ -73,9 +73,7 @@ jobs:
             dist/*.exe
             dist/*.msi
             dist/*.deb
-            dist/*.AppImage
             dist/*.tar.gz
-            dist/PKGBUILD
           if-no-files-found: error
 
   release:
@@ -101,7 +99,7 @@ jobs:
           flags=(--notes-file notes.md)
           [[ $version == *-* ]] && flags+=(--prerelease)
           if grep -q '[^[:space:]]' changes.md; then
-            printf "\n## What's new\n" >> notes.md
+            printf "\n## 更新内容\n" >> notes.md
             cat changes.md >> notes.md
           else
             flags+=(--generate-notes)

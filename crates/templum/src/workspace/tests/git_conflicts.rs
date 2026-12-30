@@ -271,8 +271,7 @@ fn a_whole_file_choice_whose_copy_fails_changes_nothing(cx: &mut TestAppContext)
     assert_eq!(notification_count(handle, cx), 1);
     let told = told_so_far();
     assert!(
-        told.len() == 1
-            && told[0].starts_with("Couldn't keep a copy of the file, so nothing was changed: "),
+        told.len() == 1 && told[0].starts_with("无法保留文件副本，因此未做任何更改："),
         "{told:?}"
     );
 }

@@ -1360,7 +1360,7 @@ fn dismiss_and_allow(cx: &mut TestAppContext) {
     let request = state(handle, &ws, cx, &token).requests.remove(0);
     assert_eq!(
         (request.kind.as_str(), request.buttons.clone()),
-        ("connect", Some(["Allow".to_string(), "Deny".to_string()]))
+        ("connect", Some(["允许".to_string(), "拒绝".to_string()]))
     );
     let line = answer_request(
         handle,
@@ -1490,7 +1490,7 @@ fn automations_from_the_api(cx: &mut TestAppContext) {
         "save_automation",
         json!({ "automation": blank }),
     );
-    assert_eq!(line["error"]["message"], "Write the text.");
+    assert_eq!(line["error"]["message"], "请填写通知内容。");
     let line = tool(
         handle,
         &ws,
@@ -2649,7 +2649,7 @@ fn a_limited_tokens_rule_keeps_its_folder_as_the_real_path_and_inside(cx: &mut T
             json!({ "automation": 2 }),
         );
         let (_, said) = said(&line);
-        assert!(said.contains("Target missing"), "{said}");
+        assert!(said.contains("缺少目标"), "{said}");
         ws.read_with(cx, |ws, _| {
             let last = ws.automations.get(2).unwrap().last.clone().unwrap();
             assert_eq!(last.went, crate::automations::Went::Skipped);
@@ -2892,10 +2892,7 @@ fn the_automations_of_a_revoked_or_expired_token_are_turned_off(cx: &mut TestApp
         [false, true, true, true]
     );
     ws.read_with(cx, |ws, _| {
-        assert_eq!(
-            ws.api.said,
-            ["Automation R0, saved by token 'phone', was turned off."]
-        );
+        assert_eq!(ws.api.said, ["由令牌“phone”保存的自动化“R0”已关闭。"]);
         assert!(
             !ws.api
                 .store
@@ -2956,10 +2953,7 @@ fn a_revoked_tokens_rule_doesnt_run_before_the_sweep_turns_it_off(cx: &mut TestA
     ws.update(cx, |ws, _| {
         ws.api.store.as_mut().unwrap().revoke(token.id);
     });
-    assert_eq!(
-        target(cx),
-        Err("Target missing: its token was revoked".to_string())
-    );
+    assert_eq!(target(cx), Err("缺少目标：其令牌已被吊销".to_string()));
     // The person's own edit makes it theirs again.
     ws.update(cx, |ws, _| ws.api_unconfine(rule));
     assert_eq!(target(cx), Ok(()));
@@ -2976,10 +2970,7 @@ fn a_rule_the_token_turned_off_is_told_of_when_it_is_revoked(cx: &mut TestAppCon
     ws.update(cx, |ws, cx| ws.revoke_token(token.id, cx));
     assert!(!rule_on(&ws, cx, rule), "it stays off");
     ws.read_with(cx, |ws, _| {
-        assert_eq!(
-            ws.api.said,
-            ["Automation R, saved by token 'phone', stays off."]
-        );
+        assert_eq!(ws.api.said, ["由令牌“phone”保存的自动化“R”保持关闭。"]);
         assert!(ws.api.store.as_ref().unwrap().saved_by.is_empty());
     });
 }
@@ -3868,7 +3859,7 @@ fn a_share_answers_its_code_once(cx: &mut TestAppContext) {
     );
     assert_eq!(
         said(&line),
-        (true, "Give Directly's address as host:port.".into())
+        (true, "请以 主机:端口 的格式填写直连地址。".into())
     );
     // A code that can't be made is this address's fault, said in home's words (not the mirror's).
     for (way, address) in [("pinned", "a b:1"), ("public", "https://")] {
@@ -3882,7 +3873,7 @@ fn a_share_answers_its_code_once(cx: &mut TestAppContext) {
         );
         assert_eq!(
             said(&line),
-            (true, "Templum can't make a code for this address.".into()),
+            (true, "Templum 无法为此地址生成连接码。".into()),
             "{address}"
         );
     }
@@ -4081,10 +4072,7 @@ fn the_sharing_rows_say_who_mirrors_and_when(cx: &mut TestAppContext) {
             "",
             now
         ),
-        (
-            "Full · expires in 29 days".to_string(),
-            "never used".to_string()
-        )
+        ("Full · 29 天后过期".to_string(), "从未使用".to_string())
     );
     assert_eq!(
         sharing_words(
@@ -4098,7 +4086,7 @@ fn the_sharing_rows_say_who_mirrors_and_when(cx: &mut TestAppContext) {
             now
         )
         .1,
-        "mirrored now from 203.0.113.7",
+        "正在由 203.0.113.7 镜像",
         "the stream's address, not the last call's"
     );
     assert_eq!(
@@ -4113,8 +4101,8 @@ fn the_sharing_rows_say_who_mirrors_and_when(cx: &mut TestAppContext) {
             now
         ),
         (
-            "Control · never expires".to_string(),
-            "last used 3 h ago from 203.0.113.7".to_string()
+            "Control · 永不过期".to_string(),
+            "3 小时前由 203.0.113.7 使用".to_string()
         )
     );
     assert_eq!(
@@ -4124,7 +4112,7 @@ fn the_sharing_rows_say_who_mirrors_and_when(cx: &mut TestAppContext) {
             now
         )
         .0,
-        "Full · expired 2 days ago"
+        "Full · 已过期 2 天"
     );
 }
 
@@ -4416,7 +4404,7 @@ fn a_share_of_a_deleted_workspace_sees_nothing_and_can_still_be_revoked(cx: &mut
     let names = std::collections::HashMap::new();
     assert_eq!(
         crate::settings::api::share_line(&kept, &names).as_deref(),
-        Some("share of a deleted workspace")
+        Some("共享自已删除的工作区")
     );
     let line = tool(handle, &ws, cx, &kept, "revoke_share", json!({}));
     assert_eq!(said(&line), (false, format!("Revoked {share}.")));

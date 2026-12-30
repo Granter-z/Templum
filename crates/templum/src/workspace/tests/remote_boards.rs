@@ -633,7 +633,7 @@ fn an_older_home_takes_the_card_at_its_column_s_end_and_dims_what_it_lacks(
     let said = said(&ws, cx);
     let said = said.last().map(String::as_str).unwrap_or_default();
     assert!(
-        said.ends_with("'s Templum is older: update it to do this from here."),
+        said.ends_with(" 上的 Templum 版本较旧：请更新后再从这里操作。"),
         "{said}"
     );
 }
@@ -660,7 +660,7 @@ fn send_to_on_a_remote_card_lists_its_terminals_and_pastes_there(cx: &mut TestAp
     let why = ws.read_with(cx, |ws, _| ws.why_not(Deed::Type));
     assert!(
         why.as_deref()
-            .is_some_and(|w| w.starts_with("Needs a Full share: share again on ")),
+            .is_some_and(|w| w.starts_with("需要完全控制共享权限：请在 ")),
         "{why:?}"
     );
     let ok = cx
@@ -698,7 +698,7 @@ fn on_a_mirror_ctrl_z_after_a_card_act_stops_at_the_mark(cx: &mut TestAppContext
         );
         let said = ws.said.last().map(String::as_str).unwrap_or_default();
         assert!(
-            said.starts_with("On a mirror, Ctrl+Z undoes moves only: undo the rest on "),
+            said.starts_with("在镜像中，Ctrl+Z 仅可撤销移动操作：请在 "),
             "{said}"
         );
     });
@@ -1106,7 +1106,7 @@ fn done_needing_what_an_older_home_lacks_says_so_and_the_dialog_stays(cx: &mut T
     let said = said(&ws, cx);
     assert!(
         said.last()
-            .is_some_and(|s| s.ends_with("'s Templum is older: update it to do this from here.")),
+            .is_some_and(|s| s.ends_with(" 上的 Templum 版本较旧：请更新后再从这里操作。")),
         "{said:?}"
     );
 }

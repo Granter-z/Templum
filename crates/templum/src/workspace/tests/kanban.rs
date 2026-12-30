@@ -1140,7 +1140,7 @@ fn a_card_shows_its_id_always_and_its_priority_and_checklist_when_it_has_them(
     ws.read_with(cx, |ws, cx| {
         let uid = ws.space.uids[&terminal].clone();
         let label = |a: Assignee| crate::kanban::assignee_label(ws, &ws.space.id, &a, cx);
-        assert_eq!(label(Assignee::Agent("codex".into())), "Any Codex");
+        assert_eq!(label(Assignee::Agent("codex".into())), "任意 Codex");
         assert_eq!(
             label(Assignee::Block("zzzzz".into())),
             "zzzzz",

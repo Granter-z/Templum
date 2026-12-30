@@ -51,7 +51,7 @@ fn a_discard_keeps_a_copy_and_undo_puts_it_back(cx: &mut TestAppContext) {
     );
     let k = kept(&ws, cx);
     assert_eq!(k.len(), 1);
-    assert_eq!(k[0].what, "Discarded a.txt");
+    assert_eq!(k[0].what, "已丢弃 a.txt");
     cx.update_window(handle, |_, window, cx| window.click("git-undo", cx))
         .unwrap();
     settle(handle, cx);
@@ -159,8 +159,8 @@ fn past_the_cap_a_discard_keeps_nothing(cx: &mut TestAppContext) {
     let asked = told_so_far();
     assert!(
         asked.len() == 1
-            && asked[0].contains(" Too much to keep a copy: ")
-            && asked[0].ends_with(". This can't be undone."),
+            && asked[0].contains("内容过多，无法保留副本：")
+            && asked[0].ends_with("此操作无法撤销。"),
         "says no copy is kept: {asked:?}"
     );
     cx.update_window(handle, |_, window, cx| {

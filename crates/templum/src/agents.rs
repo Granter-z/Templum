@@ -1286,7 +1286,7 @@ mod tests {
             shell: None,
         };
         let problem = draft.problem("claude4", &agents, None).unwrap();
-        assert!(problem.contains("shares it back"), "{problem}");
+        assert!(problem.contains("形成了循环共享"), "{problem}");
         let fine = AccountDraft {
             share: BTreeMap::new(),
             ..draft

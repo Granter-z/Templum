@@ -81,7 +81,7 @@ fn a_taken_shortcut_keeps_recording(cx: &mut TestAppContext) {
         };
         assert_eq!(
             ws.key_note.as_deref(),
-            Some(format!("{shortcut} is already New terminal").as_str())
+            Some(format!("{shortcut} 已被“新建终端”占用").as_str())
         );
         assert_eq!(ws.space.canvas.blocks().len(), 1, "no shortcut ran");
         assert!(ws.config.keys.copy.is_none(), "nothing changed");

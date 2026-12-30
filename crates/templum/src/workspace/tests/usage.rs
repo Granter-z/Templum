@@ -361,9 +361,13 @@ fn a_limit_near_its_end_is_told_once(cx: &mut TestAppContext) {
     assert_eq!(shown.len(), 1, "{shown:?}");
     assert_eq!(
         shown[0].title.as_ref(),
-        "Claude Code: 92% of the 5-hour limit used"
+        "Claude Code：已使用 5 小时 限额的 92%"
     );
-    assert!(shown[0].body.starts_with("Resets "), "{:?}", shown[0].body);
+    assert!(
+        shown[0].body.starts_with("重置时间："),
+        "{:?}",
+        shown[0].body
+    );
     assert_eq!(ws.read_with(cx, |ws, _| ws.limits.clone()), limits);
 }
 
@@ -950,9 +954,9 @@ fn gemini_cli_links_the_extension_or_says_why_not() {
         "the extension is written first"
     );
     let why = gemini_run(Some("false".into()), data.path(), false, None).unwrap_err();
-    assert!(why.starts_with("Gemini CLI failed"), "{why}");
+    assert!(why.starts_with("Gemini CLI 执行失败"), "{why}");
     let why = gemini_run(None, data.path(), true, None).unwrap_err();
-    assert!(why.contains("didn't find Gemini CLI"), "{why}");
+    assert!(why.contains("Gemini CLI"), "{why}");
 }
 
 /// A Gemini CLI opened without Templum's extension says so once per run, never on a restore

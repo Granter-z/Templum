@@ -265,13 +265,9 @@ fn a_change_of_both_in_one_place_keeps_both_texts(cx: &mut TestAppContext) {
     // The editor is read-only while the copy is made, and a key says why.
     press_key(handle, &ws, cx, n1, "q");
     assert_eq!(value(&editor, cx), "first\nseMINEcond");
-    assert_eq!(told(&ws, cx, "Keeping your version as a new note on "), 1);
+    assert_eq!(told(&ws, cx, "正在将你的版本保存为 "), 1);
     press_key(handle, &ws, cx, n1, "q");
-    assert_eq!(
-        told(&ws, cx, "Keeping your version as a new note on "),
-        1,
-        "once"
-    );
+    assert_eq!(told(&ws, cx, "正在将你的版本保存为 "), 1, "once");
     answer(handle, &ws, cx, 0, ok());
     assert_eq!(
         value(&editor, cx),
@@ -285,7 +281,7 @@ fn a_change_of_both_in_one_place_keeps_both_texts(cx: &mut TestAppContext) {
             &ws,
             cx,
             &format!(
-                "{computer} changed \"Plan\" while you typed: your version is the new note \"Plan (Another computer)\" beside it."
+                "{computer} 在你输入期间修改了“Plan”：你的版本已作为新笔记“Plan (Another computer)”保存在旁边。"
             )
         ),
         1
@@ -315,7 +311,7 @@ fn a_change_of_both_in_one_place_keeps_both_texts(cx: &mut TestAppContext) {
         assert!(remote_of(ws).note_unsaved(7, Instant::now()))
     });
     // A key says why, once, and types nothing.
-    let stuck = "Your version of \"Plan\" couldn't be kept on ";
+    let stuck = "无法在 ";
     press_key(handle, &ws, cx, n1, "q");
     press_key(handle, &ws, cx, n1, "q");
     assert_eq!(told(&ws, cx, stuck), 1, "once");
@@ -444,7 +440,7 @@ fn a_note_closed_at_home_while_typing_becomes_a_new_note(cx: &mut TestAppContext
     );
     answer(handle, &ws, cx, 0, ok());
     assert_eq!(edits(&ws, cx), 0);
-    assert_eq!(told(&ws, cx, "\"Ideas\" isn't open on "), 1);
+    assert_eq!(told(&ws, cx, "“Ideas”在 "), 1);
     // Its block gone too: a new note block where it was.
     let (handle, ws, _dir) = live_content(cx);
     let n1 = viewer(&ws, cx, "n1");
@@ -466,13 +462,13 @@ fn a_note_closed_at_home_while_typing_becomes_a_new_note(cx: &mut TestAppContext
     // add_block has no name: home names the note by its first line, and the sentence doesn't
     // name one that doesn't exist.
     answer(handle, &ws, cx, 0, ok());
-    assert_eq!(told(&ws, cx, "\"Ideas\" isn't open on "), 1);
+    assert_eq!(told(&ws, cx, "“Ideas”在 "), 1);
     assert_eq!(told(&ws, cx, "\"Ideas (Another"), 0);
     ws.read_with(cx, |ws, _| {
         assert!(
             ws.said
                 .iter()
-                .any(|s| s.ends_with("your version is a new note where it was."))
+                .any(|s| s.ends_with("你的版本已保存为原位置的新笔记。"))
         )
     });
 }
@@ -490,9 +486,9 @@ fn a_cut_note_is_read_only_and_nothing_past_256_kib_is_sent(cx: &mut TestAppCont
     apply_live(handle, &ws, cx, cut);
     let editor = note_editor(&ws, cx, n1, 1);
     press_key(handle, &ws, cx, n1, "q");
-    assert!(value(&editor, cx).starts_with("one\n\n… The rest is on "));
+    assert!(value(&editor, cx).starts_with("one\n\n… 其余内容位于 "));
     assert!(!value(&editor, cx).contains('q'));
-    let sentence = "This note is longer than a mirror edits (256 KiB): edit it on ";
+    let sentence = "此笔记超过镜像可编辑的长度上限（256 KiB）：请在 ";
     assert_eq!(told(&ws, cx, sentence), 1);
     press_key(handle, &ws, cx, n1, "q");
     assert_eq!(told(&ws, cx, sentence), 1, "once");
@@ -506,14 +502,7 @@ fn a_cut_note_is_read_only_and_nothing_past_256_kib_is_sent(cx: &mut TestAppCont
     step(handle, &ws, cx, far);
     step(handle, &ws, cx, far + HOLD);
     assert!(sent(&ws, cx).is_empty());
-    assert_eq!(
-        told(
-            &ws,
-            cx,
-            "This note is past 256 KiB, more than a mirror edits"
-        ),
-        1
-    );
+    assert_eq!(told(&ws, cx, "此笔记已超过 256 KiB，超出镜像可编辑上限"), 1);
 }
 
 #[gpui_kit::test]
@@ -565,7 +554,7 @@ fn typing_while_not_connected_sends_nothing_and_the_rest_goes_when_live(cx: &mut
     assert_eq!(edits(&ws, cx), 1);
     press_key(handle, &ws, cx, n1, "q");
     assert_eq!(value(&editor, cx), "onex");
-    let words = "Not connected: what you type isn't sent.";
+    let words = "未连接：输入的内容不会被发送。";
     assert_eq!(told(&ws, cx, words), 1);
     press_key(handle, &ws, cx, n1, "q");
     assert_eq!(told(&ws, cx, words), 1, "once");
@@ -853,9 +842,9 @@ fn all_notes_on_a_mirror_lists_the_workspace_s_notes_and_reopens_a_closed_one(
     ws.read_with(cx, |ws, _| {
         let rows = crate::note::note_rows(ws, "r1", "");
         let detail = |id: u64| rows.iter().find(|r| r.id == id).map(|r| r.detail.clone());
-        assert!(detail(7).unwrap().contains("Open"));
-        assert!(detail(9).unwrap().contains("Open"));
-        assert!(detail(5).unwrap().ends_with("Closed"), "{:?}", detail(5));
+        assert!(detail(7).unwrap().contains("已打开"));
+        assert!(detail(9).unwrap().contains("已打开"));
+        assert!(detail(5).unwrap().ends_with("已关闭"), "{:?}", detail(5));
         assert_eq!(rows.len(), 3);
     });
     let open_dialog = |cx: &mut TestAppContext, into: Option<BlockId>| {
@@ -897,7 +886,7 @@ fn all_notes_on_a_mirror_lists_the_workspace_s_notes_and_reopens_a_closed_one(
         told(
             &ws,
             cx,
-            &format!("Needs a Full share: share again on {computer}.")
+            &format!("需要完全控制共享权限：请在 {computer} 上重新共享。")
         ),
         1
     );
@@ -1008,7 +997,7 @@ fn an_older_home_dims_every_note_edit(cx: &mut TestAppContext) {
         ws.space.remote.as_mut().unwrap().tools = Some(tools(&["add_block", "edit_item"]));
     });
     let computer = ws.read_with(cx, |ws, _| crate::mirror::computer_of(remote_of(ws)));
-    let older = format!("{computer}'s Templum is older: update it to do this from here.");
+    let older = format!("{computer} 上的 Templum 版本较旧：请更新后再从这里操作。");
     let editor = note_editor(&ws, cx, n1, 1);
     press_key(handle, &ws, cx, n1, "q");
     assert_eq!(value(&editor, cx), "one");
@@ -1170,7 +1159,7 @@ fn typing_is_told_as_home_s_rule_says_it(cx: &mut TestAppContext) {
     let computer = ws.read_with(cx, |ws, _| crate::mirror::computer_of(remote_of(ws)));
     ws.read_with(cx, |ws, _| {
         let (_, words) = remote_of(ws).note_locked(9).unwrap();
-        assert_eq!(words, "Not connected: what you type isn't sent.");
+        assert_eq!(words, "未连接：输入的内容不会被发送。");
     });
     // A Read share: the rule's own words.
     ws.update(cx, |ws, _| live(ws, Scope::Read));
@@ -1178,7 +1167,7 @@ fn typing_is_told_as_home_s_rule_says_it(cx: &mut TestAppContext) {
         let (_, words) = remote_of(ws).note_locked(9).unwrap();
         assert_eq!(
             words,
-            format!("Needs a Full share: share again on {computer}.")
+            format!("需要完全控制共享权限：请在 {computer} 上重新共享。")
         );
     });
 }

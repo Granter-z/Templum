@@ -1141,7 +1141,7 @@ pub(crate) fn template(macos: bool) -> String {
     let mut t = String::from(concat!(
         "## Templum's configuration. Remove the \"# \" before a line (or \"## \" before an example)\n",
         "## and save: it applies at once.\n",
-        "## All options: https://github.com/KingDasWinx/Templum#configuration\n\n",
+        "## All options: https://github.com/Granter-z/Templum#configuration\n\n",
         "[font]\n",
         "## Default: the first installed font of a built-in list. For example:\n",
         "## family = \"JetBrains Mono\"\n",
@@ -1558,7 +1558,7 @@ scrollback = 500
     #[test]
     fn unknown_keys_fail_with_line_and_column() {
         let err = parse("[font]\nsize = 14\n\nfnot = 1\n").unwrap_err();
-        assert!(err.starts_with("config.toml, line 4, column 1:"), "{err}");
+        assert!(err.starts_with("config.toml 第 4 行第 1 列："), "{err}");
         assert!(err.contains("fnot"), "{err}");
     }
 
@@ -1566,7 +1566,7 @@ scrollback = 500
     fn out_of_range_values_fail_naming_the_key() {
         let err = parse("[font]\nsize = 100").unwrap_err();
         assert!(
-            err.contains("font.size") && err.contains("6 and 72"),
+            err.contains("font.size") && err.contains("介于 6 和 72 之间"),
             "{err}"
         );
         let err = parse("[terminal]\nscrollback = 200000").unwrap_err();
@@ -1582,7 +1582,7 @@ scrollback = 500
         assert_eq!(load(Some(d.path()), None).unwrap(), Config::default());
         assert_eq!(load(None, None).unwrap(), Config::default());
         write(d.path(), "[font\n");
-        assert!(load(Some(d.path()), None).unwrap_err().contains("line 1"));
+        assert!(load(Some(d.path()), None).unwrap_err().contains("第 1 行"));
     }
 
     #[test]
@@ -1745,7 +1745,7 @@ scrollback = 500
         );
         assert!(!set.templum_agent.pill);
         let err = parse("[templum_agent]\nagent = \"gemini\"\n").unwrap_err();
-        assert!(err.contains("templum_agent.agent is claude"), "{err}");
+        assert!(err.contains("templum_agent.agent 必须为 claude"), "{err}");
         let err = parse("[templum_agent]\neffort = \"ultra\"\n").unwrap_err();
         assert!(
             err.contains("templum_agent.effort") && err.contains("low, medium, high, xhigh or max"),
@@ -1755,7 +1755,7 @@ scrollback = 500
         assert!(err.contains("templum_agent.model"), "{err}");
         let err = parse("[templum_agent]\nmax_agents = 17\n").unwrap_err();
         assert!(
-            err.contains("templum_agent.max_agents must be between 1 and 16"),
+            err.contains("templum_agent.max_agents 必须介于 1 和 16 之间"),
             "{err}"
         );
         assert!(parse("[templum_agent]\nmax_agents = 0\n").is_err());
@@ -1776,7 +1776,7 @@ scrollback = 500
         assert!(!set.connections.sound);
         let err = parse("[connections]\nquestion_timeout = 1441\n").unwrap_err();
         assert!(
-            err.contains("connections.question_timeout must be between 0 and 1440"),
+            err.contains("connections.question_timeout 必须介于 0 和 1440 之间"),
             "{err}"
         );
         assert!(parse("[connections]\nquestion_timeout = -1\n").is_err());
@@ -1992,7 +1992,7 @@ scrollback = 500
             let name = key.split(' ').next().unwrap();
             assert!(
                 err.contains(&format!(
-                    "agents.claude2.{name}: an account runs its agent's command"
+                    "agents.claude2.{name}：账号会直接运行其所属 AI 智能体的命令"
                 )),
                 "{err}"
             );
@@ -2016,7 +2016,7 @@ scrollback = 500
             ),
             (
                 "[agents.claude3]\nof = \"claude\"\nshare = { skills = \"claude4\" }\n[agents.claude4]\nof = \"claude\"\nshare = { skills = \"claude3\" }\n",
-                "share.skills: claude",
+                "share.skills：claude",
             ),
             (
                 "[agents.claude2]\nof = \"claude\"\nshare = { skills = \"claude2\" }\n",
@@ -2028,7 +2028,7 @@ scrollback = 500
             assert!(err.contains(needle), "{text}\n{err}");
         }
         let err = parse(cases[3].0).unwrap_err();
-        assert!(err.contains("shares it back"), "{err}");
+        assert!(err.contains("形成了循环共享"), "{err}");
     }
 
     #[test]
@@ -2038,7 +2038,7 @@ scrollback = 500
             "[agents.claude3]\nof = \"claude\"\nfolder = \"~/srv/work/\"\n",
         ))
         .unwrap_err();
-        assert!(err.contains(".folder: ~/srv/work"), "{err}");
+        assert!(err.contains(".folder：~/srv/work"), "{err}");
         parse("[agents.claude2]\nof = \"claude\"\nfolder = \"~/srv/work\"\n").unwrap();
     }
 
@@ -2053,7 +2053,7 @@ scrollback = 500
             let err = parse_in(&text, Some(&data)).unwrap_err();
             assert!(
                 err.contains(&format!(
-                    "agents.claude2.folder: {folder} is Templum's folder for accounts"
+                    "agents.claude2.folder：{folder} 是 Templum 的账号文件夹"
                 )),
                 "{err}"
             );
@@ -2068,9 +2068,7 @@ scrollback = 500
             let text = format!("[agents.claude2]\nof = \"claude\"\nfolder = \"{folder}\"\n");
             let err = parse(&text).unwrap_err();
             assert!(
-                err.contains(&format!(
-                    "agents.claude2.folder: {folder} is your home folder"
-                )),
+                err.contains(&format!("agents.claude2.folder：{folder} 是你的主目录")),
                 "{err}"
             );
         }
@@ -2098,7 +2096,7 @@ scrollback = 500
             );
             let err = parse(&text).unwrap_err();
             assert!(
-                err.contains(&format!("is {owner}'s own folder")),
+                err.contains(&format!("是 {owner} 自己的文件夹")),
                 "{text}\n{err}"
             );
         }
@@ -2125,14 +2123,14 @@ scrollback = 500
             );
             parse_in(&text, Some(&data)).map(|_| ()).unwrap_err()
         };
-        assert!(two(&w, &w.join("skills")).contains("holds claude3's folder"));
-        assert!(two(&w.join("skills"), &w).contains("is in claude3's folder"));
+        assert!(two(&w, &w.join("skills")).contains("包含 claude3 的文件夹"));
+        assert!(two(&w.join("skills"), &w).contains("位于 claude3 的文件夹内"));
         assert!(
-            two(&link, &w).contains("is claude3's folder"),
+            two(&link, &w).contains("是 claude3 的文件夹"),
             "through a link"
         );
         assert!(
-            two(&link.join("new"), &w).contains("is in claude3's folder"),
+            two(&link.join("new"), &w).contains("位于 claude3 的文件夹内"),
             "not made yet"
         );
         let one = |a: &Path| {
@@ -2143,13 +2141,13 @@ scrollback = 500
             parse_in(&text, Some(&data)).map(|_| ())
         };
         let err = one(&to_data.join("accounts/claude3")).unwrap_err();
-        assert!(err.contains("is Templum's folder for accounts"), "{err}");
+        assert!(err.contains("是 Templum 的账号文件夹"), "{err}");
         let err = one(&to_data).unwrap_err();
-        assert!(err.contains("holds Templum's folder for accounts"), "{err}");
+        assert!(err.contains("包含 Templum 的账号文件夹"), "{err}");
         let err = one(&data.join("nothing/../accounts/claude3")).unwrap_err();
-        assert!(err.contains("is Templum's folder for accounts"), "{err}");
+        assert!(err.contains("是 Templum 的账号文件夹"), "{err}");
         let err = one(&w.join("new/../../data/accounts")).unwrap_err();
-        assert!(err.contains("is Templum's folder for accounts"), "{err}");
+        assert!(err.contains("是 Templum 的账号文件夹"), "{err}");
         one(&w.join("skills")).unwrap();
         one(&dir.path().join("apart")).unwrap();
     }
@@ -2159,7 +2157,7 @@ scrollback = 500
     fn account_ids_differ_more_than_by_case() {
         let err = parse("[agents.Claude2]\nof = \"claude\"\n[agents.claude2]\nof = \"claude\"\n")
             .unwrap_err();
-        assert!(err.contains("is the same id but for case"), "{err}");
+        assert!(err.contains("仅大小写不同"), "{err}");
         parse("[agents.Claude2]\nof = \"claude\"\n[agents.claude3]\nof = \"claude\"\n").unwrap();
     }
 
@@ -2171,9 +2169,7 @@ scrollback = 500
             ))
             .unwrap_err();
             assert!(
-                err.contains(&format!(
-                    "agents.claude2.folder: {folder} isn't a full path"
-                )),
+                err.contains(&format!("agents.claude2.folder：{folder} 不是完整路径")),
                 "{err}"
             );
         }

@@ -443,7 +443,7 @@ fn a_spawns_task_past_its_timeout_isnt_told(cx: &mut TestAppContext) {
         ws.notices.iter().map(|n| n.text.clone()).collect()
     });
     assert!(
-        told.len() == 1 && told[0].contains("waits for its person: it seems stuck"),
+        told.len() == 1 && told[0].contains("waits for its person: 似乎已卡住"),
         "{told:?}"
     );
 }
@@ -1614,7 +1614,7 @@ fn merge_worktree_asks_the_person_then_merges_and_remove_worktree_removes_it(
         ws.allow_line(ws.asking(&terminal).unwrap().0, cx)
     });
     assert!(
-        line.ends_with(" wants to merge w (1 commits) into main."),
+        line.ends_with(" 请求将 w（1 个提交）合并到 main。"),
         "{line}"
     );
     press_in_inbox(handle, cx, mine, "allow");
@@ -1720,9 +1720,7 @@ fn remove_worktree_with_work_in_it_asks_before_discarding_and_keep_keeps_it(
         ws.allow_line(ws.asking(&terminal).unwrap().0, cx)
     });
     assert!(
-        line.ends_with(
-            " wants to delete the worktree d, with 1 changed files and 0 commits not merged."
-        ),
+        line.ends_with(" 请求删除工作树 d，其中有 1 个已更改文件和 0 个未合并提交。"),
         "{line}"
     );
     press_in_inbox(handle, cx, mine, "deny");
@@ -1997,8 +1995,7 @@ fn remove_worktree_names_the_ignored_files_it_would_delete(cx: &mut TestAppConte
     });
     assert!(
         line.ends_with(
-            " wants to delete the worktree e, with 0 changed files and 0 commits not merged, and \
-             files git ignores: .env."
+            " 请求删除工作树 e，其中有 0 个已更改文件和 0 个未合并提交，以及被 Git 忽略的文件：.env。"
         ),
         "{line}"
     );

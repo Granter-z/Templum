@@ -170,9 +170,7 @@ fn the_drawing_tools_say_drawing_isn_t_on_a_mirror_yet(cx: &mut TestAppContext) 
         let computer = crate::mirror::computer_of(remote_of(ws));
         assert_eq!(
             ws.why_not(Deed::Draw),
-            Some(format!(
-                "Drawing on a mirror isn't there yet: draw on {computer}."
-            ))
+            Some(format!("镜像暂不支持绘图：请在 {computer} 上操作。"))
         );
     });
     cx.update_window(_handle, |_, window, cx| {
@@ -330,7 +328,7 @@ fn a_note_home_cut_ends_with_the_rest_is_on_home(cx: &mut TestAppContext) {
     let computer = ws.read_with(cx, |ws, _| crate::mirror::computer_of(remote_of(ws)));
     assert_eq!(
         value(&note_editor(&ws, cx, n1, 1), cx),
-        format!("one\n\n… The rest is on {computer}.")
+        format!("one\n\n… 其余内容位于 {computer} 上。")
     );
 }
 
@@ -578,7 +576,7 @@ fn an_older_home_s_notes_and_checklists_stay_cards(cx: &mut TestAppContext) {
     ws.read_with(cx, |ws, _| {
         let said = ws.older_content().unwrap();
         assert!(
-            said.ends_with("'s Templum is older: update it to see this here."),
+            said.ends_with(" 上的 Templum 版本较旧：请更新后在此查看。"),
             "{said}"
         );
     });
@@ -602,7 +600,7 @@ fn a_kanban_s_all_boards_is_dimmed_when_the_mirror_can_t_show_boards(cx: &mut Te
     .unwrap();
     assert!(
         ws.read_with(cx, |ws, _| ws.why_not(Deed::ShowBoard))
-            .is_some_and(|w| w.ends_with("'s Templum is older: update it to do this from here."))
+            .is_some_and(|w| w.ends_with(" 上的 Templum 版本较旧：请更新后再从这里操作。"))
     );
 }
 
@@ -950,11 +948,7 @@ fn a_remote_checklist_dims_what_it_can_t_do(cx: &mut TestAppContext) {
             Deed::AddItems,
             Deed::EditItem,
         ] {
-            assert_eq!(
-                ws.why_not(deed).as_deref(),
-                Some("Not connected."),
-                "{deed:?}"
-            );
+            assert_eq!(ws.why_not(deed).as_deref(), Some("未连接。"), "{deed:?}");
         }
     });
     click_on(handle, cx, el("checklist-box", c1, 13));
@@ -969,11 +963,7 @@ fn a_remote_checklist_dims_what_it_can_t_do(cx: &mut TestAppContext) {
     // The name opens no field, the dialog doesn't open, and a dropped row moves nothing.
     ws.read_with(cx, |ws, _| {
         for deed in [Deed::EditChecklist, Deed::OpenChecklist] {
-            assert_eq!(
-                ws.why_not(deed).as_deref(),
-                Some("Not connected."),
-                "{deed:?}"
-            );
+            assert_eq!(ws.why_not(deed).as_deref(), Some("未连接。"), "{deed:?}");
         }
     });
     click_on(
@@ -1274,7 +1264,7 @@ fn a_mirror_s_checklists_dialog_deletes_nothing(cx: &mut TestAppContext) {
     .unwrap();
     untouched(&ws, cx, &own);
     assert!(sent(&ws, cx).is_empty());
-    assert_eq!(said(&ws, cx), ["Not on a mirrored workspace yet"]);
+    assert_eq!(said(&ws, cx), ["镜像工作区暂不支持此操作"]);
     assert!(copy(&ws, cx).len() == 2);
 }
 
@@ -1326,7 +1316,7 @@ fn an_older_home_dims_renaming_moving_and_new_checklists(cx: &mut TestAppContext
         for deed in [Deed::EditChecklist, Deed::OpenChecklist] {
             let said = ws.why_not(deed).unwrap_or_default();
             assert!(
-                said.ends_with("'s Templum is older: update it to do this from here."),
+                said.ends_with(" 上的 Templum 版本较旧：请更新后再从这里操作。"),
                 "{deed:?}: {said}"
             );
         }
@@ -1386,7 +1376,7 @@ fn on_a_mirror_ctrl_z_after_an_item_act_stops_at_the_mark(cx: &mut TestAppContex
         );
         let said = ws.said.last().map(String::as_str).unwrap_or_default();
         assert!(
-            said.starts_with("On a mirror, Ctrl+Z undoes moves only: undo the rest on "),
+            said.starts_with("在镜像中，Ctrl+Z 仅可撤销移动操作：请在 "),
             "{said}"
         );
     });

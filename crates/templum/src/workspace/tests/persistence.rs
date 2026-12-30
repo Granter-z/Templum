@@ -357,7 +357,7 @@ fn a_restored_shell_that_ends_at_once_leaves_the_saved_canvas_alone(cx: &mut Tes
         assert!(ws.space.terminal(id).is_some(), "its block stays");
         assert_eq!(
             crate::block::title(ws, &ws.space.blocks[&id], cx),
-            "The shell ended"
+            "Shell 已退出"
         );
         assert!(ws.space.frozen, "its canvas won't be saved");
     });

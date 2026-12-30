@@ -93,7 +93,7 @@ fn discard_all_with_a_filter_on_takes_only_the_rows_shown(cx: &mut TestAppContex
     settle(handle, cx);
     let asked = told_so_far();
     assert!(
-        asked.len() == 1 && asked[0].starts_with("Discard the changes to b.txt? "),
+        asked.len() == 1 && asked[0].starts_with("丢弃对 b.txt 的更改？"),
         "{asked:?}"
     );
     cx.update_window(handle, |_, window, cx| {

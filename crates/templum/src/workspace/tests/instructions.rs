@@ -345,13 +345,10 @@ fn save_refuses_what_is_missing(cx: &mut TestAppContext) {
         ..draft("Name", "text")
     };
     for (bad, why) in [
-        (draft("  ", "text"), "An instruction needs a name"),
-        (draft("Name", " \n "), "An instruction needs a text"),
-        (chosen_none, "Choose at least one agent, or Every agent"),
-        (
-            draft(&"n".repeat(61), "text"),
-            "A name is at most 60 characters",
-        ),
+        (draft("  ", "text"), "指令需要名称"),
+        (draft("Name", " \n "), "指令需要正文内容"),
+        (chosen_none, "请至少选择一个智能体，或选择“所有智能体”"),
+        (draft(&"n".repeat(61), "text"), "名称最多 60 个字符"),
     ] {
         assert_eq!(save(&ws, cx, None, &bad), Err(why));
     }
@@ -387,8 +384,8 @@ fn the_switch_turns_one_off_and_its_row_says_where_and_for_whom(cx: &mut TestApp
     let every = save(&ws, cx, None, &draft("All", "x")).unwrap();
     ws.read_with(cx, |ws, _| {
         let row = |id| crate::settings::instruction_description(ws, ws.standing.get(id).unwrap());
-        assert_eq!(row(id), "api · Claude Code, Codex, a removed agent");
-        assert_eq!(row(every), "Every workspace · Every agent");
+        assert_eq!(row(id), "api · Claude Code、Codex、已移除的智能体");
+        assert_eq!(row(every), "所有工作区 · 所有智能体");
     });
     ws.update(cx, |ws, _| {
         let mut gone = ws.standing.get(id).unwrap().clone();
@@ -398,7 +395,7 @@ fn the_switch_turns_one_off_and_its_row_says_where_and_for_whom(cx: &mut TestApp
     });
     ws.read_with(cx, |ws, _| {
         let row = crate::settings::instruction_description(ws, ws.standing.get(id).unwrap());
-        assert!(row.starts_with("A deleted workspace · "), "{row}");
+        assert!(row.starts_with("已删除的工作区 · "), "{row}");
     });
     runs(&ws, cx, Some("claude"));
     open_instructions(handle, cx);
@@ -515,7 +512,7 @@ fn the_section_note_says_when_changes_reach_agents(cx: &mut TestAppContext) {
     .unwrap();
     let note = crate::settings::Section::Instructions.note().unwrap();
     assert!(
-        note.contains("as a session starts") && note.contains("resume, /clear or compaction"),
+        note.contains("会话开始时") && note.contains("恢复、/clear 或压缩上下文"),
         "{note}"
     );
 }
@@ -530,7 +527,7 @@ fn a_text_of_invisible_marks_is_blank(cx: &mut TestAppContext) {
         "\u{200B}\u{FEFF}\u{FE0F}\u{E0101}\u{061C}\u{180E}\u{034F}\u{115F}\u{1160}\u{3164}\u{FFA0}";
     assert_eq!(
         save(&ws, cx, None, &draft("Name", hidden)),
-        Err("An instruction needs a text")
+        Err("指令需要正文内容")
     );
     // A file edited by hand can hold one: it applies to no one.
     add(&ws, cx, draft("Hidden", hidden));

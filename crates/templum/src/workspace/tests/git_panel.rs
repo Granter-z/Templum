@@ -40,7 +40,7 @@ fn the_panel_lists_every_change_in_two_sections(cx: &mut TestAppContext) {
         let p = &g.panel;
         let shown: Vec<(bool, &str)> = p.files.iter().map(|s| (s.staged, s.diff.path())).collect();
         assert_eq!(shown, [(false, "a.txt"), (false, "n.txt"), (true, "a.txt")]);
-        assert_eq!(p.title(), "Working changes · 2 files · +3 −0");
+        assert_eq!(p.title(), "工作区更改 · 2 个文件 · +3 −0");
         assert_eq!(
             p.rows[0],
             Row::Section {

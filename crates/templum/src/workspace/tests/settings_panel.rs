@@ -202,10 +202,7 @@ fn a_start_at_login_that_cant_be_written_says_why_and_stays_off(cx: &mut TestApp
         assert!(!ws.autostart.on(), "the switch shows what the system has");
         assert!(!ws.autostart.changing);
         let error = ws.autostart.error.as_deref().unwrap();
-        assert!(
-            error.starts_with("Couldn't turn starting at login on: "),
-            "{error}"
-        );
+        assert!(error.starts_with("无法开启登录时启动："), "{error}");
     });
 }
 
@@ -647,7 +644,7 @@ fn an_unclosed_quote_waits_for_the_closing_one(cx: &mut TestAppContext) {
             "--login \"a b",
             "kept as typed"
         );
-        assert_eq!(crate::settings::args_error(ws), Some("Unclosed quote"));
+        assert_eq!(crate::settings::args_error(ws), Some("引号未闭合"));
     });
     ws.update(cx, |ws, cx| set_args(ws, "--login \"a b\"", cx));
     frame(handle, cx);
@@ -1258,7 +1255,7 @@ fn a_folder_change_waits_for_the_blocks_and_keeps_the_old_one(cx: &mut TestAppCo
     let refused = moved(&ws, cx).unwrap_err();
     assert_eq!(
         refused,
-        "Claude Code (claude2) has 1 block: close them first to change its folder"
+        "Claude Code (claude2) 有 1 个区块：请先关闭，之后才能更改其文件夹"
     );
     ws.update(cx, |ws, cx| {
         ws.space.blocks.remove(&block);
@@ -1358,7 +1355,7 @@ fn an_account_in_use_or_shared_isnt_deleted(cx: &mut TestAppContext) {
     });
     assert_eq!(
         delete(&ws, cx, "claude2"),
-        Err("Claude Code 2 has 2 blocks: close them first".to_string())
+        Err("Claude Code 2 有 2 个区块：请先关闭".to_string())
     );
     ws.update(cx, |ws, cx| {
         for block in [running, shell] {
@@ -1369,7 +1366,7 @@ fn an_account_in_use_or_shared_isnt_deleted(cx: &mut TestAppContext) {
     });
     assert_eq!(
         delete(&ws, cx, "claude2"),
-        Err("Claude Code 4 shares Claude Code 2's skills: change it first".to_string())
+        Err("Claude Code 4 共享了 Claude Code 2 的 skills：请先更改".to_string())
     );
     assert!(
         data.path().join("accounts").join("claude2").is_dir(),
@@ -1421,7 +1418,7 @@ fn an_account_folder_in_templums_folder_for_accounts_is_refused(cx: &mut TestApp
         assert_eq!(
             delete(&ws, cx, "claude2"),
             Err(
-                "Claude Code 3's folder is in Claude Code (claude2)'s: change it first".to_string()
+                "Claude Code 3 的文件夹位于 Claude Code (claude2) 的文件夹内：请先更改".to_string()
             )
         );
         assert_eq!(
@@ -1445,7 +1442,7 @@ fn an_account_folder_in_templums_folder_for_accounts_is_refused(cx: &mut TestApp
         assert!(
             saved
                 .unwrap_err()
-                .contains("is Templum's folder for accounts: leave Folder empty"),
+                .contains("是 Templum 的账号文件夹：请将「文件夹」留空"),
             "{}",
             folder.display()
         );

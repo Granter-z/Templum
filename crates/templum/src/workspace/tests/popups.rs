@@ -243,20 +243,17 @@ fn the_close_button_closes_each_popup(cx: &mut TestAppContext) {
 
 #[test]
 fn the_headers_count_what_is_there() {
-    assert_eq!(crate::inbox::waiting_words(0), "Nothing waits for you");
-    assert_eq!(
-        crate::inbox::waiting_words(2),
-        "2 requests wait for your answer"
-    );
+    assert_eq!(crate::inbox::waiting_words(0), "暂无待处理请求");
+    assert_eq!(crate::inbox::waiting_words(2), "2 项请求等待回复");
     assert_eq!(
         crate::agents_view::running_words(0, 0),
-        "No agent is running"
+        "没有运行中的智能体"
     );
     assert_eq!(
         crate::agents_view::running_words(3, 1),
-        "3 running · 1 needs you"
+        "3 个运行中 · 1 个等待处理"
     );
-    assert_eq!(crate::automations_view::count_words(1), "1 automation");
+    assert_eq!(crate::automations_view::count_words(1), "1 个自动化");
     assert_eq!(
         crate::inbox::where_words(Some("/src/api"), "Main"),
         "/src/api · Main"
