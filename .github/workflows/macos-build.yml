@@ -1,0 +1,57 @@
+name: macOS Release Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "GitHub-hosted macOS runner label"
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-15
+          - macos-26
+      tag:
+        description: "Release tag to build and upload DMGs to"
+        type: string
+        default: v0.2.0
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  macos:
+    name: macos (${{ inputs.runner }})
+    runs-on: ${{ inputs.runner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag }}
+      - run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          key: macos-both-${{ inputs.runner }}
+      - run: cargo install cargo-packager --locked --version 0.11.8
+      - name: Build & package aarch64-apple-darwin
+        run: |
+          cargo build -p templum --release --locked --target aarch64-apple-darwin
+          cargo packager -p templum --release --target aarch64-apple-darwin --formats dmg --out-dir "${{ github.workspace }}/dist"
+      - name: Build & package x86_64-apple-darwin
+        run: |
+          cargo build -p templum --release --locked --target x86_64-apple-darwin
+          cargo packager -p templum --release --target x86_64-apple-darwin --formats dmg --out-dir "${{ github.workspace }}/dist"
+      - name: Verify signatures and compute SHA-256
+        run: |
+          for dmg in dist/*.dmg; do
+            hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/dmg" "$dmg"
+            codesign --verify --deep --strict --verbose=2 "$RUNNER_TEMP"/dmg/*.app
+            hdiutil detach "$RUNNER_TEMP/dmg"
+          done
+          (cd dist && for file in *.dmg; do shasum -a 256 "$file" > "$file.sha256"; done)
+      - name: Upload DMGs to Release
+        run: gh release upload "${{ inputs.tag }}" dist/*.dmg dist/*.dmg.sha256 --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
